@@ -61,9 +61,7 @@ public static class ScreenLinks
     public static void GivePotion(RewardPanelView reward, StatusBarView bar)
     {
         var potion = ContentService.Instance.PickPotion();
-        int slot = Enumerable.Range(1, Party.PotionSlotCount).FirstOrDefault(i => Party.Instance.GetPotion(i).Length == 0);
-        if (slot != 0)
-            Party.Instance.SetPotion(slot, potion.name);
+        int slot = Party.Instance.AddPotion(potion.name);
 
         reward.ShowPotion(potion, discarded: slot == 0);
         if (slot != 0)
@@ -73,8 +71,7 @@ public static class ScreenLinks
     public static void GiveItem(RewardPanelView reward, StatusBarView bar)
     {
         var item = ContentService.Instance.PickEquipment();
-        bool alreadyOwned = Party.Instance.HasItem(item.name);
-        Party.Instance.SetItem(item.name, true);
+        bool alreadyOwned = Party.Instance.AddItem(item.name);
 
         reward.ShowItem(item, alreadyOwned);
         bar.Items.First(slot => slot.ItemName == item.name).Show(item);

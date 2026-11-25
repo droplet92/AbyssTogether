@@ -49,6 +49,24 @@ public class Party
     public string GetPotion(int slot) => save.GetString($"Potion{slot}");
     public void SetPotion(int slot, string potion) => save.SetString($"Potion{slot}", potion);
 
+    // Returns the slot the potion went into, or 0 when every slot is full and it is thrown away.
+    public int AddPotion(string potion)
+    {
+        for (int slot = 1; slot <= PotionSlotCount; slot++)
+        {
+            if (GetPotion(slot).Length != 0) continue;
+            SetPotion(slot, potion);
+            return slot;
+        }
+        return 0;
+    }
+    public bool AddItem(string item)
+    {
+        bool owned = HasItem(item);
+        SetItem(item, true);
+        return owned;
+    }
+
     public List<string> LoadDeck()
     {
         var data = save.GetString("Deck");

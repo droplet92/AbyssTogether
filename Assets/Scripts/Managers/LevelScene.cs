@@ -1,11 +1,9 @@
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 
 public class LevelScene : MonoBehaviour
 {
-    [SerializeField] private TMP_Text levelText;
-    [SerializeField] private LevelView levelView;
+    [SerializeField] private LevelScreen levelScreen;
     [SerializeField] private StatusBarView statusBar;
     [SerializeField] private SettingsScreen settingsPanel;
     [SerializeField] private DeckPanelView deckPanel;
@@ -14,12 +12,9 @@ public class LevelScene : MonoBehaviour
 
     void Awake()
     {
-        int level = Progress.Instance.Level;
-        levelText.text = level.ToString();
-
-        levelView.Show(level);
-        levelView.NodeHovered += () => AudioService.Instance.Play(SoundKey.Focus);
-        levelView.NodeClicked += EnterCurrentLevel;
+        levelScreen.Show(Progress.Instance.Level);
+        levelScreen.NodeHovered += () => AudioService.Instance.Play(SoundKey.Focus);
+        levelScreen.NodeClicked += EnterCurrentLevel;
         cards = Party.Instance.DeckCards();
         deckPanel.Initialize(cards);
         ScreenLinks.ConnectSettings(settingsPanel);
