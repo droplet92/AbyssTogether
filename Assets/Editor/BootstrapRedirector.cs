@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 [InitializeOnLoad]
 public static class BootstrapRedirector
 {
-    private const string BootstrapPath = "Assets/_Core/Bootstrap/Scenes/BootstrapScene.unity";
+    private const string BootstrapPath = "Assets/Scenes/0_BootstrapScene.unity";
 
     static BootstrapRedirector()
     {

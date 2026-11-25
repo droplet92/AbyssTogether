@@ -10,7 +10,7 @@ public class ServiceSceneValidator : IProcessSceneWithReport
 {
     public int callbackOrder => 0;
 
-    private const string BootstrapPath = "Assets/_Core/Bootstrap/Scenes/BootstrapScene.unity";
+    private const string BootstrapPath = "Assets/Scenes/0_BootstrapScene.unity";
 
     private static readonly Type[] Services =
     {
