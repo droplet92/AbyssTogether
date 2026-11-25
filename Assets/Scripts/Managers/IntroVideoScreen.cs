@@ -7,7 +7,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.Video;
 
-public class VideoPlayerManager : MonoBehaviour
+public class IntroVideoScreen : MonoBehaviour
 {
     private const string IntroFileName = "intro.mp4";
 
@@ -21,7 +21,7 @@ public class VideoPlayerManager : MonoBehaviour
     private int startFrame;
 
 #if UNITY_WEBGL && !UNITY_EDITOR
-    private static VideoPlayerManager instance;
+    private static IntroVideoScreen instance;
 
     [DllImport("__Internal")]
     private static extern void RegisterFirstInput(Action callback);

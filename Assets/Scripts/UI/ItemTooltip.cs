@@ -3,8 +3,10 @@ using UnityEngine;
 using UnityEngine.Localization;
 using UnityEngine.UI;
 
-public class Tooltip : MonoBehaviour
+public class ItemTooltip : MonoBehaviour
 {
+    public static readonly Vector3 Offset = new Vector3(305f, -40f, 0);
+
     [SerializeField] private Image frameImage;
     [SerializeField] private TMP_Text itemName;
     [SerializeField] private TMP_Text itemDescription;
@@ -12,35 +14,32 @@ public class Tooltip : MonoBehaviour
     private LocalizedString localizedName;
     private LocalizedString localizedDescription;
 
-    static public Tooltip FromPrefab(GameObject prefab, Transform parent, Vector3 localPosition)
-    {
-        var obj = Instantiate(prefab, parent);
-        obj.transform.localPosition = localPosition + new Vector3(305f, -40f, 0);
-        obj.SetActive(false);
-        return obj.GetComponent<Tooltip>();
-    }
-
     void OnDestroy()
     {
-        if (localizedName != null)
-            localizedName.StringChanged -= OnNameChanged;
-        
-        if (localizedDescription != null)
-            localizedDescription.StringChanged -= OnDescriptionChanged;
+        Unsubscribe();
     }
 
     public void SetTooltipData(LocalizedString name, LocalizedString description)
     {
+        Unsubscribe();
         localizedName = name;
         localizedDescription = description;
 
         localizedName.StringChanged += OnNameChanged;
         localizedDescription.StringChanged += OnDescriptionChanged;
-        
+
         localizedName.RefreshString();
         localizedDescription.RefreshString();
     }
 
+    private void Unsubscribe()
+    {
+        if (localizedName != null)
+            localizedName.StringChanged -= OnNameChanged;
+
+        if (localizedDescription != null)
+            localizedDescription.StringChanged -= OnDescriptionChanged;
+    }
     private void OnNameChanged(string value)
     {
         itemName.text = value;

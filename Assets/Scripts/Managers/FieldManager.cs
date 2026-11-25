@@ -5,7 +5,7 @@ using UnityEngine;
 public class FieldManager : MonoBehaviour
 {
     [SerializeField] private TurnManager turnManager;
-    [SerializeField] private HandUI hand;
+    [SerializeField] private HandView hand;
     [SerializeField] private List<Character> characterList;
     [SerializeField] private List<Monster> monsterList;
 

@@ -7,7 +7,7 @@ using UnityEngine.Localization;
 using UnityEngine.Localization.SmartFormat;
 using System;
 
-public class CardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
+public class CardWidget : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
 {
     [SerializeField] private Image cardFrame;
     [SerializeField] private Image cardImage;
@@ -25,7 +25,7 @@ public class CardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, 
     private string targetType;
     private Canvas canvas;
     private FieldManager fieldPanel;
-    private HandUI handPanel;
+    private HandView handPanel;
     private RectTransform rectTransform;
     private Vector3 originPos;
     private Vector2 originAnchorPos;
@@ -42,7 +42,7 @@ public class CardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, 
     {
         canvas = GetComponentInParent<Canvas>();
         fieldPanel = canvas.GetComponentInChildren<FieldManager>();
-        handPanel = GetComponentInParent<HandUI>();
+        handPanel = GetComponentInParent<HandView>();
         rectTransform = GetComponent<RectTransform>();
     }
     void OnDestroy()
@@ -94,7 +94,7 @@ public class CardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, 
             
         rectTransform.anchoredPosition += eventData.delta / canvas.scaleFactor;
 
-        ITarget target = ITargetUtil.GetTargetUnderMouse(canvas);
+        ITarget target = DropTargetFinder.Find(canvas);
         if (target != hoveredTarget)
         {
             if (hoveredTarget != null)

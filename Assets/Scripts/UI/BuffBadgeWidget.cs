@@ -2,34 +2,32 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class Buffs : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+public class BuffBadgeWidget : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     [SerializeField] private Transform field;
     [SerializeField] private Image attackImage;
     [SerializeField] private Image defenseImage;
     [SerializeField] private GameObject tooltipPrefab;
 
-    private BuffTooltip tooltip;
+    private Vector3 tooltipPosition;
     private bool isActive = false;
     private int attack = 0;
     private int defense = 0;
     
-    public void Initialize()
+    public void Initialize(Vector3 tooltipOffset)
     {
-        bool isCharacter = transform.parent.GetComponent<Character>() != null;
-        var localPosition = transform.parent.localPosition + (isCharacter ? new Vector3(0, 200f) : Vector3.zero);
-        tooltip = BuffTooltip.FromPrefab(tooltipPrefab, field, localPosition);
+        tooltipPosition = transform.parent.localPosition + tooltipOffset;
         UpdateContents(0, 0);
     }
     public void OnPointerEnter(PointerEventData eventData)
     {
         if (!isActive) return;
-        tooltip.gameObject.SetActive(true);
+        TooltipDisplay.ShowBuff(this, tooltipPrefab, field, tooltipPosition, attack, defense);
     }
     public void OnPointerExit(PointerEventData eventData)
     {
         if (!isActive) return;
-        tooltip.gameObject.SetActive(false);
+        TooltipDisplay.Hide(this, tooltipPrefab);
     }
     
     public void UpdateContents(int da, int dd)
@@ -41,15 +39,13 @@ public class Buffs : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         if (hasValue)
         {
             isActive = true;
-
-            tooltip.SetTooltipData(attack, defense);
             UpdateIconColor();
         }
         else
         {
             isActive = false;
         }
-        tooltip?.gameObject.SetActive(false);   // monster may not be summoned
+        TooltipDisplay.Hide(this, tooltipPrefab);
         attackImage.gameObject.SetActive(attack != 0);
         defenseImage.gameObject.SetActive(defense != 0);
     }

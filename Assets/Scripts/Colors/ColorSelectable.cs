@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 [RequireComponent(typeof(Selectable))]
-public class PaletteSelectable : MonoBehaviour
+public class ColorSelectable : MonoBehaviour
 {
     [Serializable]
     public struct State

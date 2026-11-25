@@ -3,9 +3,9 @@ using UnityEngine.EventSystems;
 using System.Collections.Generic;
 using UnityEngine.UI;
 
-public static class ITargetUtil
+public static class DropTargetFinder
 {
-    public static ITarget GetTargetUnderMouse(Canvas canvas)
+    public static ITarget Find(Canvas canvas)
     {
         PointerEventData pointerData = new PointerEventData(EventSystem.current)
         {

@@ -938,26 +938,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 985de0f694677c843ab4bc0d37bac98a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  levels:
-  - {fileID: 1177166528}
-  - {fileID: 824441945}
-  - {fileID: 1781825032}
-  - {fileID: 1570603613}
-  - {fileID: 2090519729}
-  - {fileID: 559306519}
-  - {fileID: 1527418974}
-  - {fileID: 424546593}
-  - {fileID: 2045023326}
-  - {fileID: 1515107751}
-  - {fileID: 841242658}
-  - {fileID: 643800802}
-  - {fileID: 1236512105}
-  - {fileID: 1734100207}
-  - {fileID: 785492739}
-  - {fileID: 1750496068}
-  - {fileID: 1851487406}
   levelText: {fileID: 128788561}
-  dollyCartDestination: {fileID: 425149834}
+  levelView: {fileID: 425149834}
   deckManager: {fileID: 604910017}
   statusBar: {fileID: 1820700246}
   settingsPanel: {fileID: 2098219923}

@@ -6,17 +6,17 @@ using UnityEngine.UI;
 
 public class CampScene : MonoBehaviour
 {
-    [SerializeField] private RewardPanel rewardPanel;
-    [SerializeField] private GameObject teamTalkPanel;
+    [SerializeField] private RewardPanelView rewardPanel;
+    [SerializeField] private TeamTalkPanelView teamTalkPanel;
     [SerializeField] private Button restButton;
     [SerializeField] private Button searchAreaButton;
     [SerializeField] private Button teamTalkButton;
     [SerializeField] private Image fadeOut;
     [SerializeField] private TMP_Text levelText;
     [SerializeField] private DeckManager deckManager;
-    [SerializeField] private StatusBar statusBar;
-    [SerializeField] private SettingsPanel settingsPanel;
-    [SerializeField] private DeckPanel deckPanel;
+    [SerializeField] private StatusBarView statusBar;
+    [SerializeField] private SettingsScreen settingsPanel;
+    [SerializeField] private DeckPanelView deckPanel;
 
     private int level = 0;
 
@@ -33,13 +33,14 @@ public class CampScene : MonoBehaviour
         rewardPanel.AddConfirmListener(() => ExitCamp());
 
         deckManager.Initialize();
-        deckPanel.Initialize(deckManager);
-        statusBar.Initialize(settingsPanel, deckPanel);
-        rewardPanel.Initialize();
+        deckPanel.Initialize(deckManager.CardList);
+        teamTalkPanel.Swapped += SwapCards;
+        ScreenLinks.ConnectSettings(settingsPanel);
+        ScreenLinks.ConnectStatusBar(statusBar, settingsPanel, deckPanel);
     }
     void Start()
     {
-        statusBar.InitializeSlots(null);
+        ScreenLinks.ShowStatusBar(statusBar, null);
     }
 
     public void ExitCamp()
@@ -64,10 +65,19 @@ public class CampScene : MonoBehaviour
     private void OpenRewardPanel()
     {
         rewardPanel.gameObject.SetActive(true);
-        rewardPanel.ShowItem();
+        ScreenLinks.GiveItem(rewardPanel, statusBar);
+    }
+    private void SwapCards(int removeIndex, int copyIndex)
+    {
+        var deck = Party.Instance.LoadDeck();
+        var copy = deck[copyIndex];
+        deck.RemoveAt(removeIndex);
+        deck.Insert(removeIndex, copy);
+        Party.Instance.SaveDeck(deck);
+        ExitCamp();
     }
     private void OpenTeamTalkPanel()
     {
-        teamTalkPanel.SetActive(true);
+        teamTalkPanel.Show(deckManager.CardList);
     }
 }

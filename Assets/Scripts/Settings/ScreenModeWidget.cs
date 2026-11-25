@@ -1,22 +1,22 @@
+using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
 
-public class ScreenModeSetting : MonoBehaviour
+public class ScreenModeWidget : MonoBehaviour
 {
     [SerializeField] private List<LocalizedString> optionStrings; 
     [SerializeField] TMP_Dropdown dropdown;
 
+    public event Action<ScreenModeKey> Changed;
 
     void Awake()
     {
     #if UNITY_WEBGL
         enabled = false;
         dropdown.interactable = false;
-    #else
-        dropdown.SetValueWithoutNotify((int)Settings.Instance.ScreenMode);
     #endif
     }
     void OnEnable()
@@ -32,10 +32,14 @@ public class ScreenModeSetting : MonoBehaviour
     {
         UpdateDropdownOptions();
     }
+    public void Show(ScreenModeKey value)
+    {
+        dropdown.SetValueWithoutNotify((int)value);
+    }
     public void SetScreenMode(int value)
     {
         dropdown.SetValueWithoutNotify(value);
-        Settings.Instance.ScreenMode = (ScreenModeKey)value;
+        Changed?.Invoke((ScreenModeKey)value);
     }
     private void UpdateDropdownOptions()
     {

@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-public class PaletteShadow : MonoBehaviour
+public class ColorShadow : MonoBehaviour
 {
     [SerializeField] private Shadow effect;
     [SerializeField] private ColorKey color;

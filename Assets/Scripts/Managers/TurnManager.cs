@@ -11,8 +11,8 @@ public class TurnManager : MonoBehaviour
 {
     [SerializeField] private CanvasGroup nextTurn;
     [SerializeField] private TMP_Text levelText;
-    [SerializeField] private ResultPanel resultPanel;
-    [SerializeField] private HandUI handUI;
+    [SerializeField] private ResultPanelView resultPanel;
+    [SerializeField] private HandView handUI;
     [SerializeField] private Button endTurnButton;
     [SerializeField] private List<Character> characterList;
     [SerializeField] private List<Monster> monsterList;
@@ -49,7 +49,7 @@ public class TurnManager : MonoBehaviour
             else
             {
                 resultPanel.gameObject.SetActive(true);
-                resultPanel.ShowWin();
+                resultPanel.ShowWin(Progress.Instance.Level);
                 gameObject.SetActive(false);
             }
         }

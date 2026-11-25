@@ -3,7 +3,7 @@ using DG.Tweening;
 using System.Collections.Generic;
 using System.Collections;
 
-public class HandUI : MonoBehaviour
+public class HandView : MonoBehaviour
 {
     [SerializeField] private List<Character> characters;
     [SerializeField] private DeckManager deckManager;
@@ -16,7 +16,7 @@ public class HandUI : MonoBehaviour
     public void DrawCard()
     {
         DeckCard drawnCard = deckManager.Deck.Draw();
-        var cardUI = Instantiate(cardPrefab, transform).GetComponent<CardUI>();
+        var cardUI = Instantiate(cardPrefab, transform).GetComponent<CardWidget>();
         cardUI.transform.localScale = Vector3.one / 2;
         cardUI.transform.position = deckTransform.position;
 
@@ -58,7 +58,7 @@ public class HandUI : MonoBehaviour
     public IEnumerator DiscardAll()
     {
         foreach (var card in handCards)
-            card.GetComponent<CardUI>().Exhibit();
+            card.GetComponent<CardWidget>().Exhibit();
 
         deckManager.Deck.DiscardHand();
 
@@ -95,7 +95,7 @@ public class HandUI : MonoBehaviour
             var anchorPos = new Vector2(radius * Mathf.Sin(rad), -radius - radius * Mathf.Cos(rad));
             var localRotate = new Vector3(0, 0, angle + 180f);
 
-            handCards[i].GetComponent<CardUI>().MoveToHandSlot(transform.position, anchorPos, localRotate);
+            handCards[i].GetComponent<CardWidget>().MoveToHandSlot(transform.position, anchorPos, localRotate);
         }
     }
 }

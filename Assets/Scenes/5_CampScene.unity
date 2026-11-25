@@ -167,7 +167,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   rewardPanel: {fileID: 903538178}
-  teamTalkPanel: {fileID: 884266604}
+  teamTalkPanel: {fileID: 884266609}
   restButton: {fileID: 153870977}
   searchAreaButton: {fileID: 1782827171}
   teamTalkButton: {fileID: 130978377}

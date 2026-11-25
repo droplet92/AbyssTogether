@@ -1,12 +1,12 @@
+using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Localization;
 using UnityEngine.UI;
 
-public class TeamTalkPanel : MonoBehaviour
+public class TeamTalkPanelView : MonoBehaviour
 {
-    [SerializeField] private CampScene campManager;
-    [SerializeField] private DeckManager deckManager;
     [SerializeField] private ScrollRect scrollRect;
     [SerializeField] private Transform content;
     [SerializeField] private GameObject cardPrefab;
@@ -15,7 +15,10 @@ public class TeamTalkPanel : MonoBehaviour
     [SerializeField] private LocalizedString copyString;
     [SerializeField] private Button okButton;
 
-    private CardUI selected;
+    public event Action<int, int> Swapped;
+
+    private IReadOnlyList<CardData> cards;
+    private CardWidget selected;
     private bool isRemoveCardPhase = true;
     private int removeIndex = -1;
     private int copyIndex = -1;
@@ -27,12 +30,17 @@ public class TeamTalkPanel : MonoBehaviour
         
         okButton.onClick.AddListener(Confirm);
     }
+    public void Show(IReadOnlyList<CardData> cards)
+    {
+        this.cards = cards;
+        gameObject.SetActive(true);
+    }
     void OnEnable()
     {
-        for (int i = 0; i < deckManager.CardList.Count; i++)
+        for (int i = 0; i < cards.Count; i++)
         {
-            var cardUI = Instantiate(cardPrefab, content).GetComponent<CardUI>();
-            cardUI.SetCardData(deckManager.CardList[i], null);
+            var cardUI = Instantiate(cardPrefab, content).GetComponent<CardWidget>();
+            cardUI.SetCardData(cards[i], null);
             cardUI.Exhibit();
 
             int index = i;
@@ -54,7 +62,7 @@ public class TeamTalkPanel : MonoBehaviour
     {
         label.text = value;
     }
-    private void SelectCard(CardUI card, int index)
+    private void SelectCard(CardWidget card, int index)
     {
         selected?.SetOX(!isRemoveCardPhase, false);
         selected = card;
@@ -71,9 +79,8 @@ public class TeamTalkPanel : MonoBehaviour
         }
         else if (copyIndex >= 0)
         {
-            OverwriteCard();
             gameObject.SetActive(false);
-            campManager.ExitCamp();
+            Swapped?.Invoke(removeIndex, copyIndex);
         }
     }
     private void UpdatePanelToCopy()
@@ -83,13 +90,5 @@ public class TeamTalkPanel : MonoBehaviour
         removeString.StringChanged -= OnLabelChanged;
         copyString.StringChanged += OnLabelChanged;
         copyString.RefreshString();
-    }
-    private void OverwriteCard()
-    {
-        var deck = Party.Instance.LoadDeck();
-        var copy = deck[copyIndex];
-        deck.RemoveAt(removeIndex);
-        deck.Insert(removeIndex, copy);
-        Party.Instance.SaveDeck(deck);
     }
 }

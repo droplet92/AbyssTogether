@@ -11,15 +11,15 @@ public class Monster : MonoBehaviour, ITarget
     [Header("몬스터 기본 설정")]
     [SerializeField] private Image body;
     [SerializeField] private Image bodyHighlight;
-    [SerializeField] private HealthBar healthBar;
+    [SerializeField] private HealthBarWidget healthBar;
     [SerializeField] private TMP_Text hpDiff;
-    [SerializeField] public Buffs buffs;
+    [SerializeField] public BuffBadgeWidget buffs;
     [SerializeField] private Image nextAction;
     [SerializeField] private List<Character> characterList;
     
     [Header("공격용")]
     [SerializeField] private FieldManager fieldManager;
-    [SerializeField] private HandUI handPanel;
+    [SerializeField] private HandView handPanel;
 
     public int CurrentHealth => unit?.CurrentHealth ?? 0;
     public int Attack => unit?.Attack ?? 0;
@@ -47,7 +47,7 @@ public class Monster : MonoBehaviour, ITarget
 
     public void Initialize(MonsterData data)
     {
-        buffs.Initialize();
+        buffs.Initialize(Vector3.zero);
         unit = new Unit(data.health, data.health, data.attack, data.defense);
         actions = new List<string>(data.actions);   // copy
 

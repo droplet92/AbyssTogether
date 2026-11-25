@@ -1,9 +1,10 @@
+using System;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class PotionUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
+public class PotionSlotWidget : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
 {
     [SerializeField] private RectTransform statusBar;
     [SerializeField] private Image image;
@@ -11,7 +12,10 @@ public class PotionUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     [SerializeField] private int slotCount;
     [SerializeField] private bool isDraggable;
 
-    private Tooltip tooltip;
+    public int Slot => slotCount;
+    public event Action<int> Used;
+
+    private PotionData potion;
     private Canvas canvas;
     private FieldManager fieldPanel;
     private RectTransform rectTransform;
@@ -24,20 +28,17 @@ public class PotionUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 
     public void Initialize()
     {
-        tooltip = Tooltip.FromPrefab(tooltipPrefab, statusBar, transform.parent.localPosition);
         canvas = GetComponentInParent<Canvas>();
         fieldPanel = canvas.GetComponentInChildren<FieldManager>();
         rectTransform = GetComponent<RectTransform>();
             
         originPosition = transform.position;
         originLocalRotation = transform.localRotation;
-
-        SetPotionData();
     }
     public void OnPointerEnter(PointerEventData eventData)
     {
         if (!isActive || eventData.dragging) return;
-        tooltip.gameObject.SetActive(true);
+        TooltipDisplay.ShowItem(this, tooltipPrefab, statusBar, transform.parent.localPosition, potion.potionName, potion.description);
 
         if (isDraggable)
             transform.DOScale(1.15f, 0.1f);
@@ -45,7 +46,7 @@ public class PotionUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     public void OnPointerExit(PointerEventData eventData)
     {
         if (!isActive || eventData.dragging) return;
-        tooltip.gameObject.SetActive(false);
+        TooltipDisplay.Hide(this, tooltipPrefab);
 
         if (isDraggable)
             transform.DOScale(1f, 0.1f);
@@ -53,7 +54,7 @@ public class PotionUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     public void OnBeginDrag(PointerEventData eventData)
     {
         if (!isActive || !isDraggable) return;
-        tooltip.gameObject.SetActive(false);
+        TooltipDisplay.Hide(this, tooltipPrefab);
         
         DOTween.Sequence()
             .Join(transform.DOScale(0.5f, 0.2f))
@@ -66,7 +67,7 @@ public class PotionUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
             
         rectTransform.anchoredPosition += eventData.delta / canvas.scaleFactor;
 
-        var target = ITargetUtil.GetTargetUnderMouse(canvas);
+        var target = DropTargetFinder.Find(canvas);
         if (target != hoveredTarget)
         {
             if (hoveredTarget != null)
@@ -87,8 +88,8 @@ public class PotionUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
             isActive = false;
             image.color = ColorService.Get(ColorKey.TintIcon, 0f);
 
-            Party.Instance.SetPotion(slotCount, null);
-            tooltip.gameObject.SetActive(false);
+            Used?.Invoke(slotCount);
+            TooltipDisplay.Hide(this, tooltipPrefab);
             fieldPanel.SetHighlight(targetType, hoveredTarget, false);
             fieldPanel.ApplyEffect(targetType, null, hoveredTarget, potionName);
             hoveredTarget = null;
@@ -108,18 +109,16 @@ public class PotionUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         }
     }
 
-    public void SetPotionData()
+    public void Show(PotionData potion)
     {
-        string name = Party.Instance.GetPotion(slotCount);
-        if (name.Length == 0) return;
-        
+        if (potion == null) return;
+
         isActive = true;
         image.color = ColorService.Get(ColorKey.TintIcon);
 
-        var potion = ContentService.Instance.FindPotion(name);
+        this.potion = potion;
         potionName = potion.name;
         targetType = potion.targetType;
         image.sprite = potion.potionImage;
-        tooltip.SetTooltipData(potion.potionName, potion.description);
     }
 }

@@ -35,14 +35,20 @@ public class StyleSheetColorWriter : AssetPostprocessor, IPreprocessBuildWithRep
     public static void Apply()
     {
         var sheet = TMP_Settings.defaultStyleSheet;
+        bool changed = false;
         foreach (var (styleName, color) in Styles)
         {
             var style = sheet.GetStyle(styleName);
             if (style == null) throw new BuildFailedException($"Style sheet has no style {styleName}");
 
-            OpeningDefinition.SetValue(style, $"<color=#{ColorUtility.ToHtmlStringRGB(ColorService.Get(color))}>");
+            var opening = $"<color=#{ColorUtility.ToHtmlStringRGB(ColorService.Get(color))}>";
+            if (style.styleOpeningDefinition == opening) continue;
+
+            OpeningDefinition.SetValue(style, opening);
             style.RefreshStyle();
+            changed = true;
         }
+        if (!changed) return;
         EditorUtility.SetDirty(sheet);
         AssetDatabase.SaveAssetIfDirty(sheet);
     }

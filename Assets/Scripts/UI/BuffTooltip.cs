@@ -6,6 +6,8 @@ using UnityEngine.UI;
 
 public class BuffTooltip : MonoBehaviour
 {
+    public static readonly Vector3 Offset = new Vector3(225f, 135f, 0);
+
     [SerializeField] private Image frameImage;
     [SerializeField] private TMP_Text attackText;
     [SerializeField] private TMP_Text defenseText;
@@ -14,14 +16,6 @@ public class BuffTooltip : MonoBehaviour
 
     private int attack = 0;
     private int defense = 0;
-
-    static public BuffTooltip FromPrefab(GameObject prefab, Transform parent, Vector3 localPosition)
-    {
-        var obj = Instantiate(prefab, parent);
-        obj.transform.localPosition = localPosition + new Vector3(225f, 135f, 0);
-        obj.SetActive(false);
-        return obj.GetComponent<BuffTooltip>();
-    }
 
     void Awake()
     {

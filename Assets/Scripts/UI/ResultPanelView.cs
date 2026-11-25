@@ -4,9 +4,8 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class ResultPanel : MonoBehaviour
+public class ResultPanelView : MonoBehaviour
 {
-    [SerializeField] private RewardPanel rewardPanel;
     [SerializeField] private TMP_Text labelWin;
     [SerializeField] private TMP_Text labelLose;
     [SerializeField] private CanvasGroup canvasGroup;
@@ -14,20 +13,19 @@ public class ResultPanel : MonoBehaviour
     [SerializeField] private Button itemButton;
     [SerializeField] private Button okButton;
 
-    public event Action NextLevelChosen;
+    public event Action<int> NextLevelChosen;
     public event Action DefeatConfirmed;
+    public event Action PotionRewardChosen;
+    public event Action ItemRewardChosen;
 
     public void Initialize()
     {
         potionButton.onClick.AddListener(ActivatePotionReward);
         itemButton.onClick.AddListener(ActivateItemReward);
-        rewardPanel.AddConfirmListener(() => rewardPanel.gameObject.SetActive(false));
     }
 
-    public void ShowWin()
+    public void ShowWin(int level)
     {
-        int level = Progress.Instance.Level;
-
         ActivateItemButton(level);
         labelLose.gameObject.SetActive(false);
         okButton.onClick.AddListener(() => Win(level));
@@ -50,8 +48,7 @@ public class ResultPanel : MonoBehaviour
     }
     private void Win(int level)
     {
-        Progress.Instance.Level = level + 1;
-        NextLevelChosen?.Invoke();
+        NextLevelChosen?.Invoke(level);
     }
     private void Defeat()
     {
@@ -59,12 +56,10 @@ public class ResultPanel : MonoBehaviour
     }
     private void ActivatePotionReward()
     {
-        rewardPanel.gameObject.SetActive(true);
-        rewardPanel.ShowPotion();
+        PotionRewardChosen?.Invoke();
     }
     private void ActivateItemReward()
     {
-        rewardPanel.gameObject.SetActive(true);
-        rewardPanel.ShowItem();
+        ItemRewardChosen?.Invoke();
     }
 }

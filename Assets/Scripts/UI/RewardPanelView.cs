@@ -1,12 +1,10 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Localization;
 using UnityEngine.UI;
 
-public class RewardPanel : MonoBehaviour
+public class RewardPanelView : MonoBehaviour
 {
     [SerializeField] private Image image;
     [SerializeField] private TMP_Text description;
@@ -15,17 +13,11 @@ public class RewardPanel : MonoBehaviour
     [SerializeField] private LocalizedString itemOwnedNotice;
     [SerializeField, Optional] private Button potionButton;
     [SerializeField, Optional] private Button itemButton;
-    [SerializeField] private List<ItemUI> itemList;
-    [SerializeField] private List<PotionUI> potionList;
     [SerializeField] private Button okButton;
 
     private LocalizedString localizedDescription;
     private LocalizedString localizedNotice;
 
-    public void Initialize()
-    {
-        Debug.Assert(potionList.Count == 3, "SerializeField size changed: Potion List");
-    }
     void OnDestroy()
     {
         if (localizedDescription != null)
@@ -38,11 +30,10 @@ public class RewardPanel : MonoBehaviour
     {
         okButton.onClick.AddListener(() => action());
     }
-    public void ShowPotion()
+    public void ShowPotion(PotionData potion, bool discarded)
     {
         potionButton.gameObject.SetActive(false);
 
-        var potion = ContentService.Instance.PickPotion();
         image.sprite = potion.potionImage;
 
         localizedDescription = potion.description;
@@ -50,22 +41,13 @@ public class RewardPanel : MonoBehaviour
         localizedDescription.RefreshString();
 
         HideNotice();
-        for (int i = 0; i < Party.PotionSlotCount; i++)
-        {
-            if (Party.Instance.GetPotion(i + 1).Length == 0)
-            {
-                Party.Instance.SetPotion(i + 1, potion.name);
-                potionList[i].SetPotionData();
-                return;
-            }
-        }
-        ShowNotice(potionDiscardedNotice);
+        if (discarded)
+            ShowNotice(potionDiscardedNotice);
     }
-    public void ShowItem()
+    public void ShowItem(EquipmentData item, bool alreadyOwned)
     {
         itemButton?.gameObject.SetActive(false);
 
-        var item = ContentService.Instance.PickEquipment();
         image.sprite = item.equipmentImage;
 
         localizedDescription = item.description;
@@ -73,11 +55,8 @@ public class RewardPanel : MonoBehaviour
         localizedDescription.RefreshString();
 
         HideNotice();
-        if (Party.Instance.HasItem(item.name))
+        if (alreadyOwned)
             ShowNotice(itemOwnedNotice);
-
-        Party.Instance.SetItem(item.name, true);
-        itemList.First(slot => slot.ItemName == item.name).SetItemData();
     }
 
     private void OnStringChanged(string value)

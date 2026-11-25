@@ -7,11 +7,11 @@ public class BattleScene : MonoBehaviour
     [SerializeField] private MonsterManager monsterManager;
     [SerializeField] private DeckManager deckManager;
     [SerializeField] private FieldManager fieldManager;
-    [SerializeField] private StatusBar statusBar;
-    [SerializeField] private SettingsPanel settingsPanel;
-    [SerializeField] private DeckPanel deckPanel;
-    [SerializeField] private ResultPanel resultPanel;
-    [SerializeField] private RewardPanel rewardPanel;
+    [SerializeField] private StatusBarView statusBar;
+    [SerializeField] private SettingsScreen settingsPanel;
+    [SerializeField] private DeckPanelView deckPanel;
+    [SerializeField] private ResultPanelView resultPanel;
+    [SerializeField] private RewardPanelView rewardPanel;
     [SerializeField] private TurnManager turnManager;
 
     void Awake()
@@ -21,21 +21,33 @@ public class BattleScene : MonoBehaviour
 
         monsterManager.Initialize();
         deckManager.Initialize();
-        deckPanel.Initialize(deckManager);
-        statusBar.Initialize(settingsPanel, deckPanel);
+        deckPanel.Initialize(deckManager.CardList);
+        ScreenLinks.ConnectSettings(settingsPanel);
+        ScreenLinks.ConnectStatusBar(statusBar, settingsPanel, deckPanel);
         resultPanel.Initialize();
-        resultPanel.NextLevelChosen += () => LeaveBattle(SceneKey.Level, MusicKey.NonBattle);
+        resultPanel.NextLevelChosen += level =>
+        {
+            Progress.Instance.Level = level + 1;
+            LeaveBattle(SceneKey.Level, MusicKey.NonBattle);
+        };
         resultPanel.DefeatConfirmed += () => LeaveBattle(SceneKey.Opening, MusicKey.Opening);
-        rewardPanel.Initialize();
+        resultPanel.PotionRewardChosen += () => OpenReward(ScreenLinks.GivePotion);
+        resultPanel.ItemRewardChosen += () => OpenReward(ScreenLinks.GiveItem);
+        rewardPanel.AddConfirmListener(() => rewardPanel.gameObject.SetActive(false));
         turnManager.FinalLevelCleared += () => LeaveBattle(SceneKey.Ending, MusicKey.NonBattle);
         turnManager.Initialize();
     }
     void Start()
     {
         fieldManager.Initialize();
-        statusBar.InitializeSlots(characters);
+        ScreenLinks.ShowStatusBar(statusBar, characters);
     }
 
+    private void OpenReward(System.Action<RewardPanelView, StatusBarView> give)
+    {
+        rewardPanel.gameObject.SetActive(true);
+        give(rewardPanel, statusBar);
+    }
     private void LeaveBattle(SceneKey next, MusicKey music)
     {
         if (SceneService.Instance.LoadAfter(next, AudioService.FadeSeconds))

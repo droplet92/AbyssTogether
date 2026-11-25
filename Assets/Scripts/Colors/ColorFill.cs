@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 [RequireComponent(typeof(Graphic))]
-public class PaletteColor : MonoBehaviour
+public class ColorFill : MonoBehaviour
 {
     [SerializeField] private ColorKey color;
     [SerializeField, Range(0f, 1f)] private float alpha = 1f;

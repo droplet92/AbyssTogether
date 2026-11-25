@@ -1,14 +1,15 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class DeckPanel : MonoBehaviour
+public class DeckPanelView : MonoBehaviour
 {
     [SerializeField] private ScrollRect scrollRect;
     [SerializeField] private Transform content;
     [SerializeField] private GameObject cardPrefab;
     [SerializeField] private Button okButton;
 
-    private DeckManager deckManager;
+    private IReadOnlyList<CardData> cards;
 
     void OnEnable()
     {
@@ -25,16 +26,16 @@ public class DeckPanel : MonoBehaviour
         scrollRect.verticalNormalizedPosition += Input.mouseScrollDelta.y * 0.1f;
     }
 
-    public void Initialize(DeckManager deckManager)
+    public void Initialize(IReadOnlyList<CardData> cards)
     {
-        this.deckManager = deckManager;
+        this.cards = cards;
     }
 
     private void CreateCards()
     {
-        foreach (var cardData in deckManager.CardList)
+        foreach (var cardData in cards)
         {
-            var cardUI = Instantiate(cardPrefab, content).GetComponent<CardUI>();
+            var cardUI = Instantiate(cardPrefab, content).GetComponent<CardWidget>();
             cardUI.SetCardData(cardData, null);
             cardUI.Exhibit();
         }

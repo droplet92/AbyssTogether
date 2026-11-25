@@ -8,9 +8,9 @@ public class Character : MonoBehaviour, ITarget
     [Header("캐릭터 기본 설정")]
     [SerializeField] private Image body;
     [SerializeField] private GameObject bodyHighlight;
-    [SerializeField] private HealthBar healthBar;
+    [SerializeField] private HealthBarWidget healthBar;
     [SerializeField] private TMP_Text hpDiff;
-    [SerializeField] public Buffs buffs;
+    [SerializeField] public BuffBadgeWidget buffs;
     [SerializeField] private MemberKey member;
 
     public delegate void OnAttackChanged();
@@ -25,7 +25,7 @@ public class Character : MonoBehaviour, ITarget
 
     public void Initialize()
     {
-        buffs.Initialize();
+        buffs.Initialize(new Vector3(0, 200f));
         var data = ContentService.Instance.FindMember(member);
         unit = new Unit(data.maxHealth, Party.Instance.GetHealth(member, data.maxHealth), data.attack, data.defense);
         
