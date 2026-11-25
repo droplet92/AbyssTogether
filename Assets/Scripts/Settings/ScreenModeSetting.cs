@@ -9,11 +9,6 @@ public class ScreenModeSetting : MonoBehaviour
     [SerializeField] private List<LocalizedString> optionStrings; 
     [SerializeField] TMP_Dropdown dropdown;
 
-    public enum ScreenMode
-    {
-        FullScreenWindow,
-        Window
-    }
 
     void Awake()
     {
@@ -40,17 +35,17 @@ public class ScreenModeSetting : MonoBehaviour
     }
     public void SetScreenMode(int value)
     {
-        var selection = (ScreenMode)value;
+        var selection = (ScreenModeKey)value;
         dropdown.value = value;
 
         GameSettings.ScreenMode = value;
 
         switch (selection)
         {
-            case ScreenMode.FullScreenWindow:
+            case ScreenModeKey.FullScreenWindow:
                 Screen.fullScreenMode = FullScreenMode.FullScreenWindow;
                 break;
-            case ScreenMode.Window:
+            case ScreenModeKey.Window:
                 Screen.fullScreenMode = FullScreenMode.Windowed;
                 break;
             default:

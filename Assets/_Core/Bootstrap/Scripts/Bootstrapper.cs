@@ -8,6 +8,7 @@ using UnityEngine.UI;
 public class Bootstrapper : MonoBehaviour
 {
     [SerializeField] private Image logo;
+    [SerializeField] private ContentService contentService;
     [SerializeField] private DataManager dataManager;
     [SerializeField] private BgmManager bgmManager;
     [SerializeField] private SfxManager sfxManager;
@@ -16,7 +17,7 @@ public class Bootstrapper : MonoBehaviour
     void Awake()
     {
         UseInvariantNumberFormat();
-        Palette.ApplyTextStyles();
+        contentService.Register();
         dataManager.Register();
         bgmManager.Register();
         sfxManager.Register();

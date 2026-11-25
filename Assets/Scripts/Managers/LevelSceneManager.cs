@@ -21,11 +21,11 @@ public class LevelSceneManager : MonoBehaviour
 
     void Awake()
     {
-        int level = SaveData.Level;
+        int level = Progress.Instance.Level;
         levelText.text = level.ToString();
 
         for (int i = 0; i < level - 1; i++)
-            levels[i].GetComponent<SpriteRenderer>().color = Palette.Get(ColorToken.StateInactive);
+            levels[i].GetComponent<SpriteRenderer>().color = ColorService.Get(ColorKey.StateInactive);
 
         for (int i = level; i < levels.Count; i++)
             levels[i].SetActive(false);
@@ -74,7 +74,7 @@ public class LevelSceneManager : MonoBehaviour
     {
         SfxManager.Instance.PlayClickSound();
 
-        if (currentNode.name.StartsWith("camp"))
+        if (ContentService.Instance.FindLevel(Progress.Instance.Level).IsCamp)
         {
             SceneManager.LoadScene(SceneName.Camp.ToSceneString());
         }

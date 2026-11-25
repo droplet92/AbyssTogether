@@ -14,11 +14,11 @@ public class EndingSceneManager : MonoBehaviour
 
     void Awake()
     {
-        string startTime = SaveData.StartTime;
+        string startTime = Progress.Instance.StartTime;
         var diff = DateTime.UtcNow - new DateTime(long.Parse(startTime), DateTimeKind.Utc);
         escapeTime.text = $"{(int)diff.TotalMinutes}:{diff.Seconds:D2}";
 
-        int playerCharacter = SaveData.PlayerCharacter - 1;
+        int playerCharacter = Party.Instance.PlayerCharacter - 1;
         background.sprite = backgroundList[playerCharacter];
 
         openingButton.onClick.AddListener(ToOpening);

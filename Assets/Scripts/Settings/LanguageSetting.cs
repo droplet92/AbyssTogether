@@ -7,12 +7,6 @@ public class LanguageSetting : MonoBehaviour
 {
     [SerializeField] TMP_Dropdown dropdown;
 
-    public enum Language
-    {
-        Korean,
-        English,
-        Japanese
-    }
 
     void Awake()
     {
@@ -21,20 +15,20 @@ public class LanguageSetting : MonoBehaviour
     }
     public void SetLanguage(int value)
     {
-        var selection = (Language)value;
+        var selection = (LanguageKey)value;
         dropdown.value = value;
 
         GameSettings.Language = value;
 
         switch (selection)
         {
-            case Language.Korean:
+            case LanguageKey.Korean:
                 LoadLocale("ko-KR");
                 break;
-            case Language.English:
+            case LanguageKey.English:
                 LoadLocale("en-US");
                 break;
-            case Language.Japanese:
+            case LanguageKey.Japanese:
                 LoadLocale("ja-JP");
                 break;
             default:

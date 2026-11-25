@@ -1,0 +1,80 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+public class Party
+{
+    public const int PotionSlotCount = 3;
+
+    public static Party Instance { get; private set; }
+
+    public static void Open(SaveService save, ContentService content)
+    {
+        if (Instance != null) throw new System.InvalidOperationException("Party is already open.");
+        Instance = new Party(save, content);
+    }
+
+    [Serializable]
+    private class DeckJson
+    {
+        public List<string> cards;
+    }
+
+    private readonly SaveService save;
+    private readonly ContentService content;
+
+    private Party(SaveService save, ContentService content)
+    {
+        this.save = save;
+        this.content = content;
+    }
+
+    // 1 Healer, 2 Magician, 3 Swordsman, 4 Warrior: the reverse of MemberKey.
+    public int PlayerCharacter
+    {
+        get => save.GetInt("PlayerCharacter");
+        set => save.SetInt("PlayerCharacter", value);
+    }
+
+    public int GetHealth(MemberKey member) => save.GetInt($"Hp{member}");
+    public int GetHealth(MemberKey member, int defaultValue) => save.GetInt($"Hp{member}", defaultValue);
+    public void SetHealth(MemberKey member, int value) => save.SetInt($"Hp{member}", value);
+    public int MaxHealth(MemberKey member) => content.FindMember(member).maxHealth;
+
+    public bool HasItem(string item) => save.GetInt($"Item{item}") != 0;
+    public void SetItem(string item, bool owned) => save.SetInt($"Item{item}", owned ? 1 : 0);
+
+    public string GetPotion(int slot) => save.GetString($"Potion{slot}");
+    public void SetPotion(int slot, string potion) => save.SetString($"Potion{slot}", potion);
+
+    public List<string> LoadDeck()
+    {
+        var data = save.GetString("Deck");
+        if (data.Length == 0)
+        {
+            var deck = content.StartingDeck.Select(card => card.name).ToList();
+            SaveDeck(deck);
+            return deck;
+        }
+        return JsonUtility.FromJson<DeckJson>(data).cards;
+    }
+    public void SaveDeck(List<string> cards)
+    {
+        save.SetString("Deck", JsonUtility.ToJson(new DeckJson { cards = cards }));
+    }
+
+    public void StartNew()
+    {
+        save.SetString("Deck", null);
+
+        foreach (MemberKey member in Enum.GetValues(typeof(MemberKey)))
+            SetHealth(member, MaxHealth(member));
+
+        foreach (var item in content.Equipments)
+            SetItem(item.name, false);
+
+        for (int slot = 1; slot <= PotionSlotCount; slot++)
+            SetPotion(slot, null);
+    }
+}

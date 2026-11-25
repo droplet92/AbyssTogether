@@ -21,8 +21,8 @@ public class CharacterSelectSceneManager : MonoBehaviour
 
     private void SetPlayerCharacter(int playerCharacter)
     {
-        SaveData.PlayerCharacter = playerCharacter;
-        SaveData.StartTime = DateTime.UtcNow.Ticks.ToString();
+        Party.Instance.PlayerCharacter = playerCharacter;
+        Progress.Instance.StartTime = DateTime.UtcNow.Ticks.ToString();
         SceneManager.LoadScene(SceneName.Level.ToSceneString());
     }
 }

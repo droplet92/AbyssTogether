@@ -1,0 +1,17 @@
+{
+    "name": "AbyssTogether.Definitions",
+    "rootNamespace": "",
+    "references": [
+        "AbyssTogether.Keys",
+        "Unity.Localization"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

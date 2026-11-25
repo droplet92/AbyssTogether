@@ -6,7 +6,6 @@ using UnityEngine.UI;
 public class PotionUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
 {
     [SerializeField] private RectTransform statusBar;
-    [SerializeField] private PotionDatabase db;
     [SerializeField] private Image image;
     [SerializeField] private GameObject tooltipPrefab;
     [SerializeField] private int slotCount;
@@ -86,9 +85,9 @@ public class PotionUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         if (hoveredTarget?.CanApply(targetType) ?? false)
         {
             isActive = false;
-            image.color = new Color32(0, 0, 0, 0);
+            image.color = ColorService.Get(ColorKey.TintIcon, 0f);
 
-            SaveData.SetPotion(slotCount, null);
+            Party.Instance.SetPotion(slotCount, null);
             tooltip.gameObject.SetActive(false);
             fieldPanel.SetHighlight(targetType, hoveredTarget, false);
             fieldPanel.ApplyEffect(targetType, null, hoveredTarget, potionName);
@@ -111,13 +110,13 @@ public class PotionUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 
     public void SetPotionData()
     {
-        string name = SaveData.GetPotion(slotCount);
+        string name = Party.Instance.GetPotion(slotCount);
         if (name.Length == 0) return;
         
         isActive = true;
-        image.color = Color.white;
+        image.color = ColorService.Get(ColorKey.TintIcon);
 
-        var potion = db.GetPotion(name);
+        var potion = ContentService.Instance.FindPotion(name);
         potionName = potion.name;
         targetType = potion.targetType;
         image.sprite = potion.potionImage;

@@ -56,7 +56,7 @@ public class Buffs : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 
     private void UpdateIconColor()
     {
-        attackImage.color = Palette.Get(attack > 0 ? ColorToken.StatusBuffUp : ColorToken.StatusBuffDown);
-        defenseImage.color = Palette.Get(defense > 0 ? ColorToken.StatusBuffUp : ColorToken.StatusBuffDown);
+        attackImage.color = ColorService.Get(attack > 0 ? ColorKey.StatusBuffUp : ColorKey.StatusBuffDown);
+        defenseImage.color = ColorService.Get(defense > 0 ? ColorKey.StatusBuffUp : ColorKey.StatusBuffDown);
     }
 }

@@ -270,19 +270,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   normal:
-    token: 0
+    color: 0
     alpha: 1
   highlighted:
-    token: 25
+    color: 25
     alpha: 1
   pressed:
-    token: 26
+    color: 26
     alpha: 1
   selected:
-    token: 28
+    color: 28
     alpha: 1
   disabled:
-    token: 29
+    color: 29
     alpha: 0.5019608
 --- !u!1 &37895607
 GameObject:
@@ -512,19 +512,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   normal:
-    token: 0
+    color: 0
     alpha: 1
   highlighted:
-    token: 28
+    color: 28
     alpha: 1
   pressed:
-    token: 26
+    color: 26
     alpha: 1
   selected:
-    token: 28
+    color: 28
     alpha: 1
   disabled:
-    token: 29
+    color: 29
     alpha: 0.5019608
 --- !u!1 &74983930
 GameObject:
@@ -614,7 +614,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 51
+  color: 51
   alpha: 1
 --- !u!1 &90471332
 GameObject:
@@ -804,7 +804,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 10
+  color: 10
   alpha: 1
 --- !u!1 &96231623
 GameObject:
@@ -1028,7 +1028,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 55
+  color: 55
   alpha: 1
 --- !u!1 &113027484
 GameObject:
@@ -1154,7 +1154,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 72
+  color: 72
   alpha: 1
 --- !u!1 &138113538
 GameObject:
@@ -1561,7 +1561,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 13
+  color: 13
   alpha: 1
 --- !u!1 &224411323
 GameObject:
@@ -1622,9 +1622,7 @@ MonoBehaviour:
   healthBar: {fileID: 1608374007}
   hpDiff: {fileID: 1884696821}
   buffs: {fileID: 2112164219}
-  maxHealth: 30
-  attack: 3
-  defense: 0
+  member: 0
 --- !u!225 &224411326
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -1785,19 +1783,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   normal:
-    token: 0
+    color: 0
     alpha: 1
   highlighted:
-    token: 25
+    color: 25
     alpha: 1
   pressed:
-    token: 26
+    color: 26
     alpha: 1
   selected:
-    token: 28
+    color: 28
     alpha: 1
   disabled:
-    token: 1
+    color: 1
     alpha: 0.5019608
 --- !u!1 &236580997
 GameObject:
@@ -1887,7 +1885,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 51
+  color: 51
   alpha: 1
 --- !u!1 &241283435
 GameObject:
@@ -1977,7 +1975,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 51
+  color: 51
   alpha: 1
 --- !u!1 &247081897
 GameObject:
@@ -2126,7 +2124,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 10
+  color: 10
   alpha: 1
 --- !u!1 &252790516
 GameObject:
@@ -2248,19 +2246,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   normal:
-    token: 0
+    color: 0
     alpha: 1
   highlighted:
-    token: 28
+    color: 28
     alpha: 1
   pressed:
-    token: 26
+    color: 26
     alpha: 1
   selected:
-    token: 28
+    color: 28
     alpha: 1
   disabled:
-    token: 29
+    color: 29
     alpha: 0.5019608
 --- !u!1 &272028975
 GameObject:
@@ -2373,7 +2371,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 4
+  color: 4
   alpha: 0.392
 --- !u!1 &306200748
 GameObject:
@@ -2522,7 +2520,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 10
+  color: 10
   alpha: 1
 --- !u!1 &328546555
 GameObject:
@@ -2553,7 +2551,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5203b582722e7964b9339c985f07049d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  db: {fileID: 11400000, guid: 50227468ff0b34448a59f602bb138d06, type: 2}
 --- !u!4 &328546557
 Transform:
   m_ObjectHideFlags: 0
@@ -2716,7 +2713,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 10
+  color: 10
   alpha: 1
 --- !u!1 &381296362
 GameObject:
@@ -2865,7 +2862,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 10
+  color: 10
   alpha: 1
 --- !u!1 &389643692
 GameObject:
@@ -3014,7 +3011,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 10
+  color: 10
   alpha: 1
 --- !u!1 &452269861
 GameObject:
@@ -3211,19 +3208,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   normal:
-    token: 0
+    color: 0
     alpha: 1
   highlighted:
-    token: 28
+    color: 28
     alpha: 1
   pressed:
-    token: 26
+    color: 26
     alpha: 1
   selected:
-    token: 28
+    color: 28
     alpha: 1
   disabled:
-    token: 29
+    color: 29
     alpha: 0.5019608
 --- !u!1 &478908539
 GameObject:
@@ -3373,19 +3370,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   normal:
-    token: 0
+    color: 0
     alpha: 1
   highlighted:
-    token: 25
+    color: 25
     alpha: 1
   pressed:
-    token: 26
+    color: 26
     alpha: 1
   selected:
-    token: 28
+    color: 28
     alpha: 1
   disabled:
-    token: 29
+    color: 29
     alpha: 0.5019608
 --- !u!1 &486416226
 GameObject:
@@ -3679,19 +3676,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   normal:
-    token: 20
+    color: 20
     alpha: 1
   highlighted:
-    token: 25
+    color: 25
     alpha: 1
   pressed:
-    token: 27
+    color: 27
     alpha: 1
   selected:
-    token: 28
+    color: 28
     alpha: 1
   disabled:
-    token: 29
+    color: 29
     alpha: 0.5019608
 --- !u!114 &586849911
 MonoBehaviour:
@@ -3705,7 +3702,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 20
+  color: 20
   alpha: 1
 --- !u!1 &587467988
 GameObject:
@@ -3945,7 +3942,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 50
+  color: 50
   alpha: 1
 --- !u!1 &665815666
 GameObject:
@@ -4185,7 +4182,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 50
+  color: 50
   alpha: 1
 --- !u!1 &733515971
 GameObject:
@@ -4246,9 +4243,7 @@ MonoBehaviour:
   healthBar: {fileID: 1148708238}
   hpDiff: {fileID: 381296364}
   buffs: {fileID: 1707425004}
-  maxHealth: 30
-  attack: 4
-  defense: 0
+  member: 1
 --- !u!225 &733515974
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -4461,19 +4456,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   normal:
-    token: 0
+    color: 0
     alpha: 1
   highlighted:
-    token: 28
+    color: 28
     alpha: 1
   pressed:
-    token: 26
+    color: 26
     alpha: 1
   selected:
-    token: 28
+    color: 28
     alpha: 1
   disabled:
-    token: 29
+    color: 29
     alpha: 0.5019608
 --- !u!1 &806767919
 GameObject:
@@ -4663,7 +4658,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 10
+  color: 10
   alpha: 1
 --- !u!1 &812054261
 GameObject:
@@ -4812,7 +4807,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 10
+  color: 10
   alpha: 1
 --- !u!1 &815146807
 GameObject:
@@ -4977,7 +4972,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 50
+  color: 50
   alpha: 1
 --- !u!1 &896922963
 GameObject:
@@ -5167,7 +5162,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 13
+  color: 13
   alpha: 1
 --- !u!1 &921434473
 GameObject:
@@ -5357,7 +5352,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 10
+  color: 10
   alpha: 1
 --- !u!1 &927390616
 GameObject:
@@ -5661,7 +5656,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 11
+  color: 11
   alpha: 1
 --- !u!1 &956902735
 GameObject:
@@ -5811,19 +5806,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   normal:
-    token: 0
+    color: 0
     alpha: 1
   highlighted:
-    token: 25
+    color: 25
     alpha: 1
   pressed:
-    token: 26
+    color: 26
     alpha: 1
   selected:
-    token: 28
+    color: 28
     alpha: 1
   disabled:
-    token: 1
+    color: 1
     alpha: 0.5019608
 --- !u!1 &1012915858
 GameObject:
@@ -5945,19 +5940,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   normal:
-    token: 0
+    color: 0
     alpha: 1
   highlighted:
-    token: 28
+    color: 28
     alpha: 1
   pressed:
-    token: 26
+    color: 26
     alpha: 1
   selected:
-    token: 28
+    color: 28
     alpha: 1
   disabled:
-    token: 29
+    color: 29
     alpha: 0.5019608
 --- !u!1 &1023295972
 GameObject:
@@ -6106,7 +6101,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 10
+  color: 10
   alpha: 1
 --- !u!1 &1028085937
 GameObject:
@@ -6255,7 +6250,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 10
+  color: 10
   alpha: 1
 --- !u!1 &1037317196
 GameObject:
@@ -6479,7 +6474,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 10
+  color: 10
   alpha: 1
 --- !u!1 &1072847099
 GameObject:
@@ -6719,7 +6714,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 51
+  color: 51
   alpha: 1
 --- !u!1 &1138296266
 GameObject:
@@ -7097,7 +7092,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 51
+  color: 51
   alpha: 1
 --- !u!1 &1148708235
 GameObject:
@@ -7219,19 +7214,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   normal:
-    token: 0
+    color: 0
     alpha: 1
   highlighted:
-    token: 28
+    color: 28
     alpha: 1
   pressed:
-    token: 26
+    color: 26
     alpha: 1
   selected:
-    token: 28
+    color: 28
     alpha: 1
   disabled:
-    token: 29
+    color: 29
     alpha: 0.5019608
 --- !u!1 &1154409342
 GameObject:
@@ -7532,7 +7527,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 13
+  color: 13
   alpha: 1
 --- !u!1 &1193406153
 GameObject:
@@ -7722,7 +7717,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 13
+  color: 13
   alpha: 1
 --- !u!1001 &1213038066
 PrefabInstance:
@@ -7925,7 +7920,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 50
+  color: 50
   alpha: 1
 --- !u!1 &1233833165
 GameObject:
@@ -8420,7 +8415,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 5
+  color: 5
   alpha: 0.90588236
 --- !u!1 &1328308896
 GameObject:
@@ -8510,7 +8505,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 50
+  color: 50
   alpha: 1
 --- !u!1 &1330568474
 GameObject:
@@ -8556,7 +8551,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 36cc32d9b1ddfa64d90fac556740fc06, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  db: {fileID: 11400000, guid: dc6cbab17f6c58747ae7049c4f4107e3, type: 2}
   turnManager: {fileID: 2097129165}
   monsterSlots:
   - {fileID: 1481074797}
@@ -8650,7 +8644,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 50
+  color: 50
   alpha: 1
 --- !u!1 &1401599634
 GameObject:
@@ -8740,7 +8734,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 51
+  color: 51
   alpha: 1
 --- !u!1 &1408412573
 GameObject:
@@ -8925,7 +8919,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 10
+  color: 10
   alpha: 1
 --- !u!1001 &1421838021
 PrefabInstance:
@@ -9128,7 +9122,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 50
+  color: 50
   alpha: 1
 --- !u!1 &1475245811
 GameObject:
@@ -9218,7 +9212,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 51
+  color: 51
   alpha: 1
 --- !u!1 &1481074795
 GameObject:
@@ -9466,7 +9460,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 1
+  color: 1
   alpha: 1
 --- !u!114 &1496650576
 MonoBehaviour:
@@ -9481,7 +9475,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   effect: {fileID: 1496650577}
-  token: 3
+  color: 3
   alpha: 1
 --- !u!114 &1496650577
 MonoBehaviour:
@@ -9511,7 +9505,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   effect: {fileID: 1496650579}
-  token: 5
+  color: 5
   alpha: 0.55
 --- !u!114 &1496650579
 MonoBehaviour:
@@ -9873,19 +9867,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   normal:
-    token: 0
+    color: 0
     alpha: 1
   highlighted:
-    token: 28
+    color: 28
     alpha: 1
   pressed:
-    token: 26
+    color: 26
     alpha: 1
   selected:
-    token: 28
+    color: 28
     alpha: 1
   disabled:
-    token: 29
+    color: 29
     alpha: 0.5019608
 --- !u!1 &1622732322
 GameObject:
@@ -10021,9 +10015,7 @@ MonoBehaviour:
   healthBar: {fileID: 252790518}
   hpDiff: {fileID: 1826114643}
   buffs: {fileID: 1302129087}
-  maxHealth: 30
-  attack: 2
-  defense: 0
+  member: 3
 --- !u!225 &1630566416
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -10258,7 +10250,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 10
+  color: 10
   alpha: 1
 --- !u!1 &1668388972
 GameObject:
@@ -10722,9 +10714,7 @@ MonoBehaviour:
   healthBar: {fileID: 768809808}
   hpDiff: {fileID: 1657085227}
   buffs: {fileID: 70564263}
-  maxHealth: 30
-  attack: 9
-  defense: 0
+  member: 2
 --- !u!225 &1784646873
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -11109,7 +11099,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 10
+  color: 10
   alpha: 1
 --- !u!1 &1852934942
 GameObject:
@@ -11357,8 +11347,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a3c4faf062c449b4db2139040868628b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  potionDatabase: {fileID: 11400000, guid: ac8888597911c6b4c82baaf032a9e689, type: 2}
-  equipmentDatabase: {fileID: 11400000, guid: e14e8e82d585e084cacb7c5f0a309c87, type: 2}
   image: {fileID: 2086786766}
   description: {fileID: 360318453}
   notice: {fileID: 97592476}
@@ -11445,7 +11433,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 2
+  color: 2
   alpha: 1
 --- !u!114 &1880379269
 MonoBehaviour:
@@ -11460,7 +11448,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   effect: {fileID: 1880379270}
-  token: 3
+  color: 3
   alpha: 1
 --- !u!114 &1880379270
 MonoBehaviour:
@@ -11490,7 +11478,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   effect: {fileID: 1880379272}
-  token: 5
+  color: 5
   alpha: 0.55
 --- !u!114 &1880379272
 MonoBehaviour:
@@ -11654,7 +11642,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 10
+  color: 10
   alpha: 1
 --- !u!1 &1891609538
 GameObject:
@@ -12123,7 +12111,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 13
+  color: 13
   alpha: 1
 --- !u!1 &2086786764
 GameObject:
@@ -12534,7 +12522,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 10
+  color: 10
   alpha: 1
 --- !u!1 &2133967343
 GameObject:
@@ -12683,7 +12671,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 10
+  color: 10
   alpha: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

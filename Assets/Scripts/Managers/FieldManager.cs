@@ -52,7 +52,7 @@ public class FieldManager : MonoBehaviour
     private void UpdateItemEffects()
     {
         var next = ItemBonus.From(
-            SaveData.HasItem("Necklace"), SaveData.HasItem("Sword"), SaveData.HasItem("Ring"), SaveData.HasItem("MagicBook"),
+            Party.Instance.HasItem("Necklace"), Party.Instance.HasItem("Sword"), Party.Instance.HasItem("Ring"), Party.Instance.HasItem("MagicBook"),
             !characterList[0].IsDead(), !characterList[1].IsDead(), !characterList[2].IsDead(), !characterList[3].IsDead());
 
         int deltaDefense = next.Defense - bonus.Defense;

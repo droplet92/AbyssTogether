@@ -24,7 +24,7 @@ public class OpeningCanvas : MonoBehaviour
 
     private void StartGame()
     {
-        SaveData.StartTime = null;
+        Progress.Instance.StartTime = null;
         DataManager.Instance.InitializeNewGame();
         BgmManager.Instance.CrossFade(BgmType.Opening, BgmType.NonBattle);
         SceneTransitionManager.Instance.LoadSceneWithCrossfade(SceneName.CharacterSelect);

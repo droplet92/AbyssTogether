@@ -7,7 +7,6 @@ using UnityEngine.UI;
 public class ItemUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     [SerializeField] private Transform statusBar;
-    [SerializeField] private EquipmentDatabase db;
     [SerializeField] private Image portrait;
     [SerializeField] private Image marker;
     [SerializeField] private Image image;
@@ -22,12 +21,12 @@ public class ItemUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 
     public void Initialize(IReadOnlyList<Character> characters)
     {
-        var owner = db.GetEquipment(itemName).owner.ToString();
+        var owner = ContentService.Instance.FindEquipment(itemName).owner.ToString();
         character = characters?.FirstOrDefault(c => c.name == owner);
 
         SetItemData();
         
-        bool isPlayerCharacter = name == $"ItemSlot{SaveData.PlayerCharacter}";
+        bool isPlayerCharacter = name == $"ItemSlot{Party.Instance.PlayerCharacter}";
         if (isPlayerCharacter)
             marker.gameObject.SetActive(true);
     }
@@ -54,22 +53,22 @@ public class ItemUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 
     private bool IsCharacterDead()
     {
-        if (character == null) return SaveData.GetHealth(db.GetEquipment(itemName).owner.ToString()) <= 0;
+        if (character == null) return Party.Instance.GetHealth(ContentService.Instance.FindEquipment(itemName).owner) <= 0;
         return character.IsDead();
     }
     private void DisableColor()
     {
-        image.color = Palette.Get(ColorToken.StateInactive);
-        portrait.color = Palette.Get(ColorToken.StateInactive);
+        image.color = ColorService.Get(ColorKey.StateInactive);
+        portrait.color = ColorService.Get(ColorKey.StateInactive);
     }
     public void SetItemData()
     {
-        if (!SaveData.HasItem(itemName)) return;
+        if (!Party.Instance.HasItem(itemName)) return;
 
         isActive = true;
         image.gameObject.SetActive(true);
 
-        var item = db.GetEquipment(itemName);
+        var item = ContentService.Instance.FindEquipment(itemName);
         tooltip = Tooltip.FromPrefab(tooltipPrefab, statusBar, transform.localPosition + new Vector3(150f, 0f));
         tooltip.SetTooltipData(item.equipmentName, item.description);
     }

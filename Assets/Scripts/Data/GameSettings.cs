@@ -4,17 +4,17 @@ public static class GameSettings
 {
     public static int Language
     {
-        get => PlayerPrefs.GetInt("Language", (int)LanguageSetting.Language.English);
+        get => PlayerPrefs.GetInt("Language", (int)LanguageKey.English);
         set => PlayerPrefs.SetInt("Language", value);
     }
     public static int ScreenMode
     {
-        get => PlayerPrefs.GetInt("ScreenMode", (int)ScreenModeSetting.ScreenMode.FullScreenWindow);
+        get => PlayerPrefs.GetInt("ScreenMode", (int)ScreenModeKey.FullScreenWindow);
         set => PlayerPrefs.SetInt("ScreenMode", value);
     }
     public static int ScreenResolution
     {
-        get => PlayerPrefs.GetInt("ScreenResolution", (int)ScreenResolutionSetting.ScreenResolution.FullHD);
+        get => PlayerPrefs.GetInt("ScreenResolution", (int)ResolutionKey.FullHD);
         set => PlayerPrefs.SetInt("ScreenResolution", value);
     }
     public static float MasterVolume

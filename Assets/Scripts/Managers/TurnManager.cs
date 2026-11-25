@@ -21,9 +21,9 @@ public class TurnManager : MonoBehaviour
 
     public void Initialize()
     {
-        playerCharacter = SaveData.PlayerCharacter - 1;
+        playerCharacter = Party.Instance.PlayerCharacter - 1;
 
-        int level = SaveData.Level;
+        int level = Progress.Instance.Level;
         levelText.text = level.ToString();
 
         endTurnButton.onClick.AddListener(EndTurn);
@@ -36,9 +36,9 @@ public class TurnManager : MonoBehaviour
         if (monsterList.All((Monster monster) => monster.IsDead()))
         {
             foreach (var character in characterList)
-                SaveData.SetHealth(character.gameObject.name, character.CurrentHealth);
+                Party.Instance.SetHealth(character.Member, character.CurrentHealth);
 
-            if (levelText.text == "17")
+            if (Progress.Instance.Level == ContentService.Instance.LastLevel)
             {
                 gameObject.SetActive(false);
                 SceneTransitionManager.Instance.LoadSceneWithCrossfade(SceneName.Ending);

@@ -1,3 +1,4 @@
+using System;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
@@ -22,7 +23,7 @@ public class CampSceneManager : MonoBehaviour
 
     void Awake()
     {
-        level = SaveData.Level;
+        level = Progress.Instance.Level;
         levelText.text = level.ToString();
 
         restButton.onClick.AddListener(Rest);
@@ -44,7 +45,7 @@ public class CampSceneManager : MonoBehaviour
 
     public void ExitCamp()
     {
-        SaveData.Level = level + 1;
+        Progress.Instance.Level = level + 1;
 
         fadeOut.gameObject.SetActive(true);
         fadeOut.DOFade(1f, 1f)
@@ -53,12 +54,12 @@ public class CampSceneManager : MonoBehaviour
 
     private void Rest()
     {
-        foreach (var member in SaveData.PartyMembers)
+        foreach (MemberKey member in Enum.GetValues(typeof(MemberKey)))
         {
-            int hp = SaveData.GetHealth(member);
+            int hp = Party.Instance.GetHealth(member);
             if (hp <= 0) continue;
 
-            SaveData.SetHealth(member, Mathf.Min(hp + 6, SaveData.MaxHealth));
+            Party.Instance.SetHealth(member, Mathf.Min(hp + 6, Party.Instance.MaxHealth(member)));
         }
     }
     private void OpenRewardPanel()

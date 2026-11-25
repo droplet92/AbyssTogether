@@ -11,6 +11,9 @@ public class DataManager : MonoBehaviour
         {
             Instance = this;
             DontDestroyOnLoad(gameObject);
+            SaveService.Open();
+            Party.Open(SaveService.Instance, ContentService.Instance);
+            Progress.Open(SaveService.Instance);
         }
         else
         {
@@ -26,6 +29,7 @@ public class DataManager : MonoBehaviour
 
     public void InitializeNewGame()
     {
-        SaveData.StartNewGame();
+        Progress.Instance.StartNew();
+        Party.Instance.StartNew();
     }
 }

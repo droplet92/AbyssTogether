@@ -9,7 +9,7 @@ public class DollyCartDestination : MonoBehaviour
     
     public void Initialize()
     {
-        int level = SaveData.Level;
+        int level = Progress.Instance.Level;
         var smoothPath = GetComponent<CinemachineSmoothPath>();
         var destination = smoothPath.m_Waypoints[1];
         

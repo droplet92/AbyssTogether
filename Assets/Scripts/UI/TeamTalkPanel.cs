@@ -86,10 +86,10 @@ public class TeamTalkPanel : MonoBehaviour
     }
     private void OverwriteCard()
     {
-        var deck = SaveData.LoadDeck();
+        var deck = Party.Instance.LoadDeck();
         var copy = deck[copyIndex];
         deck.RemoveAt(removeIndex);
         deck.Insert(removeIndex, copy);
-        SaveData.SaveDeck(deck);
+        Party.Instance.SaveDeck(deck);
     }
 }

@@ -3,42 +3,20 @@ using UnityEngine;
 
 public class MonsterManager : MonoBehaviour
 {
-    [SerializeField] private MonsterDatabase db;
     [SerializeField] private TurnManager turnManager;
     [SerializeField] private List<Monster> monsterSlots;
     
-    private static List<List<string>> levelMap = new List<List<string>>
-    {
-        new List<string>{"Criven"},
-        new List<string>{"Criven","Criven"},
-        null,
-        new List<string>{"CrivenKing"},
-        new List<string>{"Slime","Slime"},
-        new List<string>{"Slime","HeraklesBeetle","Slime"},
-        null,
-        new List<string>{"Slime","HeraklesBeetle","Del"},
-        new List<string>{"Del","Del"},
-        new List<string>{"Segel","Del"},
-        null,
-        new List<string>{"GiantGolem"},
-        new List<string>{"AncientCrivenKing","AncientSlimeKing"},
-        new List<string>{"Golem","IceMantle","Golem"},
-        new List<string>{"JudgementSegel","JudgementSegel"},
-        null,
-        new List<string>{"HeavensDeadAngel"},
-    };
-
     public void Initialize()
     {
-        var level = SaveData.Level;
-        var monsters = levelMap[level - 1];
+        var level = Progress.Instance.Level;
+        var monsters = ContentService.Instance.FindLevel(level).monsters;
 
         for (int i = 0; i < monsterSlots.Count; i++)
         {
             if (i < monsters.Count)
             {
                 monsterSlots[i].gameObject.SetActive(true);
-                monsterSlots[i].Initialize(db.GetMonster(monsters[i]));
+                monsterSlots[i].Initialize(monsters[i]);
             }
             else
             {

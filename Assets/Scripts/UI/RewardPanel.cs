@@ -8,8 +8,6 @@ using UnityEngine.UI;
 
 public class RewardPanel : MonoBehaviour
 {
-    [SerializeField] private PotionDatabase potionDatabase;
-    [SerializeField] private EquipmentDatabase equipmentDatabase;
     [SerializeField] private Image image;
     [SerializeField] private TMP_Text description;
     [SerializeField] private TMP_Text notice;
@@ -44,7 +42,7 @@ public class RewardPanel : MonoBehaviour
     {
         potionButton.gameObject.SetActive(false);
 
-        var potion = potionDatabase.GetRandomPotion();
+        var potion = ContentService.Instance.PickPotion();
         image.sprite = potion.potionImage;
 
         localizedDescription = potion.description;
@@ -52,11 +50,11 @@ public class RewardPanel : MonoBehaviour
         localizedDescription.RefreshString();
 
         HideNotice();
-        for (int i = 0; i < SaveData.PotionSlotCount; i++)
+        for (int i = 0; i < Party.PotionSlotCount; i++)
         {
-            if (SaveData.GetPotion(i + 1).Length == 0)
+            if (Party.Instance.GetPotion(i + 1).Length == 0)
             {
-                SaveData.SetPotion(i + 1, potion.name);
+                Party.Instance.SetPotion(i + 1, potion.name);
                 potionList[i].SetPotionData();
                 return;
             }
@@ -67,7 +65,7 @@ public class RewardPanel : MonoBehaviour
     {
         itemButton?.gameObject.SetActive(false);
 
-        var item = equipmentDatabase.GetRandomEquipment();
+        var item = ContentService.Instance.PickEquipment();
         image.sprite = item.equipmentImage;
 
         localizedDescription = item.description;
@@ -75,10 +73,10 @@ public class RewardPanel : MonoBehaviour
         localizedDescription.RefreshString();
 
         HideNotice();
-        if (SaveData.HasItem(item.name))
+        if (Party.Instance.HasItem(item.name))
             ShowNotice(itemOwnedNotice);
 
-        SaveData.SetItem(item.name, true);
+        Party.Instance.SetItem(item.name, true);
         itemList.First(slot => slot.ItemName == item.name).SetItemData();
     }
 

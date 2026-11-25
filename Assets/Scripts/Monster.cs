@@ -27,7 +27,6 @@ public class Monster : MonoBehaviour, ITarget
 
     private Unit unit;
     private List<string> actions;
-    private Dictionary<string, Sprite> actionSpriteCache = new Dictionary<string, Sprite>();
 
     public bool CanApply(string targetType)
     {
@@ -133,15 +132,13 @@ public class Monster : MonoBehaviour, ITarget
 
     private Sprite GetActionSprite(string action)
     {
-        if (!actionSpriteCache.ContainsKey(action))
-            actionSpriteCache[action] = Resources.Load<Sprite>($"Images/Actions/{action.ToLower()}");
-        return actionSpriteCache[action];
+        return ContentService.Instance.FindAction(action).icon;
     }
     private Color32 GetHpDiffColor(int delta)
     {
-        if (delta < 0) return Palette.Get(ColorToken.StatusDamage);
-        if (delta > 0) return Palette.Get(ColorToken.StatusHeal);
-        return Palette.Get(ColorToken.TextPrimary);
+        if (delta < 0) return ColorService.Get(ColorKey.StatusDamage);
+        if (delta > 0) return ColorService.Get(ColorKey.StatusHeal);
+        return ColorService.Get(ColorKey.TextPrimary);
     }
     private Character GetRandomCharacter()
     {

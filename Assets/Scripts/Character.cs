@@ -11,26 +11,26 @@ public class Character : MonoBehaviour, ITarget
     [SerializeField] private HealthBar healthBar;
     [SerializeField] private TMP_Text hpDiff;
     [SerializeField] public Buffs buffs;
-    [SerializeField] private int maxHealth = 0;
-    [SerializeField] private int attack = 0;
-    [SerializeField] private int defense = 0;
+    [SerializeField] private MemberKey member;
 
     public delegate void OnAttackChanged();
     public event OnAttackChanged attackChanged = () => {};
 
+    public MemberKey Member => member;
     public int CurrentHealth { get => unit?.CurrentHealth ?? 0; set => unit.CurrentHealth = value; }
-    public int Attack => unit?.Attack ?? attack;
-    public int Defense => unit?.Defense ?? defense;
+    public int Attack => unit?.Attack ?? 0;
+    public int Defense => unit?.Defense ?? 0;
 
     private Unit unit;
 
     public void Initialize()
     {
         buffs.Initialize();
-        unit = new Unit(maxHealth, SaveData.GetHealth(gameObject.name, maxHealth), attack, defense);
+        var data = ContentService.Instance.FindMember(member);
+        unit = new Unit(data.maxHealth, Party.Instance.GetHealth(member, data.maxHealth), data.attack, data.defense);
         
         if (IsDead()) gameObject.SetActive(false);
-        else healthBar.SetHealth(CurrentHealth, maxHealth);
+        else healthBar.SetHealth(CurrentHealth, unit.MaxHealth);
     }
     public bool CanApply(string targetType)
     {
@@ -55,7 +55,7 @@ public class Character : MonoBehaviour, ITarget
         if (applied == null) return;
 
         int deltaHp = applied.Value;
-        healthBar.SetHealth(CurrentHealth, maxHealth);
+        healthBar.SetHealth(CurrentHealth, unit.MaxHealth);
 
         hpDiff.gameObject.SetActive(true);
         hpDiff.color = GetHpDiffColor(deltaHp);
@@ -113,8 +113,8 @@ public class Character : MonoBehaviour, ITarget
     
     private Color32 GetHpDiffColor(int delta)
     {
-        if (delta < 0) return Palette.Get(ColorToken.StatusDamage);
-        if (delta > 0) return Palette.Get(ColorToken.StatusHeal);
-        return Palette.Get(ColorToken.TextPrimary);
+        if (delta < 0) return ColorService.Get(ColorKey.StatusDamage);
+        if (delta > 0) return ColorService.Get(ColorKey.StatusHeal);
+        return ColorService.Get(ColorKey.TextPrimary);
     }
 }

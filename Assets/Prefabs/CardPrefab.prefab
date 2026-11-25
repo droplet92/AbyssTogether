@@ -147,7 +147,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 10
+  color: 10
   alpha: 1
 --- !u!1 &1397203836729778758
 GameObject:
@@ -296,7 +296,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 13
+  color: 13
   alpha: 1
 --- !u!1 &1538964824762693529
 GameObject:
@@ -685,7 +685,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 14
+  color: 14
   alpha: 1
 --- !u!1 &4519862815413037904
 GameObject:

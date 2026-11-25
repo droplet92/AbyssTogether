@@ -432,19 +432,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   normal:
-    token: 0
+    color: 0
     alpha: 1
   highlighted:
-    token: 25
+    color: 25
     alpha: 1
   pressed:
-    token: 26
+    color: 26
     alpha: 1
   selected:
-    token: 28
+    color: 28
     alpha: 1
   disabled:
-    token: 29
+    color: 29
     alpha: 0.5019608
 --- !u!1 &809431609
 GameObject:
@@ -563,19 +563,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   normal:
-    token: 0
+    color: 0
     alpha: 1
   highlighted:
-    token: 25
+    color: 25
     alpha: 1
   pressed:
-    token: 26
+    color: 26
     alpha: 1
   selected:
-    token: 28
+    color: 28
     alpha: 1
   disabled:
-    token: 29
+    color: 29
     alpha: 0.5019608
 --- !u!1 &852409050
 GameObject:
@@ -694,19 +694,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   normal:
-    token: 0
+    color: 0
     alpha: 1
   highlighted:
-    token: 25
+    color: 25
     alpha: 1
   pressed:
-    token: 26
+    color: 26
     alpha: 1
   selected:
-    token: 28
+    color: 28
     alpha: 1
   disabled:
-    token: 29
+    color: 29
     alpha: 0.5019608
 --- !u!1 &972393027
 GameObject:
@@ -801,7 +801,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 2
+  color: 2
   alpha: 1
 --- !u!114 &972393032
 MonoBehaviour:
@@ -816,7 +816,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   effect: {fileID: 972393033}
-  token: 3
+  color: 3
   alpha: 1
 --- !u!114 &972393033
 MonoBehaviour:
@@ -846,7 +846,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   effect: {fileID: 972393035}
-  token: 5
+  color: 5
   alpha: 0.55
 --- !u!114 &972393035
 MonoBehaviour:
@@ -1055,19 +1055,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   normal:
-    token: 0
+    color: 0
     alpha: 1
   highlighted:
-    token: 25
+    color: 25
     alpha: 1
   pressed:
-    token: 26
+    color: 26
     alpha: 1
   selected:
-    token: 28
+    color: 28
     alpha: 1
   disabled:
-    token: 29
+    color: 29
     alpha: 0.5019608
 --- !u!1 &1324170842
 GameObject:
@@ -1474,7 +1474,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 5
+  color: 5
   alpha: 1
 --- !u!1 &1984393039
 GameObject:
@@ -1664,7 +1664,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94e18325976e1a241a4b08efae2f04b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  token: 11
+  color: 11
   alpha: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

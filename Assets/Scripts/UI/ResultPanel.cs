@@ -22,7 +22,7 @@ public class ResultPanel : MonoBehaviour
 
     public void ShowWin()
     {
-        int level = SaveData.Level;
+        int level = Progress.Instance.Level;
 
         ActivateItemButton(level);
         labelLose.gameObject.SetActive(false);
@@ -46,7 +46,7 @@ public class ResultPanel : MonoBehaviour
     }
     private void Win(int level)
     {
-        SaveData.Level = level + 1;
+        Progress.Instance.Level = level + 1;
         SceneTransitionManager.Instance.LoadSceneWithCrossfade(SceneName.Level);
     }
     private void Defeat()
