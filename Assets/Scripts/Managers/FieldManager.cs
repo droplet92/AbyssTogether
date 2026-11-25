@@ -128,7 +128,7 @@ public class FieldManager : MonoBehaviour
 
         swordsman.AnimateAttack();
         target.AnimateHit();
-        target.UpdateHealth(BattleRules.Damage(attack, target.Defense));
+        target.UpdateHealth(DamageRules.Damage(attack, target.Defense));
     }
     private void AttackAll()
     {
@@ -140,7 +140,7 @@ public class FieldManager : MonoBehaviour
         foreach (var monster in monsterList)
         {
             monster.AnimateHit();
-            monster.UpdateHealth(BattleRules.Damage(attack, monster.Defense));
+            monster.UpdateHealth(DamageRules.Damage(attack, monster.Defense));
         }
     }
     private void Shield(object _, Character target)
@@ -182,7 +182,7 @@ public class FieldManager : MonoBehaviour
 
         magician.AnimateSpell();
         target.AnimateHit();
-        target.UpdateHealth(BattleRules.Damage(attack, target.Defense));
+        target.UpdateHealth(DamageRules.Damage(attack, target.Defense));
     }
     private void Heal(object _, Character target)
     {
@@ -211,7 +211,7 @@ public class FieldManager : MonoBehaviour
 
         monster.AnimateAttack();
         target.AnimateHit();
-        target.UpdateHealth(BattleRules.Damage(monster.Attack, defense));
+        target.UpdateHealth(DamageRules.Damage(monster.Attack, defense));
     }
     private void ActionDoubleAttack(Monster monster, Character target)
     {
@@ -219,7 +219,7 @@ public class FieldManager : MonoBehaviour
 
         monster.AnimateAttack();
         target.AnimateHit();
-        target.UpdateHealth(BattleRules.Damage(monster.Attack * 2, defense));
+        target.UpdateHealth(DamageRules.Damage(monster.Attack * 2, defense));
     }
     private void ActionShieldAttack(Monster monster, Character target)
     {
@@ -228,7 +228,7 @@ public class FieldManager : MonoBehaviour
         monster.AnimateAttack();
         monster.UpdateDefense(6);
         target.AnimateHit();
-        target.UpdateHealth(BattleRules.Damage(monster.Attack, defense));
+        target.UpdateHealth(DamageRules.Damage(monster.Attack, defense));
     }
     private void ActionShield(Monster monster, object _)
     {

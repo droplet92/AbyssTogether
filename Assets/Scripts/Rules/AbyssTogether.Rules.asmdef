@@ -1,7 +1,9 @@
 {
-    "name": "AbyssTogether.Logic",
+    "name": "AbyssTogether.Rules",
     "rootNamespace": "",
-    "references": [],
+    "references": [
+        "AbyssTogether.Keys"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

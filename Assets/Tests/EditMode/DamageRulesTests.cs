@@ -1,6 +1,6 @@
 using NUnit.Framework;
 
-public class BattleRulesTests
+public class DamageRulesTests
 {
     [TestCase(5, 0, -5)]
     [TestCase(5, 3, -2)]
@@ -8,7 +8,7 @@ public class BattleRulesTests
     [TestCase(5, 9, 0)]
     public void Damage_IsAttackMinusDefense_AndNeverHeals(int attack, int defense, int expected)
     {
-        Assert.AreEqual(expected, BattleRules.Damage(attack, defense));
+        Assert.AreEqual(expected, DamageRules.Damage(attack, defense));
     }
 
     [Test]

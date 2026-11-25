@@ -1,6 +1,6 @@
 using System;
 
-public static class BattleRules
+public static class DamageRules
 {
     public static int Damage(int attack, int defense)
     {

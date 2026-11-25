@@ -21,13 +21,13 @@ public class Character : MonoBehaviour, ITarget
     public int Attack => unit?.Attack ?? 0;
     public int Defense => unit?.Defense ?? 0;
 
-    private Unit unit;
+    private Combatant unit;
 
     public void Initialize()
     {
         buffs.Initialize(new Vector3(0, 200f));
         var data = ContentService.Instance.FindMember(member);
-        unit = new Unit(data.maxHealth, Party.Instance.GetHealth(member, data.maxHealth), data.attack, data.defense);
+        unit = new Combatant(data.maxHealth, Party.Instance.GetHealth(member, data.maxHealth), data.attack, data.defense);
         
         if (IsDead()) gameObject.SetActive(false);
         else healthBar.SetHealth(CurrentHealth, unit.MaxHealth);

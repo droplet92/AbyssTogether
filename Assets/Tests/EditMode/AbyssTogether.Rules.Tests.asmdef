@@ -1,10 +1,11 @@
 {
-    "name": "AbyssTogether.Logic.Tests",
+    "name": "AbyssTogether.Rules.Tests",
     "rootNamespace": "",
     "references": [
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
-        "AbyssTogether.Logic"
+        "AbyssTogether.Rules",
+        "AbyssTogether.Keys"
     ],
     "includePlatforms": [
         "Editor"

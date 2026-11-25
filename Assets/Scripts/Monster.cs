@@ -25,7 +25,7 @@ public class Monster : MonoBehaviour, ITarget
     public int Attack => unit?.Attack ?? 0;
     public int Defense => unit?.Defense ?? 0;
 
-    private Unit unit;
+    private Combatant unit;
     private List<string> actions;
 
     public bool CanApply(string targetType)
@@ -48,7 +48,7 @@ public class Monster : MonoBehaviour, ITarget
     public void Initialize(MonsterData data)
     {
         buffs.Initialize(Vector3.zero);
-        unit = new Unit(data.health, data.health, data.attack, data.defense);
+        unit = new Combatant(data.health, data.health, data.attack, data.defense);
         actions = new List<string>(data.actions);   // copy
 
         body.sprite = data.body;

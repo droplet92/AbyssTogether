@@ -1,6 +1,6 @@
 using System;
 
-public class Unit
+public class Combatant
 {
     public int MaxHealth { get; }
     public int CurrentHealth { get; set; }
@@ -8,7 +8,7 @@ public class Unit
     public int Defense { get; private set; }
     public bool IsDead => CurrentHealth <= 0;
 
-    public Unit(int maxHealth, int currentHealth, int attack, int defense)
+    public Combatant(int maxHealth, int currentHealth, int attack, int defense)
     {
         MaxHealth = maxHealth;
         CurrentHealth = currentHealth;
