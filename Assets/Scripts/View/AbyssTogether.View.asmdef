@@ -1,0 +1,23 @@
+{
+    "name": "AbyssTogether.View",
+    "rootNamespace": "",
+    "references": [
+        "AbyssTogether.Keys",
+        "AbyssTogether.Definitions",
+        "DOTween.Modules",
+        "Unity.TextMeshPro",
+        "Unity.Localization",
+        "Cinemachine",
+        "UnityEngine.UI",
+        "Unity.Mathematics"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

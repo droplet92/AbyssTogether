@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Wakes first so other components can ask for colors in their own Awake.
 [DefaultExecutionOrder(-1000)]
 public class ColorService : MonoBehaviour
 {

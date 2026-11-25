@@ -1,33 +1,40 @@
-using UnityEngine;
-using DG.Tweening;
-using System.Collections.Generic;
+using System;
 using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using DG.Tweening;
+using UnityEngine;
 
 public class HandView : MonoBehaviour
 {
-    [SerializeField] private List<Character> characters;
-    [SerializeField] private DeckManager deckManager;
     [SerializeField] private GameObject cardPrefab;
     [SerializeField] private RectTransform deckTransform;
     [SerializeField] private RectTransform grave;
-    
-    private List<RectTransform> handCards = new List<RectTransform>();
-    private Dictionary<RectTransform, DeckCard> deckCards = new Dictionary<RectTransform, DeckCard>();
-    public void DrawCard()
+
+    public event Action<int, IDropTarget> CardDropped;
+
+    private readonly List<RectTransform> handCards = new List<RectTransform>();
+    private Func<string, IDropTarget, bool> canDrop;
+    private Action<string, IDropTarget, bool> highlight;
+
+    public void Initialize(Func<string, IDropTarget, bool> canDrop, Action<string, IDropTarget, bool> highlight)
     {
-        DeckCard drawnCard = deckManager.Deck.Draw();
+        this.canDrop = canDrop;
+        this.highlight = highlight;
+    }
+
+    public void AddCard(int cardId, CardData data, int value, bool blocked, bool frozen)
+    {
         var cardUI = Instantiate(cardPrefab, transform).GetComponent<CardWidget>();
         cardUI.transform.localScale = Vector3.one / 2;
         cardUI.transform.position = deckTransform.position;
 
-        var owner = characters[(int)drawnCard.Data.owner];
-        cardUI.SetCardData(drawnCard.Data, owner);
-        if (owner.IsDead())
+        cardUI.SetCardData(data, value);
+        cardUI.SetDropTarget(cardId, canDrop, highlight, target => CardDropped?.Invoke(cardId, target));
+        if (blocked)
             cardUI.Disable();
 
-        bool freeze = deckManager.Deck.ConsumeFreeze();
         var cardRect = cardUI.GetComponent<RectTransform>();
-        deckCards[cardRect] = drawnCard;
 
         DOTween.Sequence()
             .Join(cardUI.transform.DOScale(1f, 0.5f))
@@ -35,18 +42,27 @@ public class HandView : MonoBehaviour
             .SetEase(Ease.OutQuad)
             .OnComplete(() =>
             {
-                if (freeze)
+                if (frozen)
                     cardUI.Freeze();
 
                 handCards.Add(cardRect);
                 ArrangeHand();
             });
     }
-    public void Discard(RectTransform card)
+
+    public void ShowValues(Func<MemberKey, int> valueOf)
     {
+        foreach (var card in GetComponentsInChildren<CardWidget>())
+            card.ShowValue(valueOf(card.CardData.owner));
+    }
+
+    public void Discard(int cardId)
+    {
+        var cardUI = GetComponentsInChildren<CardWidget>().First(c => c.CardId == cardId);
+        cardUI.Exhibit();
+        var card = cardUI.GetComponent<RectTransform>();
+
         handCards.Remove(card);
-        deckManager.Deck.Play(deckCards[card]);
-        deckCards.Remove(card);
         ArrangeHand();
 
         DOTween.Sequence()
@@ -55,12 +71,16 @@ public class HandView : MonoBehaviour
             .SetEase(Ease.OutQuad)
             .OnComplete(() => Destroy(card.gameObject));
     }
+
+    public void Return(int cardId)
+    {
+        GetComponentsInChildren<CardWidget>().First(c => c.CardId == cardId).ReturnToHand();
+    }
+
     public IEnumerator DiscardAll()
     {
         foreach (var card in handCards)
             card.GetComponent<CardWidget>().Exhibit();
-
-        deckManager.Deck.DiscardHand();
 
         foreach (var card in handCards)
         {
@@ -74,12 +94,6 @@ public class HandView : MonoBehaviour
             yield return new WaitForSeconds(0.1f);
         }
         handCards.Clear();
-        deckCards.Clear();
-        yield break;
-    }
-    public void SetFreeze(int n)
-    {
-        deckManager.Deck.SetFreeze(n);
     }
 
     private void ArrangeHand()

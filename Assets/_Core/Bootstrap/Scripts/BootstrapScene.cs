@@ -19,6 +19,7 @@ public class BootstrapScene : MonoBehaviour
         UseInvariantNumberFormat();
         contentService.Register();
         audioService.Register();
+        InterfaceSound.Requested += audioService.Play;
         sceneService.Register();
         settingsService.Register();
         OpenSave();

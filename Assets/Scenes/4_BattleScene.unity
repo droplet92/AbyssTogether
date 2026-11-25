@@ -1167,7 +1167,6 @@ GameObject:
   - component: {fileID: 138113539}
   - component: {fileID: 138113541}
   - component: {fileID: 138113540}
-  - component: {fileID: 138113542}
   m_Layer: 5
   m_Name: FieldPanel
   m_TagString: Untagged
@@ -1239,29 +1238,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 138113538}
   m_CullTransparentMesh: 1
---- !u!114 &138113542
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 138113538}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 786b0339777f60b4982652cc220de973, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  turnManager: {fileID: 2097129165}
-  hand: {fileID: 272028979}
-  characterList:
-  - {fileID: 224411325}
-  - {fileID: 733515973}
-  - {fileID: 1784646872}
-  - {fileID: 1630566415}
-  monsterList:
-  - {fileID: 1481074797}
-  - {fileID: 733792896}
-  - {fileID: 927390618}
 --- !u!1 &169375549
 GameObject:
   m_ObjectHideFlags: 0
@@ -1614,7 +1590,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 224411323}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6206535b106ae0f48b2b0c6ff1108591, type: 3}
+  m_Script: {fileID: 11500000, guid: bb857d2b20514086bb60c215dc9b0bcf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   body: {fileID: 1853065890}
@@ -1622,7 +1598,8 @@ MonoBehaviour:
   healthBar: {fileID: 1608374007}
   hpDiff: {fileID: 1884696821}
   buffs: {fileID: 2112164219}
-  member: 0
+  nextAction: {fileID: 0}
+  isEnemy: 0
 --- !u!225 &224411326
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -2350,12 +2327,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2ef372f887a3b1643b3781c4cdc0292f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  characters:
-  - {fileID: 224411325}
-  - {fileID: 733515973}
-  - {fileID: 1784646872}
-  - {fileID: 1630566415}
-  deckManager: {fileID: 328546556}
   cardPrefab: {fileID: 7436702937592397325, guid: 2966a05ab03206142936640a9a292d9d, type: 3}
   deckTransform: {fileID: 1732051201}
   grave: {fileID: 129969020}
@@ -2522,50 +2493,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   color: 10
   alpha: 1
---- !u!1 &328546555
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 328546557}
-  - component: {fileID: 328546556}
-  m_Layer: 0
-  m_Name: DeckManager
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &328546556
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 328546555}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5203b582722e7964b9339c985f07049d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
---- !u!4 &328546557
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 328546555}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -1144.208, y: -733.10657, z: -5.941209}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1776902701}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &360318451
 GameObject:
   m_ObjectHideFlags: 0
@@ -4235,7 +4162,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 733515971}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6206535b106ae0f48b2b0c6ff1108591, type: 3}
+  m_Script: {fileID: 11500000, guid: bb857d2b20514086bb60c215dc9b0bcf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   body: {fileID: 1072847101}
@@ -4243,7 +4170,8 @@ MonoBehaviour:
   healthBar: {fileID: 1148708238}
   hpDiff: {fileID: 381296364}
   buffs: {fileID: 1707425004}
-  member: 1
+  nextAction: {fileID: 0}
+  isEnemy: 0
 --- !u!225 &733515974
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -4308,22 +4236,16 @@ MonoBehaviour:
   m_GameObject: {fileID: 733792894}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dbc78c753ae88284fb7edd11956ebd3b, type: 3}
+  m_Script: {fileID: 11500000, guid: bb857d2b20514086bb60c215dc9b0bcf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   body: {fileID: 1640457051}
-  bodyHighlight: {fileID: 1512593066}
+  bodyHighlight: {fileID: 1512593064}
   healthBar: {fileID: 1012915860}
   hpDiff: {fileID: 2133967345}
   buffs: {fileID: 2041154851}
   nextAction: {fileID: 665815668}
-  characterList:
-  - {fileID: 1630566415}
-  - {fileID: 1784646872}
-  - {fileID: 733515973}
-  - {fileID: 224411325}
-  fieldManager: {fileID: 138113542}
-  handPanel: {fileID: 272028979}
+  isEnemy: 1
 --- !u!225 &733792897
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -5406,22 +5328,16 @@ MonoBehaviour:
   m_GameObject: {fileID: 927390616}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dbc78c753ae88284fb7edd11956ebd3b, type: 3}
+  m_Script: {fileID: 11500000, guid: bb857d2b20514086bb60c215dc9b0bcf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   body: {fileID: 1981452296}
-  bodyHighlight: {fileID: 2041130714}
+  bodyHighlight: {fileID: 2041130712}
   healthBar: {fileID: 475716990}
   hpDiff: {fileID: 389643694}
   buffs: {fileID: 1684792695}
   nextAction: {fileID: 1891609540}
-  characterList:
-  - {fileID: 1630566415}
-  - {fileID: 1784646872}
-  - {fileID: 733515973}
-  - {fileID: 224411325}
-  fieldManager: {fileID: 138113542}
-  handPanel: {fileID: 272028979}
+  isEnemy: 1
 --- !u!225 &927390619
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -8230,20 +8146,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 130f01c993265c3468d276c669bba807, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  characters:
-  - {fileID: 224411325}
-  - {fileID: 733515973}
-  - {fileID: 1630566415}
-  - {fileID: 1784646872}
-  monsterManager: {fileID: 1330568476}
-  deckManager: {fileID: 328546556}
-  fieldManager: {fileID: 138113542}
+  battleScreen: {fileID: 2097129165}
   statusBar: {fileID: 1138815046}
   settingsPanel: {fileID: 1213038068}
   deckPanel: {fileID: 1421838023}
   resultPanel: {fileID: 1496650574}
   rewardPanel: {fileID: 1880379265}
-  turnManager: {fileID: 2097129165}
 --- !u!4 &1286134257
 Transform:
   m_ObjectHideFlags: 0
@@ -8507,55 +8415,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   color: 50
   alpha: 1
---- !u!1 &1330568474
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1330568475}
-  - component: {fileID: 1330568476}
-  m_Layer: 0
-  m_Name: MonsterManager
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1330568475
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1330568474}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1776902701}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1330568476
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1330568474}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 36cc32d9b1ddfa64d90fac556740fc06, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  turnManager: {fileID: 2097129165}
-  monsterSlots:
-  - {fileID: 1481074797}
-  - {fileID: 733792896}
-  - {fileID: 927390618}
 --- !u!1 &1391013955
 GameObject:
   m_ObjectHideFlags: 0
@@ -9266,22 +9125,16 @@ MonoBehaviour:
   m_GameObject: {fileID: 1481074795}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dbc78c753ae88284fb7edd11956ebd3b, type: 3}
+  m_Script: {fileID: 11500000, guid: bb857d2b20514086bb60c215dc9b0bcf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   body: {fileID: 452269863}
-  bodyHighlight: {fileID: 2108501177}
+  bodyHighlight: {fileID: 2108501175}
   healthBar: {fileID: 74939069}
   hpDiff: {fileID: 1028085939}
   buffs: {fileID: 37895609}
   nextAction: {fileID: 1767189207}
-  characterList:
-  - {fileID: 1630566415}
-  - {fileID: 1784646872}
-  - {fileID: 733515973}
-  - {fileID: 224411325}
-  fieldManager: {fileID: 138113542}
-  handPanel: {fileID: 272028979}
+  isEnemy: 1
 --- !u!225 &1481074798
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -10007,7 +9860,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1630566413}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6206535b106ae0f48b2b0c6ff1108591, type: 3}
+  m_Script: {fileID: 11500000, guid: bb857d2b20514086bb60c215dc9b0bcf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   body: {fileID: 587467990}
@@ -10015,7 +9868,8 @@ MonoBehaviour:
   healthBar: {fileID: 252790518}
   hpDiff: {fileID: 1826114643}
   buffs: {fileID: 1302129087}
-  member: 3
+  nextAction: {fileID: 0}
+  isEnemy: 0
 --- !u!225 &1630566416
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -10650,9 +10504,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 328546557}
   - {fileID: 2097129166}
-  - {fileID: 1330568475}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1784646870
@@ -10706,7 +10558,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1784646870}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6206535b106ae0f48b2b0c6ff1108591, type: 3}
+  m_Script: {fileID: 11500000, guid: bb857d2b20514086bb60c215dc9b0bcf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   body: {fileID: 1496924574}
@@ -10714,7 +10566,8 @@ MonoBehaviour:
   healthBar: {fileID: 768809808}
   hpDiff: {fileID: 1657085227}
   buffs: {fileID: 70564263}
-  member: 2
+  nextAction: {fileID: 0}
+  isEnemy: 0
 --- !u!225 &1784646873
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -12199,7 +12052,7 @@ GameObject:
   - component: {fileID: 2097129166}
   - component: {fileID: 2097129165}
   m_Layer: 0
-  m_Name: TurnManager
+  m_Name: BattleScreen
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12214,20 +12067,19 @@ MonoBehaviour:
   m_GameObject: {fileID: 2097129164}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5b7961acb38f4e44492b7c81e252dbbc, type: 3}
+  m_Script: {fileID: 11500000, guid: d3010cb3bb0a416790c6f6f0d17e352d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   nextTurn: {fileID: 1325736621}
   levelText: {fileID: 1138815054}
-  resultPanel: {fileID: 1496650574}
-  handUI: {fileID: 272028979}
+  hand: {fileID: 272028979}
   endTurnButton: {fileID: 586849906}
-  characterList:
-  - {fileID: 1630566415}
-  - {fileID: 1784646872}
-  - {fileID: 733515973}
+  members:
   - {fileID: 224411325}
-  monsterList:
+  - {fileID: 733515973}
+  - {fileID: 1784646872}
+  - {fileID: 1630566415}
+  enemies:
   - {fileID: 1481074797}
   - {fileID: 733792896}
   - {fileID: 927390618}

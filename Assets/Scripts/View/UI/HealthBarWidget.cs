@@ -1,3 +1,4 @@
+using System;
 using DG.Tweening;
 using TMPro;
 using Unity.Mathematics;
@@ -9,6 +10,13 @@ public class HealthBarWidget : MonoBehaviour
     [SerializeField] private GameObject cardTarget;
     [SerializeField] private Slider slider;
     [SerializeField] private TMP_Text value;
+
+    private Func<bool> isDead;
+
+    public void SetDeathCheck(Func<bool> isDead)
+    {
+        this.isDead = isDead;
+    }
 
     public void Initialize(int maxHealth)
     {
@@ -22,7 +30,7 @@ public class HealthBarWidget : MonoBehaviour
         slider.DOValue(currentHealth / maxHealth, .5f)
             .OnComplete(() => 
             {
-                if (cardTarget.GetComponent<ITarget>().IsDead())
+                if (isDead())
                 {
                     cardTarget.GetComponent<CanvasGroup>()
                         .DOFade(0f, 0.5f)

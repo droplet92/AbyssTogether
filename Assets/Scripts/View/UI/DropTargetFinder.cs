@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 public static class DropTargetFinder
 {
-    public static ITarget Find(Canvas canvas)
+    public static IDropTarget Find(Canvas canvas)
     {
         PointerEventData pointerData = new PointerEventData(EventSystem.current)
         {
@@ -16,7 +16,7 @@ public static class DropTargetFinder
 
         foreach (var result in results)
         {
-            var target = result.gameObject.GetComponentInParent<ITarget>();
+            var target = result.gameObject.GetComponentInParent<IDropTarget>();
             if (target != null)
                 return target;
         }

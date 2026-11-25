@@ -37,15 +37,14 @@ public static class ScreenLinks
         };
     }
 
-    public static void ShowStatusBar(StatusBarView bar, IReadOnlyList<Character> characters)
+    public static void ShowStatusBar(StatusBarView bar, Func<MemberKey, bool> isDown)
     {
         int playerCharacter = Party.Instance.PlayerCharacter;
         foreach (var slot in bar.Items)
         {
             var item = ContentService.Instance.FindEquipment(slot.ItemName);
             var owner = item.owner;
-            var character = characters?.FirstOrDefault(c => c.name == owner.ToString());
-            Func<bool> isOwnerDown = character != null ? character.IsDead : () => Party.Instance.GetHealth(owner) <= 0;
+            Func<bool> isOwnerDown = isDown != null ? () => isDown(owner) : () => Party.Instance.GetHealth(owner) <= 0;
 
             slot.Initialize(slot.name == $"ItemSlot{playerCharacter}", isOwnerDown);
             if (Party.Instance.HasItem(slot.ItemName))

@@ -48,7 +48,8 @@ public class SerializedFieldValidator : IProcessSceneWithReport
 
     private static bool IsProjectScript(System.Type type)
     {
-        return type.Assembly.GetName().Name == "Assembly-CSharp";
+        var name = type.Assembly.GetName().Name;
+        return name == "Assembly-CSharp" || name.StartsWith("AbyssTogether.");
     }
 
     // Field names, or "name[i]" for list elements, that are left empty.

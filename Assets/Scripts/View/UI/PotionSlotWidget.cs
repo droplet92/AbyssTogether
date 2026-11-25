@@ -13,15 +13,19 @@ public class PotionSlotWidget : MonoBehaviour, IPointerEnterHandler, IPointerExi
     [SerializeField] private bool isDraggable;
 
     public int Slot => slotCount;
+    public string PotionName => potionName;
+    public string TargetType => targetType;
     public event Action<int> Used;
+    public event Action<PotionSlotWidget, IDropTarget> Dropped;
 
     private PotionData potion;
     private Canvas canvas;
-    private FieldManager fieldPanel;
+    private Func<string, IDropTarget, bool> canDrop;
+    private Action<string, IDropTarget, bool> highlight;
     private RectTransform rectTransform;
     private Vector3 originPosition;
     private Quaternion originLocalRotation;
-    private ITarget hoveredTarget;
+    private IDropTarget hoveredTarget;
     private bool isActive = false;
     private string potionName;
     private string targetType;
@@ -29,11 +33,15 @@ public class PotionSlotWidget : MonoBehaviour, IPointerEnterHandler, IPointerExi
     public void Initialize()
     {
         canvas = GetComponentInParent<Canvas>();
-        fieldPanel = canvas.GetComponentInChildren<FieldManager>();
         rectTransform = GetComponent<RectTransform>();
             
         originPosition = transform.position;
         originLocalRotation = transform.localRotation;
+    }
+    public void EnableDrop(Func<string, IDropTarget, bool> canDrop, Action<string, IDropTarget, bool> highlight)
+    {
+        this.canDrop = canDrop;
+        this.highlight = highlight;
     }
     public void OnPointerEnter(PointerEventData eventData)
     {
@@ -71,28 +79,29 @@ public class PotionSlotWidget : MonoBehaviour, IPointerEnterHandler, IPointerExi
         if (target != hoveredTarget)
         {
             if (hoveredTarget != null)
-                fieldPanel.SetHighlight(targetType, hoveredTarget, false);
+                highlight(targetType, hoveredTarget, false);
 
             hoveredTarget = target;
 
-            if (hoveredTarget?.CanApply(targetType) ?? false)
-                fieldPanel.SetHighlight(targetType, hoveredTarget, true);
+            if (canDrop(targetType, hoveredTarget))
+                highlight(targetType, hoveredTarget, true);
         }
     }
     public void OnEndDrag(PointerEventData eventData)
     {
         if (!isActive || !isDraggable) return;
             
-        if (hoveredTarget?.CanApply(targetType) ?? false)
+        if (canDrop != null && canDrop(targetType, hoveredTarget))
         {
+            var target = hoveredTarget;
             isActive = false;
             image.color = ColorService.Get(ColorKey.TintIcon, 0f);
 
             Used?.Invoke(slotCount);
             TooltipDisplay.Hide(this, tooltipPrefab);
-            fieldPanel.SetHighlight(targetType, hoveredTarget, false);
-            fieldPanel.ApplyEffect(targetType, null, hoveredTarget, potionName);
+            highlight(targetType, target, false);
             hoveredTarget = null;
+            Dropped?.Invoke(this, target);
 
             transform.position = originPosition;
             transform.localRotation = originLocalRotation;

@@ -1494,7 +1494,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 143181084766106028}
-        m_TargetAssemblyTypeName: ResolutionWidget, Assembly-CSharp
+        m_TargetAssemblyTypeName: ResolutionWidget, AbyssTogether.View
         m_MethodName: SetScreenResolution
         m_Mode: 0
         m_Arguments:
@@ -2601,7 +2601,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 3779963382578409365}
-        m_TargetAssemblyTypeName: ScreenModeWidget, Assembly-CSharp
+        m_TargetAssemblyTypeName: ScreenModeWidget, AbyssTogether.View
         m_MethodName: SetScreenMode
         m_Mode: 0
         m_Arguments:
@@ -4961,7 +4961,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 5379367760081965593}
-        m_TargetAssemblyTypeName: VolumeWidget, Assembly-CSharp
+        m_TargetAssemblyTypeName: VolumeWidget, AbyssTogether.View
         m_MethodName: SetBGMVolume
         m_Mode: 0
         m_Arguments:
@@ -5260,7 +5260,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 5379367760081965593}
-        m_TargetAssemblyTypeName: VolumeWidget, Assembly-CSharp
+        m_TargetAssemblyTypeName: VolumeWidget, AbyssTogether.View
         m_MethodName: SetMasterVolume
         m_Mode: 0
         m_Arguments:
@@ -6835,7 +6835,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 5379367760081965593}
-        m_TargetAssemblyTypeName: VolumeWidget, Assembly-CSharp
+        m_TargetAssemblyTypeName: VolumeWidget, AbyssTogether.View
         m_MethodName: SetSFXVolume
         m_Mode: 0
         m_Arguments:
@@ -7195,7 +7195,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 7357661316194521280}
-        m_TargetAssemblyTypeName: LanguageWidget, Assembly-CSharp
+        m_TargetAssemblyTypeName: LanguageWidget, AbyssTogether.View
         m_MethodName: SetLanguage
         m_Mode: 0
         m_Arguments:

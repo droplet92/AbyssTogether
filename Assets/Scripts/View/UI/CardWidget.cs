@@ -19,19 +19,21 @@ public class CardWidget : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     [SerializeField] private Image X;
 
     public CardData CardData { get; private set; }
+    public int CardId { get; private set; }
 
-    private Character owner;
+    private int? value;
     private LocalizedString localizedDescription;
     private string targetType;
     private Canvas canvas;
-    private FieldManager fieldPanel;
-    private HandView handPanel;
+    private Func<string, IDropTarget, bool> canDrop;
+    private Action<string, IDropTarget, bool> highlight;
+    private Action<IDropTarget> dropped;
     private RectTransform rectTransform;
     private Vector3 originPos;
     private Vector2 originAnchorPos;
     private Vector3 originLocalRotation;
     private int originSiblingIndex;
-    private ITarget hoveredTarget;
+    private IDropTarget hoveredTarget;
     private bool isFreeze = false;
     private bool uiOnly = false;
     private bool isInHand = false;
@@ -41,16 +43,11 @@ public class CardWidget : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
     void Awake()
     {
         canvas = GetComponentInParent<Canvas>();
-        fieldPanel = canvas.GetComponentInChildren<FieldManager>();
-        handPanel = GetComponentInParent<HandView>();
         rectTransform = GetComponent<RectTransform>();
     }
     void OnDestroy()
     {
         localizedDescription.StringChanged -= OnStringChanged;
-        if (owner == null) return;
-        owner.attackChanged -= RefreshDescription;
-        fieldPanel.itemEffectsChanged -= RefreshDescription;
     }
     public void OnPointerEnter(PointerEventData eventData)
     {
@@ -94,16 +91,16 @@ public class CardWidget : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
             
         rectTransform.anchoredPosition += eventData.delta / canvas.scaleFactor;
 
-        ITarget target = DropTargetFinder.Find(canvas);
+        var target = DropTargetFinder.Find(canvas);
         if (target != hoveredTarget)
         {
             if (hoveredTarget != null)
-                fieldPanel.SetHighlight(targetType, hoveredTarget, false);
+                highlight(targetType, hoveredTarget, false);
 
             hoveredTarget = target;
 
-            if (hoveredTarget?.CanApply(targetType) ?? false)
-                fieldPanel.SetHighlight(targetType, hoveredTarget, true);
+            if (canDrop(targetType, hoveredTarget))
+                highlight(targetType, hoveredTarget, true);
         }
     }
     public void OnEndDrag(PointerEventData eventData)
@@ -114,38 +111,52 @@ public class CardWidget : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         if (isFreeze)
         {
             if (hoveredTarget != null)
-                fieldPanel.SetHighlight(targetType, hoveredTarget, false);
+                highlight(targetType, hoveredTarget, false);
 
             hoveredTarget = null;
             return;
         }
             
-        if (hoveredTarget?.CanApply(targetType) ?? false)
+        if (canDrop(targetType, hoveredTarget))
         {
-            fieldPanel.SetHighlight(targetType, hoveredTarget, false);
-            fieldPanel.ApplyEffect(targetType, null, hoveredTarget, CardData.cardName);
+            var target = hoveredTarget;
+            highlight(targetType, target, false);
             hoveredTarget = null;
-            
-            Exhibit();
-            handPanel.Discard(rectTransform);
+            dropped(target);
         }
         else
         {
-            transform.SetSiblingIndex(originSiblingIndex);
-
-            DOTween.Sequence()
-                .Join(rectTransform.DOScale(1f, 0.1f))
-                .Join(rectTransform.DOMove(originPos, 0.1f))
-                .Join(rectTransform.DOAnchorPos(originAnchorPos, 0.1f))
-                .Join(rectTransform.DOLocalRotate(originLocalRotation, 0.1f))
-                .SetEase(Ease.OutQuad)
-                .OnComplete(() => LayoutRebuilder.ForceRebuildLayoutImmediate(handPanel.GetComponent<RectTransform>()));
+            ReturnToHand();
         }
     }
-    public void SetCardData(CardData data, Character cardOwner)
+    public void ReturnToHand()
+    {
+        transform.SetSiblingIndex(originSiblingIndex);
+
+        DOTween.Sequence()
+            .Join(rectTransform.DOScale(1f, 0.1f))
+            .Join(rectTransform.DOMove(originPos, 0.1f))
+            .Join(rectTransform.DOAnchorPos(originAnchorPos, 0.1f))
+            .Join(rectTransform.DOLocalRotate(originLocalRotation, 0.1f))
+            .SetEase(Ease.OutQuad)
+            .OnComplete(() => LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)transform.parent));
+    }
+    public void SetDropTarget(int cardId, Func<string, IDropTarget, bool> canDrop, Action<string, IDropTarget, bool> highlight, Action<IDropTarget> dropped)
+    {
+        CardId = cardId;
+        this.canDrop = canDrop;
+        this.highlight = highlight;
+        this.dropped = dropped;
+    }
+    public void ShowValue(int value)
+    {
+        this.value = value;
+        localizedDescription.RefreshString();
+    }
+    public void SetCardData(CardData data, int? value)
     {
         CardData = data;
-        owner = cardOwner;
+        this.value = value;
         cardFrame.sprite = data.cardFrame;
         cardImage.sprite = data.cardImage;
         cardContentFrame.sprite = data.cardContentFrame;
@@ -156,10 +167,6 @@ public class CardWidget : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         localizedDescription = data.description;
         localizedDescription.StringChanged += OnStringChanged;
         localizedDescription.RefreshString();
-
-        if (owner == null) return;
-        owner.attackChanged += RefreshDescription;
-        fieldPanel.itemEffectsChanged += RefreshDescription;
     }
     public void MoveToHandSlot(Vector3 parentPos, Vector2 anchorPos, Vector3 localRotation)
     {
@@ -198,12 +205,12 @@ public class CardWidget : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         AddTrigger(eventTrigger, EventTriggerType.PointerEnter, () =>
         {
             transform.DOScale(scale * 1.06f, 0.1f);
-            AudioService.Instance.Play(SoundKey.Focus);
+            InterfaceSound.Play(SoundKey.Focus);
         });
         AddTrigger(eventTrigger, EventTriggerType.PointerExit, () => transform.DOScale(scale, 0.1f));
         AddTrigger(eventTrigger, EventTriggerType.PointerClick, () =>
         {
-            AudioService.Instance.Play(SoundKey.Click);
+            InterfaceSound.Play(SoundKey.Click);
             selectCard();
         });
     }
@@ -219,17 +226,12 @@ public class CardWidget : MonoBehaviour, IPointerEnterHandler, IPointerExitHandl
         entry.callback.AddListener(_ => action());
         eventTrigger.triggers.Add(entry);
     }
-    private void RefreshDescription()
-    {
-        localizedDescription.RefreshString();
-    }
     private void OnStringChanged(string value)
     {
         cardDescriptionText.text = value.FormatSmart(GetCardValue());
     }
     private int GetCardValue()
     {
-        if (owner != null) return owner.Attack + fieldPanel.GetItemBonus(owner);
-        return CardData.baseValue;
+        return value ?? CardData.baseValue;
     }
 }

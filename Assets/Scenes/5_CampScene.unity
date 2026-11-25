@@ -173,7 +173,6 @@ MonoBehaviour:
   teamTalkButton: {fileID: 130978377}
   fadeOut: {fileID: 2052333848}
   levelText: {fileID: 1421838031}
-  deckManager: {fileID: 1134363027}
   statusBar: {fileID: 1421838022}
   settingsPanel: {fileID: 688567759}
   deckPanel: {fileID: 1932377019}
@@ -2526,50 +2525,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   color: 10
   alpha: 1
---- !u!1 &1134363026
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1134363028}
-  - component: {fileID: 1134363027}
-  m_Layer: 0
-  m_Name: DeckManager
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1134363027
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1134363026}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5203b582722e7964b9339c985f07049d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
---- !u!4 &1134363028
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1134363026}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.6907959, y: -0.81811523, z: -0.048171043}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1188504473
 GameObject:
   m_ObjectHideFlags: 0
@@ -5428,5 +5383,4 @@ SceneRoots:
   - {fileID: 2067033592}
   - {fileID: 2101625633}
   - {fileID: 696868860}
-  - {fileID: 1134363028}
   - {fileID: 38796354}

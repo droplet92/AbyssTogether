@@ -36,6 +36,7 @@ public class Party
         get => save.GetInt("PlayerCharacter");
         set => save.SetInt("PlayerCharacter", value);
     }
+    public MemberKey PlayerMember => (MemberKey)(4 - PlayerCharacter);
 
     public int GetHealth(MemberKey member) => save.GetInt($"Hp{member}");
     public int GetHealth(MemberKey member, int defaultValue) => save.GetInt($"Hp{member}", defaultValue);
@@ -59,6 +60,7 @@ public class Party
         }
         return JsonUtility.FromJson<DeckJson>(data).cards;
     }
+    public List<CardData> DeckCards() => LoadDeck().Select(content.FindCard).ToList();
     public void SaveDeck(List<string> cards)
     {
         save.SetString("Deck", JsonUtility.ToJson(new DeckJson { cards = cards }));

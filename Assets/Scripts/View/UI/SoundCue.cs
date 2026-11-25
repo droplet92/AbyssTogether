@@ -5,10 +5,10 @@ public class SoundCue : MonoBehaviour, IPointerEnterHandler, IPointerClickHandle
 {
     public void OnPointerEnter(PointerEventData eventData)
     {
-        AudioService.Instance.Play(SoundKey.Focus);
+        InterfaceSound.Play(SoundKey.Focus);
     }
     public void OnPointerClick(PointerEventData eventData)
     {
-        AudioService.Instance.Play(SoundKey.Click);
+        InterfaceSound.Play(SoundKey.Click);
     }
 }

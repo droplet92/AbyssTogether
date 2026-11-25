@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
@@ -13,12 +14,12 @@ public class CampScene : MonoBehaviour
     [SerializeField] private Button teamTalkButton;
     [SerializeField] private Image fadeOut;
     [SerializeField] private TMP_Text levelText;
-    [SerializeField] private DeckManager deckManager;
     [SerializeField] private StatusBarView statusBar;
     [SerializeField] private SettingsScreen settingsPanel;
     [SerializeField] private DeckPanelView deckPanel;
 
     private int level = 0;
+    private IReadOnlyList<CardData> cards;
 
     void Awake()
     {
@@ -32,8 +33,8 @@ public class CampScene : MonoBehaviour
         restButton.onClick.AddListener(() => ExitCamp());
         rewardPanel.AddConfirmListener(() => ExitCamp());
 
-        deckManager.Initialize();
-        deckPanel.Initialize(deckManager.CardList);
+        cards = Party.Instance.DeckCards();
+        deckPanel.Initialize(cards);
         teamTalkPanel.Swapped += SwapCards;
         ScreenLinks.ConnectSettings(settingsPanel);
         ScreenLinks.ConnectStatusBar(statusBar, settingsPanel, deckPanel);
@@ -78,6 +79,6 @@ public class CampScene : MonoBehaviour
     }
     private void OpenTeamTalkPanel()
     {
-        teamTalkPanel.Show(deckManager.CardList);
+        teamTalkPanel.Show(cards);
     }
 }
