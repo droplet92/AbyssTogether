@@ -10,7 +10,7 @@ using UnityEngine;
 using UnityEngine.Localization.Tables;
 using UnityEngine.TextCore.LowLevel;
 
-public static class FontAtlas
+public static class FontAtlasRebuilder
 {
     static readonly string[][] FallbackChains =
     {
@@ -163,7 +163,7 @@ public class FontCoverageCheck : IPreprocessBuildWithReport
 
     public void OnPreprocessBuild(BuildReport report)
     {
-        var missing = FontAtlas.FindMissing(FontAtlas.CollectCharacters(includeScenes: false)).ToList();
+        var missing = FontAtlasRebuilder.FindMissing(FontAtlasRebuilder.CollectCharacters(includeScenes: false)).ToList();
         if (missing.Count > 0)
             throw new BuildFailedException("Characters missing from font assets. Run Tools/Rebuild Font Atlases.\n" + string.Join("\n", missing));
     }
