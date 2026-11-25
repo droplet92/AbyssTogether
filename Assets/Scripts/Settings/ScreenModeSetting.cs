@@ -16,8 +16,7 @@ public class ScreenModeSetting : MonoBehaviour
         enabled = false;
         dropdown.interactable = false;
     #else
-        int value = GameSettings.ScreenMode;
-        SetScreenMode(value);
+        dropdown.SetValueWithoutNotify((int)Settings.Instance.ScreenMode);
     #endif
     }
     void OnEnable()
@@ -35,23 +34,8 @@ public class ScreenModeSetting : MonoBehaviour
     }
     public void SetScreenMode(int value)
     {
-        var selection = (ScreenModeKey)value;
-        dropdown.value = value;
-
-        GameSettings.ScreenMode = value;
-
-        switch (selection)
-        {
-            case ScreenModeKey.FullScreenWindow:
-                Screen.fullScreenMode = FullScreenMode.FullScreenWindow;
-                break;
-            case ScreenModeKey.Window:
-                Screen.fullScreenMode = FullScreenMode.Windowed;
-                break;
-            default:
-                Debug.LogError("미구현 모드입니다.");
-                break;
-        }
+        dropdown.SetValueWithoutNotify(value);
+        Settings.Instance.ScreenMode = (ScreenModeKey)value;
     }
     private void UpdateDropdownOptions()
     {

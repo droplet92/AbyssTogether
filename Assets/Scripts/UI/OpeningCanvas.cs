@@ -1,6 +1,6 @@
+using System;
 using UnityEngine;
 using UnityEngine.UI;
-using BgmType = BgmManager.BgmType;
 
 public class OpeningCanvas : MonoBehaviour
 {
@@ -8,7 +8,9 @@ public class OpeningCanvas : MonoBehaviour
     [SerializeField] private Button startButton;
     [SerializeField] private Button settingsButton;
     [SerializeField] private Button exitButton;
-    
+
+    public event Action StartRequested;
+
     public void Initialize()
     {
         startButton.onClick.AddListener(StartGame);
@@ -24,10 +26,7 @@ public class OpeningCanvas : MonoBehaviour
 
     private void StartGame()
     {
-        Progress.Instance.StartTime = null;
-        DataManager.Instance.InitializeNewGame();
-        BgmManager.Instance.CrossFade(BgmType.Opening, BgmType.NonBattle);
-        SceneTransitionManager.Instance.LoadSceneWithCrossfade(SceneName.CharacterSelect);
+        StartRequested?.Invoke();
     }
     private void ToggleSettingsPanel()
     {

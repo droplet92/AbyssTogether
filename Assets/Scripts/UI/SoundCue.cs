@@ -1,14 +1,14 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-public class BaseButton : MonoBehaviour, IPointerEnterHandler, IPointerClickHandler
+public class SoundCue : MonoBehaviour, IPointerEnterHandler, IPointerClickHandler
 {
     public void OnPointerEnter(PointerEventData eventData)
     {
-        SfxManager.Instance.PlayFocusSound();
+        AudioService.Instance.Play(SoundKey.Focus);
     }
     public void OnPointerClick(PointerEventData eventData)
     {
-        SfxManager.Instance.PlayClickSound();
+        AudioService.Instance.Play(SoundKey.Click);
     }
 }

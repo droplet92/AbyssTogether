@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,6 +16,8 @@ public class TurnManager : MonoBehaviour
     [SerializeField] private Button endTurnButton;
     [SerializeField] private List<Character> characterList;
     [SerializeField] private List<Monster> monsterList;
+
+    public event Action FinalLevelCleared;
 
     private int nDraws = 4;
     private int playerCharacter;
@@ -41,7 +44,7 @@ public class TurnManager : MonoBehaviour
             if (Progress.Instance.Level == ContentService.Instance.LastLevel)
             {
                 gameObject.SetActive(false);
-                SceneTransitionManager.Instance.LoadSceneWithCrossfade(SceneName.Ending);
+                FinalLevelCleared?.Invoke();
             }
             else
             {

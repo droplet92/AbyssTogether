@@ -30,5 +30,6 @@ public class Progress
     public void StartNew()
     {
         Level = 1;
+        StartTime = null;
     }
 }

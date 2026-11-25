@@ -1,3 +1,4 @@
+using System;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
@@ -12,6 +13,9 @@ public class ResultPanel : MonoBehaviour
     [SerializeField] private Button potionButton;
     [SerializeField] private Button itemButton;
     [SerializeField] private Button okButton;
+
+    public event Action NextLevelChosen;
+    public event Action DefeatConfirmed;
 
     public void Initialize()
     {
@@ -47,11 +51,11 @@ public class ResultPanel : MonoBehaviour
     private void Win(int level)
     {
         Progress.Instance.Level = level + 1;
-        SceneTransitionManager.Instance.LoadSceneWithCrossfade(SceneName.Level);
+        NextLevelChosen?.Invoke();
     }
     private void Defeat()
     {
-        SceneTransitionManager.Instance.LoadSceneWithCrossfade(SceneName.Opening);
+        DefeatConfirmed?.Invoke();
     }
     private void ActivatePotionReward()
     {

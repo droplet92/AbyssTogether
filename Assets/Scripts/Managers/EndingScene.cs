@@ -2,10 +2,9 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-public class EndingSceneManager : MonoBehaviour
+public class EndingScene : MonoBehaviour
 {
     [SerializeField] private Image background;
     [SerializeField] private TMP_Text escapeTime;
@@ -26,7 +25,7 @@ public class EndingSceneManager : MonoBehaviour
 
     private void ToOpening()
     {
-        BgmManager.Instance.StopAll();
-        SceneManager.LoadScene(SceneName.Opening.ToSceneString());
+        AudioService.Instance.StopAll();
+        SceneService.Instance.Load(SceneKey.Opening);
     }
 }

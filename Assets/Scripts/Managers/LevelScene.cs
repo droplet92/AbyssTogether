@@ -3,9 +3,8 @@ using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.SceneManagement;
 
-public class LevelSceneManager : MonoBehaviour
+public class LevelScene : MonoBehaviour
 {
     [SerializeField] private List<GameObject> levels;
     [SerializeField] private TMP_Text levelText;
@@ -67,20 +66,21 @@ public class LevelSceneManager : MonoBehaviour
         currentNode.DOScale(hovered ? currentNodeScale * 1.2f : currentNodeScale, 0.15f);
 
         if (hovered)
-            SfxManager.Instance.PlayFocusSound();
+            AudioService.Instance.Play(SoundKey.Focus);
     }
 
     private void EnterCurrentLevel()
     {
-        SfxManager.Instance.PlayClickSound();
+        AudioService.Instance.Play(SoundKey.Click);
 
         if (ContentService.Instance.FindLevel(Progress.Instance.Level).IsCamp)
         {
-            SceneManager.LoadScene(SceneName.Camp.ToSceneString());
+            SceneService.Instance.Load(SceneKey.Camp);
         }
         else
         {
-            SceneTransitionManager.Instance.LoadSceneWithCrossfade(SceneName.Battle);
+            if (SceneService.Instance.LoadAfter(SceneKey.Battle, AudioService.FadeSeconds))
+                AudioService.Instance.CrossFade(MusicKey.NonBattle, MusicKey.Battle);
         }
     }
 }

@@ -198,12 +198,12 @@ public class CardUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, 
         AddTrigger(eventTrigger, EventTriggerType.PointerEnter, () =>
         {
             transform.DOScale(scale * 1.06f, 0.1f);
-            SfxManager.Instance.PlayFocusSound();
+            AudioService.Instance.Play(SoundKey.Focus);
         });
         AddTrigger(eventTrigger, EventTriggerType.PointerExit, () => transform.DOScale(scale, 0.1f));
         AddTrigger(eventTrigger, EventTriggerType.PointerClick, () =>
         {
-            SfxManager.Instance.PlayClickSound();
+            AudioService.Instance.Play(SoundKey.Click);
             selectCard();
         });
     }

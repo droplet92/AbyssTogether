@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class OpeningSceneManager : MonoBehaviour
+public class OpeningScene : MonoBehaviour
 {
     [SerializeField] private Canvas canvas;
     [SerializeField] private OpeningCanvas openingCanvas;
@@ -10,6 +10,7 @@ public class OpeningSceneManager : MonoBehaviour
     void Awake()
     {
         openingCanvas.Initialize();
+        openingCanvas.StartRequested += StartGame;
         videoPlayerManager.Initialize();
         videoPlayerManager.OnAllVideoEnd += PlayGame;
     }
@@ -19,9 +20,17 @@ public class OpeningSceneManager : MonoBehaviour
         videoPlayerManager.Begin();
     }
 
+    private void StartGame()
+    {
+        Progress.Instance.StartNew();
+        Party.Instance.StartNew();
+        AudioService.Instance.CrossFade(MusicKey.Opening, MusicKey.NonBattle);
+        if (SceneService.Instance.LoadAfter(SceneKey.CharacterSelect, AudioService.FadeSeconds))
+            AudioService.Instance.CrossFade(MusicKey.Battle, MusicKey.NonBattle);
+    }
     private void PlayGame()
     {
         canvas.gameObject.SetActive(true);
-        BgmManager.Instance.PlayOpeningBGM();
+        AudioService.Instance.PlayFromStart(MusicKey.Opening);
     }
 }

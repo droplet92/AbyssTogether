@@ -6365,7 +6365,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b3b786d2ecbbecd4d8ea96ff0d2f3eef, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  audioMixer: {fileID: 24100000, guid: 0b4c8505faf89064fa9cdb5f6f1a02d2, type: 2}
   masterSlider: {fileID: 2263572902963257906}
   bgmSlider: {fileID: 5226896054649003327}
   sfxSlider: {fileID: 276325044130115934}

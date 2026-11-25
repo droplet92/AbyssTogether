@@ -1,0 +1,69 @@
+using System.Collections;
+using System.Globalization;
+using DG.Tweening;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class BootstrapScene : MonoBehaviour
+{
+    public const string EditorReturnSceneKey = "AbyssTogether.EditorReturnScene";
+
+    [SerializeField] private Image logo;
+    [SerializeField] private ContentService contentService;
+    [SerializeField] private AudioService audioService;
+    [SerializeField] private SceneService sceneService;
+    [SerializeField] private SettingsService settingsService;
+
+    void Awake()
+    {
+        UseInvariantNumberFormat();
+        contentService.Register();
+        audioService.Register();
+        sceneService.Register();
+        settingsService.Register();
+        OpenSave();
+        StartCoroutine(Initialize());
+    }
+    void Start()
+    {
+        // An audio mixer can ignore values set during Awake, so saved settings are applied here.
+        Settings.Instance.ApplyAll();
+    }
+
+    private static void UseInvariantNumberFormat()
+    {
+        CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
+        CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+    }
+
+    private static void OpenSave()
+    {
+        SaveService.Open();
+        Party.Open(SaveService.Instance, ContentService.Instance);
+        Progress.Open(SaveService.Instance);
+        Settings.Open(SaveService.Instance, SettingsService.Instance);
+    }
+
+    private IEnumerator Initialize()
+    {
+        Progress.Instance.StartNew();
+        Party.Instance.StartNew();
+        audioService.StartLoops();
+        yield return ShowLogo();
+#if UNITY_EDITOR
+        var returnScene = UnityEditor.SessionState.GetString(EditorReturnSceneKey, "");
+        if (returnScene != "")
+        {
+            UnityEditor.SessionState.EraseString(EditorReturnSceneKey);
+            UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(returnScene, new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
+            yield break;
+        }
+#endif
+        sceneService.LoadAfter(SceneKey.Opening, 0f);
+    }
+    private IEnumerator ShowLogo()
+    {
+        logo.DOFade(0f, 2f).SetEase(Ease.InOutQuart);
+        yield return new WaitForSeconds(2f);
+    }
+}

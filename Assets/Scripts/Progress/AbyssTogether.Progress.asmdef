@@ -3,7 +3,8 @@
     "rootNamespace": "",
     "references": [
         "AbyssTogether.Keys",
-        "AbyssTogether.Definitions"
+        "AbyssTogether.Definitions",
+        "Unity.Localization"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

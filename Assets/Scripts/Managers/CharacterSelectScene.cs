@@ -1,10 +1,9 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-public class CharacterSelectSceneManager : MonoBehaviour
+public class CharacterSelectScene : MonoBehaviour
 {
     [SerializeField] private List<Button> buttons;
     
@@ -23,6 +22,6 @@ public class CharacterSelectSceneManager : MonoBehaviour
     {
         Party.Instance.PlayerCharacter = playerCharacter;
         Progress.Instance.StartTime = DateTime.UtcNow.Ticks.ToString();
-        SceneManager.LoadScene(SceneName.Level.ToSceneString());
+        SceneService.Instance.Load(SceneKey.Level);
     }
 }

@@ -2,10 +2,9 @@ using System;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-public class CampSceneManager : MonoBehaviour
+public class CampScene : MonoBehaviour
 {
     [SerializeField] private RewardPanel rewardPanel;
     [SerializeField] private GameObject teamTalkPanel;
@@ -49,7 +48,7 @@ public class CampSceneManager : MonoBehaviour
 
         fadeOut.gameObject.SetActive(true);
         fadeOut.DOFade(1f, 1f)
-            .OnComplete(() => SceneManager.LoadScene(SceneName.Level.ToSceneString()));
+            .OnComplete(() => SceneService.Instance.Load(SceneKey.Level));
     }
 
     private void Rest()

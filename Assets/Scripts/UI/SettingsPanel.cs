@@ -10,9 +10,9 @@ public class SettingsPanel : MonoBehaviour
     [SerializeField] private Button okButton;
     [SerializeField] private Button cancelButton;
         
-    private int language;
-    private int screenMode;
-    private int screenResolution;
+    private LanguageKey language;
+    private ScreenModeKey screenMode;
+    private ResolutionKey screenResolution;
     private float masterVolume;
     private float bgmVolume;
     private float sfxVolume;
@@ -24,12 +24,12 @@ public class SettingsPanel : MonoBehaviour
     }
     void OnEnable()
     {
-        language = GameSettings.Language;
-        screenMode = GameSettings.ScreenMode;
-        screenResolution = GameSettings.ScreenResolution;
-        masterVolume = GameSettings.MasterVolume;
-        bgmVolume = GameSettings.BgmVolume;
-        sfxVolume = GameSettings.SfxVolume;
+        language = Settings.Instance.Language;
+        screenMode = Settings.Instance.ScreenMode;
+        screenResolution = Settings.Instance.Resolution;
+        masterVolume = Settings.Instance.MasterVolume;
+        bgmVolume = Settings.Instance.BgmVolume;
+        sfxVolume = Settings.Instance.SfxVolume;
     }
 
     private void Confirm()
@@ -38,9 +38,9 @@ public class SettingsPanel : MonoBehaviour
     }
     public void Cancel()
     {
-        languageSetting.SetLanguage(language);
-        screenModeSetting.SetScreenMode(screenMode);
-        screenResolutionSetting.SetScreenResolution(screenResolution);
+        languageSetting.SetLanguage((int)language);
+        screenModeSetting.SetScreenMode((int)screenMode);
+        screenResolutionSetting.SetScreenResolution((int)screenResolution);
         volumeSettings.SetMasterVolume(masterVolume);
         volumeSettings.SetBGMVolume(bgmVolume);
         volumeSettings.SetSFXVolume(sfxVolume);
