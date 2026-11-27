@@ -83,7 +83,8 @@ namespace AbyssTogether.Progress
         private void SetVolume(string parameter, float value)
         {
             var clampedValue = Mathf.Max(value, 0.0001f);
-            audioMixer.SetFloat(parameter, Mathf.Log10(clampedValue) * 20f);
+            if (!audioMixer.SetFloat(parameter, Mathf.Log10(clampedValue) * 20f))
+                Debug.LogError($"Audio mixer has no exposed parameter {parameter}");
         }
 
         private static void LoadLocale(string localeCode)
@@ -92,6 +93,8 @@ namespace AbyssTogether.Progress
             var locale = LocalizationSettings.AvailableLocales.Locales.FirstOrDefault(l => l.Identifier == identifier);
             if (locale != null)
                 LocalizationSettings.SelectedLocale = locale;
+            else
+                Debug.LogError($"Localization settings have no locale {localeCode}");
         }
     }
 }

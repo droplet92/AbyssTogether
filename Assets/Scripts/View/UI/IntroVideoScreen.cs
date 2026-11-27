@@ -39,7 +39,7 @@ namespace AbyssTogether.View
         {
             introPlayer.prepareCompleted += _ => TryPlay();
             introPlayer.loopPointReached += _ => Finish();
-            introPlayer.errorReceived += (_, _) => Finish();
+            introPlayer.errorReceived += (_, message) => SkipBroken(message);
         }
         public void Play()
         {
@@ -82,6 +82,12 @@ namespace AbyssTogether.View
             startPrompt.DOKill();
             startPrompt.gameObject.SetActive(false);
         }
+        private void SkipBroken(string message)
+        {
+            Debug.LogWarning($"Intro video failed, skipping it: {message}");
+            Finish();
+        }
+
         private void Finish()
         {
             if (isFinished) return;
