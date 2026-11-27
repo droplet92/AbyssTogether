@@ -50,7 +50,7 @@ namespace AbyssTogether.View
         public void SetHighlight(bool isActive)
         {
             if (IsDead) return;
-            bodyHighlight?.SetActive(isActive);
+            bodyHighlight.SetActive(isActive);
         }
 
         public void ShowHealth(int delta, int health, int maxHealth)

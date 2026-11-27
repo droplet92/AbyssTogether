@@ -69,7 +69,8 @@ namespace AbyssTogether.View
         private void OnLabelChanged(string value) => label.text = value;
         private void SelectCard(CardWidget card, int index)
         {
-            selected?.SetMarkVisible(isCopyMark: !isRemoveCardPhase, visible: false);
+            if (selected != null)
+                selected.SetMarkVisible(isCopyMark: !isRemoveCardPhase, visible: false);
             selected = card;
             selected.SetMarkVisible(isCopyMark: !isRemoveCardPhase, visible: true);
 

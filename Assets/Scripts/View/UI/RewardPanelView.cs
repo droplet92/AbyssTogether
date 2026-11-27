@@ -32,7 +32,8 @@ namespace AbyssTogether.View
         public void AddConfirmListener(Action action) => okButton.onClick.AddListener(() => action());
         public void ShowPotion(PotionData potion, bool discarded)
         {
-            potionButton.gameObject.SetActive(false);
+            if (potionButton != null)
+                potionButton.gameObject.SetActive(false);
 
             image.sprite = potion.potionImage;
             ShowDescription(potion.description);
@@ -43,7 +44,8 @@ namespace AbyssTogether.View
         }
         public void ShowItem(EquipmentData item, bool alreadyOwned)
         {
-            itemButton?.gameObject.SetActive(false);
+            if (itemButton != null)
+                itemButton.gameObject.SetActive(false);
 
             image.sprite = item.equipmentImage;
             ShowDescription(item.description);
