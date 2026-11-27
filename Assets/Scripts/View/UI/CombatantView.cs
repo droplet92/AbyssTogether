@@ -103,13 +103,13 @@ namespace AbyssTogether.View
             hpDiff.color = GetHpDiffColor(delta);
             hpDiff.gameObject.SetActive(true);
 
-            var hpDiffBeginY = hpDiff.transform.localPosition.y;
+            var startY = hpDiff.transform.localPosition.y;
             DOTween.Sequence()
-                .Join(hpDiff.transform.DOLocalMoveY(hpDiffBeginY + 30f, 0.5f))
+                .Join(hpDiff.transform.DOLocalMoveY(startY + 30f, 0.5f))
                 .Join(hpDiff.DOFade(0, 0.5f))
                 .OnComplete(() =>
                 {
-                    hpDiff.transform.DOLocalMoveY(hpDiffBeginY, 0);
+                    hpDiff.transform.DOLocalMoveY(startY, 0);
                     hpDiff.gameObject.SetActive(false);
                 });
         }

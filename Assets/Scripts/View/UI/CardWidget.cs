@@ -32,8 +32,8 @@ namespace AbyssTogether.View
         private DropTargetTracker dropTargets;
         private Action<IDropTarget> dropped;
         private RectTransform rectTransform;
-        private Vector3 originPos;
-        private Vector2 originAnchorPos;
+        private Vector3 originPosition;
+        private Vector2 originAnchoredPosition;
         private Vector3 originLocalRotation;
         private int originSiblingIndex;
         private bool isFrozen = false;
@@ -84,8 +84,8 @@ namespace AbyssTogether.View
 
             DOTween.Sequence()
                 .Join(rectTransform.DOScale(1f, 0.2f))
-                .Join(rectTransform.DOMove(originPos, 0.2f))
-                .Join(rectTransform.DOAnchorPos(originAnchorPos, 0.2f))
+                .Join(rectTransform.DOMove(originPosition, 0.2f))
+                .Join(rectTransform.DOAnchorPos(originAnchoredPosition, 0.2f))
                 .Join(rectTransform.DOLocalRotate(originLocalRotation, 0.2f));
         }
         private void PickUp(PointerEventData eventData)
@@ -127,8 +127,8 @@ namespace AbyssTogether.View
 
             DOTween.Sequence()
                 .Join(rectTransform.DOScale(1f, 0.1f))
-                .Join(rectTransform.DOMove(originPos, 0.1f))
-                .Join(rectTransform.DOAnchorPos(originAnchorPos, 0.1f))
+                .Join(rectTransform.DOMove(originPosition, 0.1f))
+                .Join(rectTransform.DOAnchorPos(originAnchoredPosition, 0.1f))
                 .Join(rectTransform.DOLocalRotate(originLocalRotation, 0.1f))
                 .SetEase(Ease.OutQuad)
                 .OnComplete(() => LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)transform.parent));
@@ -159,17 +159,17 @@ namespace AbyssTogether.View
             localizedDescription.StringChanged += OnDescriptionChanged;
             localizedDescription.RefreshString();
         }
-        public void MoveToHandSlot(Vector3 parentPos, Vector2 anchorPos, Vector3 localRotation)
+        public void MoveToHandSlot(Vector3 handPosition, Vector2 anchoredPosition, Vector3 localRotation)
         {
-            originPos = parentPos;
-            originAnchorPos = anchorPos;
+            originPosition = handPosition;
+            originAnchoredPosition = anchoredPosition;
             originLocalRotation = localRotation;
             isInHand = true;
 
             if (isHovered || isDragging) return;
 
             DOTween.Sequence()
-                .Join(rectTransform.DOAnchorPos(anchorPos, 0.3f))
+                .Join(rectTransform.DOAnchorPos(anchoredPosition, 0.3f))
                 .Join(rectTransform.DOLocalRotate(localRotation, 0.3f))
                 .SetEase(Ease.InQuad);
         }

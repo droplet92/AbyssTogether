@@ -4,7 +4,6 @@ using UnityEngine;
 
 namespace AbyssTogether.View
 {
-    // Follows the drop target under a dragged item and keeps it highlighted while it can take the item.
     public class DropTargetTracker
     {
         private readonly Func<TargetKey, IDropTarget, bool> canDrop;
@@ -33,7 +32,7 @@ namespace AbyssTogether.View
 
         public bool CanDrop(TargetKey targetKey) => canDrop(targetKey, hovered);
 
-        // Ends the drag: removes the highlight and returns the target the item was over, if any.
+        // Removes the highlight and returns the target the item was dropped on, if any.
         public IDropTarget Release(TargetKey targetKey)
         {
             var target = hovered;

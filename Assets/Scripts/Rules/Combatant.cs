@@ -18,8 +18,7 @@ namespace AbyssTogether.Rules
             Defense = defense;
         }
 
-        // Each change returns the amount to show, or null when the unit is dead.
-        // A health change is capped at the maximum health, so a heal on a hurt unit can show more than it restores.
+        // Each change returns the amount to show, or null when the unit is dead. A heal shows its full amount, not only what it restored.
         public int? ChangeHealth(int delta)
         {
             if (IsDead) return null;

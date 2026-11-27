@@ -167,9 +167,9 @@ namespace AbyssTogether.Scenes
 
         private IEnumerator Play(IReadOnlyList<BattleEvent> events)
         {
-            foreach (var e in events)
+            foreach (var battleEvent in events)
             {
-                switch (e)
+                switch (battleEvent)
                 {
                     case TurnStarted _:
                         yield return battleScreen.ShowTurnBanner();

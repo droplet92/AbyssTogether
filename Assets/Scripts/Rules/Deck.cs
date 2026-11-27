@@ -23,7 +23,7 @@ namespace AbyssTogether.Rules
             Shuffle();
         }
 
-        // Draws the top card. When the draw pile is empty, the used cards are shuffled back in first.
+        // When the draw pile is empty, the used cards are shuffled back in first.
         public T Draw()
         {
             if (drawPile.Count == 0)

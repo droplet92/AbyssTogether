@@ -29,25 +29,25 @@ namespace AbyssTogether.View
 
         public void AddCard(int cardId, CardData data, int value, bool blocked, bool frozen)
         {
-            var cardUI = Instantiate(cardPrefab, transform).GetComponent<CardWidget>();
-            cardUI.transform.localScale = Vector3.one / 2;
-            cardUI.transform.position = deckTransform.position;
+            var card = Instantiate(cardPrefab, transform).GetComponent<CardWidget>();
+            card.transform.localScale = Vector3.one / 2;
+            card.transform.position = deckTransform.position;
 
-            cardUI.SetCardData(data, value);
-            cardUI.EnableDrop(cardId, canDrop, highlight, target => CardDropped?.Invoke(cardId, target));
+            card.SetCardData(data, value);
+            card.EnableDrop(cardId, canDrop, highlight, target => CardDropped?.Invoke(cardId, target));
             if (blocked)
-                cardUI.Disable();
+                card.Disable();
 
-            var cardRect = cardUI.GetComponent<RectTransform>();
+            var cardRect = card.GetComponent<RectTransform>();
 
             DOTween.Sequence()
-                .Join(cardUI.transform.DOScale(1f, 0.5f))
-                .Join(cardUI.transform.DOMove(transform.position, 0.5f))
+                .Join(card.transform.DOScale(1f, 0.5f))
+                .Join(card.transform.DOMove(transform.position, 0.5f))
                 .SetEase(Ease.OutQuad)
                 .OnComplete(() =>
                 {
                     if (frozen)
-                        cardUI.Freeze();
+                        card.Freeze();
 
                     handCards.Add(cardRect);
                     ArrangeHand();
@@ -62,18 +62,18 @@ namespace AbyssTogether.View
 
         public void Discard(int cardId)
         {
-            var cardUI = GetComponentsInChildren<CardWidget>().First(c => c.CardId == cardId);
-            cardUI.SetDisplayOnly();
-            var card = cardUI.GetComponent<RectTransform>();
+            var card = GetComponentsInChildren<CardWidget>().First(c => c.CardId == cardId);
+            card.SetDisplayOnly();
+            var cardRect = card.GetComponent<RectTransform>();
 
-            handCards.Remove(card);
+            handCards.Remove(cardRect);
             ArrangeHand();
 
             DOTween.Sequence()
-                .Join(card.DOScale(0.5f, 0.1f))
-                .Join(card.DOLocalMove(grave.localPosition, 0.1f))
+                .Join(cardRect.DOScale(0.5f, 0.1f))
+                .Join(cardRect.DOLocalMove(grave.localPosition, 0.1f))
                 .SetEase(Ease.OutQuad)
-                .OnComplete(() => Destroy(card.gameObject));
+                .OnComplete(() => Destroy(cardRect.gameObject));
         }
 
         public void Return(int cardId)
@@ -86,11 +86,11 @@ namespace AbyssTogether.View
 
             foreach (var card in handCards)
             {
-                var seq = DOTween.Sequence()
+                var discardTween = DOTween.Sequence()
                     .Join(card.DOScale(0.5f, 0.1f))
                     .Join(card.DOLocalMove(grave.localPosition, 0.1f))
                     .SetEase(Ease.OutQuad);
-                yield return seq.WaitForCompletion();
+                yield return discardTween.WaitForCompletion();
 
                 Destroy(card.gameObject);
                 yield return new WaitForSeconds(0.1f);
@@ -107,11 +107,11 @@ namespace AbyssTogether.View
             for (var i = 0; i < handCards.Count; i++)
             {
                 var angle = startAngle - angleStep * i;
-                var rad = angle * Mathf.Deg2Rad;
-                var anchorPos = new Vector2(radius * Mathf.Sin(rad), -radius - radius * Mathf.Cos(rad));
-                var localRotate = new Vector3(0, 0, angle + 180f);
+                var radians = angle * Mathf.Deg2Rad;
+                var anchoredPosition = new Vector2(radius * Mathf.Sin(radians), -radius - radius * Mathf.Cos(radians));
+                var localRotation = new Vector3(0, 0, angle + 180f);
 
-                handCards[i].GetComponent<CardWidget>().MoveToHandSlot(transform.position, anchorPos, localRotate);
+                handCards[i].GetComponent<CardWidget>().MoveToHandSlot(transform.position, anchoredPosition, localRotation);
             }
         }
     }

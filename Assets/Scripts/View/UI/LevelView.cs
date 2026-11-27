@@ -69,8 +69,8 @@ namespace AbyssTogether.View
         {
             if (EventSystem.current.IsPointerOverGameObject()) return false;
 
-            Vector2 worldPos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-            var hit = Physics2D.Raycast(worldPos, Vector2.zero);
+            Vector2 worldPoint = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+            var hit = Physics2D.Raycast(worldPoint, Vector2.zero);
             return hit.collider != null && hit.collider.transform == currentNode;
         }
 

@@ -33,8 +33,8 @@ namespace AbyssTogether.View
             return shown.instance.GetComponent<T>();
         }
 
-        // Only the widget that showed the tooltip may hide it; another widget hiding it every frame
-        // (an item slot of a fallen member does) must not close a tooltip it does not own.
+        // Only the widget that showed the tooltip may hide it, so a widget hiding on its own
+        // (an item slot whose owner falls) cannot close another widget's tooltip.
         public static void Hide(Object owner, GameObject prefab)
         {
             if (ShownByPrefab.TryGetValue(prefab, out var shown) && shown.instance != null && shown.owner == owner)
