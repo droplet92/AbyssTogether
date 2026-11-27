@@ -20,6 +20,7 @@ namespace AbyssTogether.Scenes
         [SerializeField] private DeckPanelView deckPanel;
 
         private int level = 0;
+        private bool isLeaving = false;
         private IReadOnlyList<CardData> cards;
         private CampSession session;
         private static readonly MemberKey[] Members = (MemberKey[])Enum.GetValues(typeof(MemberKey));
@@ -58,12 +59,17 @@ namespace AbyssTogether.Scenes
 
         private void ExitCamp()
         {
+            if (isLeaving) return;
+
+            isLeaving = true;
             RunProgress.Instance.Level = level + 1;
             campScreen.FadeOut(() => SceneService.Instance.Load(SceneKey.Level));
         }
 
         private void Rest()
         {
+            if (isLeaving) return;
+
             session.Rest();
             foreach (var member in Members)
                 Party.Instance.SetHealth(member, session.Health[(int)member]);
@@ -76,6 +82,8 @@ namespace AbyssTogether.Scenes
         }
         private void ReplaceCard(int removeIndex, int copyIndex)
         {
+            if (isLeaving) return;
+
             session.ReplaceWithCopy(removeIndex, copyIndex);
             Party.Instance.SaveDeck(session.Deck.ToList());
             ExitCamp();
