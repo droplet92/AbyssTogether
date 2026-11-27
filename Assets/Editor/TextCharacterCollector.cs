@@ -9,6 +9,8 @@ namespace AbyssTogether.Editor
 {
     public static class TextCharacterCollector
     {
+        private static readonly Regex RichTextTag = new Regex("<[^>]*>", RegexOptions.Compiled);
+
         public static string Collect() => CharactersOf(StringTableTexts().Concat(GameDatabaseTexts()).Concat(PrefabTexts()));
 
         private static IEnumerable<string> StringTableTexts()
@@ -45,7 +47,7 @@ namespace AbyssTogether.Editor
         {
             var characters = new HashSet<char>(PrintableAscii());
             foreach (var text in texts.Where(text => text != null))
-                characters.UnionWith(Regex.Replace(text, "<[^>]*>", "").Where(c => !char.IsControl(c)));
+                characters.UnionWith(RichTextTag.Replace(text, "").Where(c => !char.IsControl(c)));
             return new string(characters.OrderBy(c => c).ToArray());
         }
 

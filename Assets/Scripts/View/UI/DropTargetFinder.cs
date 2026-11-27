@@ -7,16 +7,18 @@ namespace AbyssTogether.View
 {
     public static class DropTargetFinder
     {
+        private static readonly List<RaycastResult> Results = new List<RaycastResult>();
+
         public static IDropTarget Find(Canvas canvas)
         {
             var pointerData = new PointerEventData(EventSystem.current)
             {
                 position = Input.mousePosition
             };
-            var results = new List<RaycastResult>();
-            canvas.GetComponent<GraphicRaycaster>().Raycast(pointerData, results);
+            Results.Clear();
+            canvas.GetComponent<GraphicRaycaster>().Raycast(pointerData, Results);
 
-            foreach (var result in results)
+            foreach (var result in Results)
             {
                 var target = result.gameObject.GetComponentInParent<IDropTarget>();
                 if (target != null)

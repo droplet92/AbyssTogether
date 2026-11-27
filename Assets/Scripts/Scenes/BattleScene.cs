@@ -21,6 +21,9 @@ namespace AbyssTogether.Scenes
         [SerializeField] private ResultPanelView resultPanel;
         [SerializeField] private RewardPanelView rewardPanel;
 
+        private static readonly WaitForSeconds CardDrawDelay = new WaitForSeconds(0.5f);
+        private static readonly WaitForSeconds EnemyTurnDelay = new WaitForSeconds(1f);
+
         private BattleSession session;
         private IReadOnlyList<CardData> cards;
 
@@ -195,7 +198,7 @@ namespace AbyssTogether.Scenes
                         break;
                     case CardDrawn drawn:
                         battleScreen.Hand.AddCard(drawn.Card.Id, cards[drawn.Card.Id], session.CardValue(drawn.Card.Owner), drawn.Card.Blocked, drawn.Card.Frozen);
-                        yield return new WaitForSeconds(0.5f);
+                        yield return CardDrawDelay;
                         break;
                     case CardPlayed played:
                         battleScreen.Hand.Discard(played.Card.Id);
@@ -207,7 +210,7 @@ namespace AbyssTogether.Scenes
                         battleScreen.Enemies[acted.Enemy].ShowNextAction(ActionIcon(acted.NextAction));
                         break;
                     case EnemyTurnEnded _:
-                        yield return new WaitForSeconds(1f);
+                        yield return EnemyTurnDelay;
                         break;
                     case BattleWon _:
                         Win();
