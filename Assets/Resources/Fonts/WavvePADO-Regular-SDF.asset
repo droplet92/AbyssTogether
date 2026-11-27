@@ -5953,7 +5953,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 458ddc0be98ada84cb41dc40629409f6, type: 2}
   m_CreationSettings:
     sourceFontFileName: 
-    sourceFontFileGUID: 
+    sourceFontFileGUID: 3a33fabf877e15347b762f419a779116
     pointSizeSamplingMode: 0
     pointSize: 0
     padding: 0

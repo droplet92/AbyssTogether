@@ -1,96 +1,100 @@
+using System.Collections.Generic;
 using System.Linq;
 using TMPro;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.TextCore.LowLevel;
 
 public static class FontAtlasRebuilder
 {
     [MenuItem("Tools/Rebuild Font Atlases")]
-    public static void Rebuild()
+    private static void RebuildFontAtlases()
     {
-        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-
-        var setup = EditorSceneManager.GetSceneManagerSetup();
-        string characters;
-        try
-        {
-            characters = TextCharacterCollector.Collect(includeScenes: true);
-        }
-        finally
-        {
-            if (setup.Length > 0) EditorSceneManager.RestoreSceneManagerSetup(setup);
-        }
-
-        foreach (var chain in FontFallbackChains.Load())
-        {
-            string remaining = characters;
-            foreach (var font in chain)
-                remaining = Rebuild(font, remaining);
-            if (remaining.Length > 0)
-                Debug.LogError($"No font in {chain[0].name} chain has: {remaining}");
-        }
-        AssetDatabase.SaveAssets();
+        var characters = TextCharacterCollector.Collect();
+        foreach (var fontAsset in TextFontAssetFinder.FindAllInBuildScenes())
+            RebuildFontAsset(fontAsset, characters);
     }
 
-    // Keeps the asset's material object so texts that reference it stay connected.
-    static string Rebuild(TMP_FontAsset asset, string characters)
+    private static void RebuildFontAsset(TMP_FontAsset fontAsset, IEnumerable<char> characters)
     {
-        var font = SourceFont(asset);
-        int pointSize = (int)asset.faceInfo.pointSize;
-        string lacking = new string(characters.Where(c => !HasGlyph(font, pointSize, c)).ToArray());
-        string wanted = new string(characters.Except(lacking).ToArray());
+        var drawables = characters.Where(c => HasGlyph(fontAsset, c)).ToList();
+        var undrawables = characters.Except(drawables).ToList();
 
-        var generated = Generate(font, pointSize, asset.atlasPadding, asset.atlasRenderMode, wanted);
-        var oldTexture = asset.atlasTexture;
-        var texture = new Texture2D(generated.atlasWidth, generated.atlasHeight, TextureFormat.Alpha8, false)
+        RebuildAtlas(fontAsset, drawables);
+        AssetRepository.Save(fontAsset);
+
+        if (!undrawables.Any()) return;
+
+        var fallback = fontAsset.fallbackFontAssetTable.FirstOrDefault();
+        if (fallback == null)
         {
-            name = oldTexture.name,
-            filterMode = oldTexture.filterMode,
-        };
-        texture.LoadRawTextureData(generated.atlasTexture.GetRawTextureData());
-        texture.Apply(false, false);
-        AssetDatabase.AddObjectToAsset(texture, asset);
+            EditorUtility.DisplayDialog("Rebuild Font Atlases", $"No font has a glyph for: {string.Concat(undrawables)}", "OK");
+            return;
+        }
 
-        var target = new SerializedObject(asset);
-        var source = new SerializedObject(generated);
-        foreach (var name in new[] { "m_GlyphTable", "m_CharacterTable", "m_UsedGlyphRects", "m_FreeGlyphRects", "m_AtlasWidth", "m_AtlasHeight" })
-            target.CopyFromSerializedProperty(source.FindProperty(name));
-        target.ApplyModifiedPropertiesWithoutUndo();
-
-        asset.atlasTextures = new[] { texture };
-        asset.material.SetTexture(ShaderUtilities.ID_MainTex, texture);
-        asset.material.SetFloat(ShaderUtilities.ID_TextureWidth, texture.width);
-        asset.material.SetFloat(ShaderUtilities.ID_TextureHeight, texture.height);
-        Object.DestroyImmediate(oldTexture, true);
-        asset.ReadFontAssetDefinition();
-        EditorUtility.SetDirty(asset);
-
-        Debug.Log($"{asset.name}: {asset.characterTable.Count} glyphs, atlas {texture.width}x{texture.height}");
-        return lacking;
+        RebuildFontAsset(fallback, undrawables);
     }
 
-    static Font SourceFont(TMP_FontAsset asset)
+    private static bool HasGlyph(TMP_FontAsset fontAsset, char c)
     {
-        var guid = new SerializedObject(asset).FindProperty("m_SourceFontFileGUID").stringValue;
-        return AssetDatabase.LoadAssetAtPath<Font>(AssetDatabase.GUIDToAssetPath(guid));
+        FontEngine.LoadFontFace(SourceFont(fontAsset));
+        return FontEngine.TryGetGlyphIndex(c, out var index) && index != 0;
     }
 
-    static TMP_FontAsset Generate(Font font, int pointSize, int padding, GlyphRenderMode mode, string characters)
+    private static Font SourceFont(TMP_FontAsset fontAsset)
     {
+        return AssetRepository.LoadByGuid<Font>(fontAsset.creationSettings.sourceFontFileGUID);
+    }
+
+    // A font asset cannot redraw its own atlas, so a new font asset draws it and the result is copied.
+    // The original font asset is kept because texts and materials refer to it.
+    private static void RebuildAtlas(TMP_FontAsset fontAsset, IEnumerable<char> characters)
+    {
+        var newFontAsset = CreateFontAsset(fontAsset, characters);
+        CopyAtlas(from: newFontAsset, to: fontAsset);
+        Object.DestroyImmediate(newFontAsset);
+    }
+
+    private static TMP_FontAsset CreateFontAsset(TMP_FontAsset template, IEnumerable<char> characters)
+    {
+        var sourceFont = SourceFont(template);
+        var text = string.Concat(characters);
         foreach (var size in new[] { 256, 512, 1024, 2048, 4096 })
         {
-            var generated = TMP_FontAsset.CreateFontAsset(font, pointSize, padding, mode, size, size, AtlasPopulationMode.Dynamic, false);
-            if (generated.TryAddCharacters(characters, out var missing) || string.IsNullOrEmpty(missing))
-                return generated;
+            var fontAsset = TMP_FontAsset.CreateFontAsset(sourceFont, template.faceInfo.pointSize, template.atlasPadding, template.atlasRenderMode, size, size, AtlasPopulationMode.Dynamic, false);
+            if (fontAsset.TryAddCharacters(text, out var missing) || string.IsNullOrEmpty(missing))
+                return fontAsset;
         }
-        throw new System.InvalidOperationException($"{font.name}: characters do not fit in a 4096 atlas");
+        throw new System.InvalidOperationException($"{sourceFont.name}: characters do not fit in a 4096 atlas");
     }
 
-    static bool HasGlyph(Font font, int pointSize, char c)
+    private static void CopyAtlas(TMP_FontAsset from, TMP_FontAsset to)
     {
-        FontEngine.LoadFontFace(font, pointSize);
-        return FontEngine.TryGetGlyphIndex(c, out var index) && index != 0;
+        CopyTexture(from.atlasTexture, to.atlasTexture);
+        CopyGlyphTables(from, to);
+        UpdateMaterial(to);
+    }
+
+    private static void CopyTexture(Texture2D from, Texture2D to)
+    {
+        to.Reinitialize(from.width, from.height);
+        to.LoadRawTextureData(from.GetRawTextureData());
+        to.Apply(false, false);
+    }
+
+    private static void CopyGlyphTables(TMP_FontAsset from, TMP_FontAsset to)
+    {
+        var serializedFrom = new SerializedObject(from);
+        var serializedTo = new SerializedObject(to);
+        foreach (var name in new[] { "m_GlyphTable", "m_CharacterTable", "m_UsedGlyphRects", "m_FreeGlyphRects", "m_AtlasWidth", "m_AtlasHeight" })
+            serializedTo.CopyFromSerializedProperty(serializedFrom.FindProperty(name));
+        serializedTo.ApplyModifiedPropertiesWithoutUndo();  // Skips Ctrl+Z history: menu tool changes need no undo.
+        to.ReadFontAssetDefinition();                       // Rebuilds TMP's lookup cache from the copied tables.
+    }
+
+    private static void UpdateMaterial(TMP_FontAsset fontAsset)
+    {
+        fontAsset.material.SetFloat(ShaderUtilities.ID_TextureWidth, fontAsset.atlasTexture.width);
+        fontAsset.material.SetFloat(ShaderUtilities.ID_TextureHeight, fontAsset.atlasTexture.height);
     }
 }

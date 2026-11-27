@@ -3426,7 +3426,7 @@ MonoBehaviour:
   m_FallbackFontAssetTable: []
   m_CreationSettings:
     sourceFontFileName: 
-    sourceFontFileGUID: 
+    sourceFontFileGUID: 0e1e6781363cbbb4dabce71ec1e60015
     pointSizeSamplingMode: 0
     pointSize: 0
     padding: 0

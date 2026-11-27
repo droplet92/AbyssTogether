@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using TMPro;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 
@@ -7,20 +8,30 @@ public class FontCoverageValidator : IPreprocessBuildWithReport
 {
     public int callbackOrder => 0;
 
-    public void OnPreprocessBuild(BuildReport report)
+    public void OnPreprocessBuild(BuildReport report) => Validate();
+
+    private static void Validate()
     {
-        var missing = FindMissing(TextCharacterCollector.Collect(includeScenes: false)).ToList();
-        if (missing.Count > 0)
-            throw new BuildFailedException("Characters missing from font assets. Run Tools/Rebuild Font Atlases.\n" + string.Join("\n", missing));
+        var characters = TextCharacterCollector.Collect();
+        var missing = FindMissing(characters);
+        if (missing.Any()) throw new BuildFailedException(Describe(missing));
     }
 
-    private static IEnumerable<string> FindMissing(string characters)
+    private static IReadOnlyList<(TMP_FontAsset fontAsset, List<char> missingCharacters)> FindMissing(IEnumerable<char> characters)
     {
-        foreach (var chain in FontFallbackChains.Load())
+        var missing = new List<(TMP_FontAsset fontAsset, List<char> missingCharacters)>();
+        foreach (var fontAsset in TextFontAssetFinder.FindAllInBuildScenes())
         {
-            var missing = characters.Where(c => !chain.Any(font => font.characterLookupTable.ContainsKey(c))).ToArray();
-            if (missing.Length > 0)
-                yield return $"{chain[0].name}: {new string(missing)}";
+            var missingCharacters = characters.Where(c => !fontAsset.HasCharacter(c, searchFallbacks: true)).ToList();
+            if (missingCharacters.Any())
+                missing.Add((fontAsset, missingCharacters));
         }
+        return missing;
+    }
+
+    private static string Describe(IEnumerable<(TMP_FontAsset fontAsset, List<char> missingCharacters)> missing)
+    {
+        const string header = "Characters missing from font assets. Run Tools/Rebuild Font Atlases.";
+        return header + "\n" + string.Join("\n", missing.Select(m => $"{m.fontAsset.name}: {string.Concat(m.missingCharacters)}"));
     }
 }

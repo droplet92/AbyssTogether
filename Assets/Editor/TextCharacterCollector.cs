@@ -2,49 +2,50 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Localization.Tables;
 
 public static class TextCharacterCollector
 {
-    public static string Collect(bool includeScenes)
+    public static string Collect() => CharactersOf(StringTableTexts().Concat(GameDatabaseTexts()).Concat(PrefabTexts()));
+
+    private static IEnumerable<string> StringTableTexts()
     {
-        var set = new HashSet<char>();
-        void Add(string s)
-        {
-            if (s == null) return;
-            foreach (var c in Regex.Replace(s, "<[^>]*>", ""))
-                if (!char.IsControl(c)) set.Add(c);
-        }
-        void AddSerializedStrings(Object o)
-        {
-            var it = new SerializedObject(o).GetIterator();
-            while (it.Next(true))
-                if (it.propertyType == SerializedPropertyType.String) Add(it.stringValue);
-        }
-
-        for (char c = ' '; c <= '~'; c++) set.Add(c);
-
-        foreach (var guid in AssetDatabase.FindAssets("t:StringTable"))
-            foreach (var entry in AssetDatabase.LoadAssetAtPath<StringTable>(AssetDatabase.GUIDToAssetPath(guid)).Values)
-                Add(entry.Value);
-
-        foreach (var guid in AssetDatabase.FindAssets("t:ScriptableObject", new[] { "Assets/GameDatabase" }))
-            foreach (var o in AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GUIDToAssetPath(guid)))
-                if (o is ScriptableObject) AddSerializedStrings(o);
-
-        if (includeScenes)
-        {
-            foreach (var scene in EditorBuildSettings.scenes.Where(s => s.enabled))
-                foreach (var root in EditorSceneManager.OpenScene(scene.path, OpenSceneMode.Single).GetRootGameObjects())
-                    foreach (var component in root.GetComponentsInChildren<MonoBehaviour>(true))
-                        if (component != null) AddSerializedStrings(component);
-
-            foreach (var guid in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets" }))
-                foreach (var component in AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid)).GetComponentsInChildren<MonoBehaviour>(true))
-                    if (component != null) AddSerializedStrings(component);
-        }
-        return new string(set.OrderBy(c => c).ToArray());
+        return AssetRepository.FindAll<StringTable>()
+            .SelectMany(table => table.Values)
+            .Select(entry => entry.Value);
     }
+
+    private static IEnumerable<string> GameDatabaseTexts()
+    {
+        return AssetRepository.FindAll<ScriptableObject>("Assets/GameDatabase")
+            .SelectMany(SerializedStrings);
+    }
+
+    // TODO: Move the language names in SettingsPanel.prefab to a table, then stop reading prefabs; the rest of their text is layout placeholders.
+    private static IEnumerable<string> PrefabTexts()
+    {
+        return AssetRepository.FindAll<GameObject>("Assets")
+            .SelectMany(prefab => prefab.GetComponentsInChildren<MonoBehaviour>(true))
+            .Where(component => component != null)
+            .SelectMany(SerializedStrings);
+    }
+
+    private static IEnumerable<string> SerializedStrings(Object asset)
+    {
+        var property = new SerializedObject(asset).GetIterator();
+        while (property.Next(true))
+            if (property.propertyType == SerializedPropertyType.String)
+                yield return property.stringValue;
+    }
+
+    private static string CharactersOf(IEnumerable<string> texts)
+    {
+        var characters = new HashSet<char>(PrintableAscii());
+        foreach (var text in texts.Where(text => text != null))
+            characters.UnionWith(Regex.Replace(text, "<[^>]*>", "").Where(c => !char.IsControl(c)));
+        return new string(characters.OrderBy(c => c).ToArray());
+    }
+
+    private static IEnumerable<char> PrintableAscii() => Enumerable.Range(' ', '~' - ' ' + 1).Select(i => (char)i);
 }
