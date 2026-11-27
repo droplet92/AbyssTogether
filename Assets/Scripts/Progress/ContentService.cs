@@ -10,7 +10,6 @@ namespace AbyssTogether.Progress
         [SerializeField] private CardTable cardTable;
         [SerializeField] private EquipmentTable equipmentTable;
         [SerializeField] private PotionTable potionTable;
-        [SerializeField] private MonsterTable monsterTable;
         [SerializeField] private LevelTable levelTable;
         [SerializeField] private MemberTable memberTable;
         [SerializeField] private ActionTable actionTable;
@@ -18,7 +17,6 @@ namespace AbyssTogether.Progress
         public CardData FindCard(string name) => Find(cardTable, name);
         public EquipmentData FindEquipment(string name) => Find(equipmentTable, name);
         public PotionData FindPotion(string name) => Find(potionTable, name);
-        public MonsterData FindMonster(string name) => Find(monsterTable, name);
         public MemberData FindMember(MemberKey member) => Find(memberTable, member);
         public ActionData FindAction(string action) => Find(actionTable, action);
 

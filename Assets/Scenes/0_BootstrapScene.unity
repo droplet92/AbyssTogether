@@ -1208,7 +1208,6 @@ MonoBehaviour:
   cardTable: {fileID: 11400000, guid: 50227468ff0b34448a59f602bb138d06, type: 2}
   equipmentTable: {fileID: 11400000, guid: e14e8e82d585e084cacb7c5f0a309c87, type: 2}
   potionTable: {fileID: 11400000, guid: ac8888597911c6b4c82baaf032a9e689, type: 2}
-  monsterTable: {fileID: 11400000, guid: dc6cbab17f6c58747ae7049c4f4107e3, type: 2}
   levelTable: {fileID: 11400000, guid: ce324a9bd9fe66f4db809afbc357db63, type: 2}
   memberTable: {fileID: 11400000, guid: 6f80ffdbe82c4bd4297cbb963a02379a, type: 2}
   actionTable: {fileID: 11400000, guid: 8bd7d924d5ee5524cb5f1bb588983adf, type: 2}
