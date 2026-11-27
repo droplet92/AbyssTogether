@@ -66,14 +66,16 @@ namespace AbyssTogether.Progress
         {
             const float duration = FadeSeconds;
             var elapsedTime = 0f;
+            var fadeInStart = fadeInSource.volume;
+            var fadeOutStart = fadeOutSource.volume;
 
             while (elapsedTime < duration)
             {
                 elapsedTime += Time.deltaTime;
                 var t = elapsedTime / duration;
 
-                fadeInSource.volume = Mathf.Lerp(0f, 1f, t);
-                fadeOutSource.volume = Mathf.Lerp(1f, 0f, t);
+                fadeInSource.volume = Mathf.Lerp(fadeInStart, 1f, t);
+                fadeOutSource.volume = Mathf.Lerp(fadeOutStart, 0f, t);
                 yield return null;
             }
             fadeInSource.volume = 1f;
