@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Linq;
+using AbyssTogether.Keys;
 using UnityEngine;
 
 namespace AbyssTogether.Definitions
@@ -14,5 +16,6 @@ namespace AbyssTogether.Definitions
         public List<string> actions;
 
         public string Key => name;
+        public IEnumerable<EffectKey> ActionKeys => actions.Select(KeyParser.Parse<EffectKey>);
     }
 }

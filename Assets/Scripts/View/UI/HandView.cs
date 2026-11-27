@@ -18,10 +18,10 @@ namespace AbyssTogether.View
         public event Action<int, IDropTarget> CardDropped;
 
         private readonly List<RectTransform> handCards = new List<RectTransform>();
-        private Func<string, IDropTarget, bool> canDrop;
-        private Action<string, IDropTarget, bool> highlight;
+        private Func<TargetKey, IDropTarget, bool> canDrop;
+        private Action<TargetKey, IDropTarget, bool> highlight;
 
-        public void Initialize(Func<string, IDropTarget, bool> canDrop, Action<string, IDropTarget, bool> highlight)
+        public void Initialize(Func<TargetKey, IDropTarget, bool> canDrop, Action<TargetKey, IDropTarget, bool> highlight)
         {
             this.canDrop = canDrop;
             this.highlight = highlight;

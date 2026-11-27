@@ -97,8 +97,8 @@ namespace AbyssTogether.Scenes
                 MagicBook = Party.Instance.HasItem("MagicBook"),
                 Cards = cards.Select(card => new BattleSession.Setup.Card
                 {
-                    Effect = Parse<EffectKey>(card.cardName),
-                    Target = Parse<TargetKey>(card.targetType),
+                    Effect = card.Effect,
+                    Target = card.Target,
                     Owner = card.owner,
                 }).ToList(),
                 Monsters = monsters.Select(monster => new BattleSession.Setup.Monster
@@ -106,7 +106,7 @@ namespace AbyssTogether.Scenes
                     Health = monster.health,
                     Attack = monster.attack,
                     Defense = monster.defense,
-                    Actions = monster.actions.Select(Parse<EffectKey>).ToList(),
+                    Actions = monster.ActionKeys.ToList(),
                 }).ToList(),
                 RandomRange = UnityEngine.Random.Range,
             };
@@ -143,11 +143,7 @@ namespace AbyssTogether.Scenes
                 StartCoroutine(Play(events));
         }
         private void UsePotion(PotionSlotWidget slot, IDropTarget target)
-        {
-            var potion = Parse<EffectKey>(slot.PotionName);
-            var targetKey = Parse<TargetKey>(slot.TargetType);
-            StartCoroutine(Play(session.UsePotion(potion, targetKey, IdOf((CombatantView)target))));
-        }
+            => StartCoroutine(Play(session.UsePotion(slot.Potion.Effect, slot.Potion.Target, IdOf((CombatantView)target))));
         private void EndTurn()
         {
             battleScreen.SetEndTurnActive(false);
@@ -261,8 +257,6 @@ namespace AbyssTogether.Scenes
         }
 
         private static Sprite ActionIcon(EffectKey action) => ContentService.Instance.FindAction(action.ToString()).icon;
-
-        private static T Parse<T>(string name) where T : struct => (T)Enum.Parse(typeof(T), name);
 
         private void GoToNextLevel(int wonLevel)
         {

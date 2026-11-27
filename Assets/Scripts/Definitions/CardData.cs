@@ -18,5 +18,7 @@ namespace AbyssTogether.Definitions
         public int baseValue;
 
         public string Key => name;
+        public EffectKey Effect => KeyParser.Parse<EffectKey>(cardName);
+        public TargetKey Target => KeyParser.Parse<TargetKey>(targetType);
     }
 }

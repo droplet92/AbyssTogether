@@ -27,7 +27,7 @@ namespace AbyssTogether.View
 
         private int? value;
         private LocalizedString localizedDescription;
-        private string targetType;
+        private TargetKey target;
         private Canvas canvas;
         private DropTargetTracker dropTargets;
         private Action<IDropTarget> dropped;
@@ -103,7 +103,7 @@ namespace AbyssTogether.View
             if (isFrozen || !isDragging) return;
 
             rectTransform.anchoredPosition += eventData.delta / canvas.scaleFactor;
-            dropTargets.Follow(canvas, targetType);
+            dropTargets.Follow(canvas, target);
         }
         private void Drop()
         {
@@ -112,12 +112,12 @@ namespace AbyssTogether.View
             isDragging = false;
             if (isFrozen)
             {
-                dropTargets.Release(targetType);
+                dropTargets.Release(target);
                 return;
             }
 
-            if (dropTargets.CanDrop(targetType))
-                dropped(dropTargets.Release(targetType));
+            if (dropTargets.CanDrop(target))
+                dropped(dropTargets.Release(target));
             else
                 ReturnToHand();
         }
@@ -133,7 +133,7 @@ namespace AbyssTogether.View
                 .SetEase(Ease.OutQuad)
                 .OnComplete(() => LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)transform.parent));
         }
-        public void EnableDrop(int cardId, Func<string, IDropTarget, bool> canDrop, Action<string, IDropTarget, bool> highlight, Action<IDropTarget> dropped)
+        public void EnableDrop(int cardId, Func<TargetKey, IDropTarget, bool> canDrop, Action<TargetKey, IDropTarget, bool> highlight, Action<IDropTarget> dropped)
         {
             CardId = cardId;
             dropTargets = new DropTargetTracker(canDrop, highlight);
@@ -153,7 +153,7 @@ namespace AbyssTogether.View
             cardContentFrame.sprite = data.cardContentFrame;
             cardNameText.text = data.cardName;
             cardNameShadowText.text = data.cardName;
-            targetType = data.targetType;
+            target = data.Target;
 
             localizedDescription = data.description;
             localizedDescription.StringChanged += OnDescriptionChanged;

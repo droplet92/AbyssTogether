@@ -17,8 +17,7 @@ namespace AbyssTogether.View
         [SerializeField] private bool isDraggable;
 
         public int Slot => slotCount;
-        public string PotionName => potionName;
-        public string TargetType => targetType;
+        public PotionData Potion => potion;
         public event Action<int> Used;
         public event Action<PotionSlotWidget, IDropTarget> Dropped;
 
@@ -29,8 +28,6 @@ namespace AbyssTogether.View
         private Vector3 originPosition;
         private Quaternion originLocalRotation;
         private bool isActive = false;
-        private string potionName;
-        private string targetType;
 
         public void Initialize()
         {
@@ -40,7 +37,7 @@ namespace AbyssTogether.View
             originPosition = transform.position;
             originLocalRotation = transform.localRotation;
         }
-        public void EnableDrop(Func<string, IDropTarget, bool> canDrop, Action<string, IDropTarget, bool> highlight)
+        public void EnableDrop(Func<TargetKey, IDropTarget, bool> canDrop, Action<TargetKey, IDropTarget, bool> highlight)
         {
             dropTargets = new DropTargetTracker(canDrop, highlight);
         }
@@ -81,14 +78,14 @@ namespace AbyssTogether.View
             if (!isActive || !isDraggable) return;
 
             rectTransform.anchoredPosition += eventData.delta / canvas.scaleFactor;
-            dropTargets.Follow(canvas, targetType);
+            dropTargets.Follow(canvas, potion.Target);
         }
         private void Drop()
         {
             if (!isActive || !isDraggable) return;
 
-            if (dropTargets != null && dropTargets.CanDrop(targetType))
-                UseOn(dropTargets.Release(targetType));
+            if (dropTargets != null && dropTargets.CanDrop(potion.Target))
+                UseOn(dropTargets.Release(potion.Target));
             else
                 ReturnToSlot();
         }
@@ -125,8 +122,6 @@ namespace AbyssTogether.View
             image.color = ColorService.Get(ColorKey.TintIcon);
 
             this.potion = potion;
-            potionName = potion.name;
-            targetType = potion.targetType;
             image.sprite = potion.potionImage;
         }
     }

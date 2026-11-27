@@ -1,3 +1,4 @@
+using AbyssTogether.Keys;
 using UnityEngine;
 using UnityEngine.Localization;
 
@@ -12,5 +13,7 @@ namespace AbyssTogether.Definitions
         public string targetType;
 
         public string Key => name;
+        public EffectKey Effect => KeyParser.Parse<EffectKey>(name);
+        public TargetKey Target => KeyParser.Parse<TargetKey>(targetType);
     }
 }

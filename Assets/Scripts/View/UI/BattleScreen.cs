@@ -51,23 +51,23 @@ namespace AbyssTogether.View
                 member.ShowBonus(attack, defense);
         }
 
-        public bool CanDrop(string targetType, IDropTarget dropTarget)
+        public bool CanDrop(TargetKey targetKey, IDropTarget dropTarget)
         {
-            var target = dropTarget as CombatantView;
-            if (target == null || target.IsDead) return false;
-            var key = (TargetKey)Enum.Parse(typeof(TargetKey), targetType);
-            var wantsEnemy = key == TargetKey.Monster || key == TargetKey.MonsterAll;
-            return wantsEnemy == target.IsEnemy;
+            var view = dropTarget as CombatantView;
+            if (view == null || view.IsDead) return false;
+            var wantsEnemy = targetKey == TargetKey.Monster || targetKey == TargetKey.MonsterAll;
+            return wantsEnemy == view.IsEnemy;
         }
 
-        public void Highlight(string targetType, IDropTarget target, bool isActive)
+        public void Highlight(TargetKey targetKey, IDropTarget target, bool isActive)
         {
-            if (!targetType.EndsWith("All"))
+            var targetsAll = targetKey == TargetKey.CharacterAll || targetKey == TargetKey.MonsterAll;
+            if (!targetsAll)
             {
                 ((CombatantView)target).SetHighlight(isActive);
                 return;
             }
-            foreach (var view in targetType == nameof(TargetKey.CharacterAll) ? members : enemies)
+            foreach (var view in targetKey == TargetKey.CharacterAll ? members : enemies)
                 view.SetHighlight(isActive);
         }
     }
