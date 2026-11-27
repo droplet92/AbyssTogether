@@ -57,6 +57,9 @@ namespace AbyssTogether.View
 
         private void ShowDescription(LocalizedString text)
         {
+            if (localizedDescription != null)
+                localizedDescription.StringChanged -= OnDescriptionChanged;
+
             localizedDescription = text;
             localizedDescription.StringChanged += OnDescriptionChanged;
             localizedDescription.RefreshString();
