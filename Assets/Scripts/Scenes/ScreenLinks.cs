@@ -44,6 +44,12 @@ namespace AbyssTogether.Scenes
 
         public static void ShowStatusBar(StatusBarView bar, Func<MemberKey, bool> isDown)
         {
+            ShowItemSlots(bar, isDown);
+            ShowPotionSlots(bar);
+        }
+
+        private static void ShowItemSlots(StatusBarView bar, Func<MemberKey, bool> isDown)
+        {
             var playerCharacter = Party.Instance.PlayerCharacter;
             foreach (var slot in bar.Items)
             {
@@ -56,6 +62,10 @@ namespace AbyssTogether.Scenes
                 if (Party.Instance.HasItem(slot.ItemName))
                     slot.Show(item);
             }
+        }
+
+        private static void ShowPotionSlots(StatusBarView bar)
+        {
             foreach (var slot in bar.Potions)
             {
                 slot.Initialize();
