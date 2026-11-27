@@ -28,8 +28,7 @@ public class StyleSheetColorWriter : AssetPostprocessor, IPreprocessBuildWithRep
 
     private static bool IsColorTable(string path)
     {
-        var type = AssetDatabase.GetMainAssetTypeAtPath(path);
-        return type == typeof(ColorTable);
+        return AssetRepository.IsOfType<ColorTable>(path);
     }
 
     public static void Apply()
@@ -49,7 +48,6 @@ public class StyleSheetColorWriter : AssetPostprocessor, IPreprocessBuildWithRep
             changed = true;
         }
         if (!changed) return;
-        EditorUtility.SetDirty(sheet);
-        AssetDatabase.SaveAssetIfDirty(sheet);
+        AssetRepository.Save(sheet);
     }
 }

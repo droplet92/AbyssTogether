@@ -28,7 +28,7 @@ public static class BootstrapRedirector
                 return;
             }
 
-            EditorSceneManager.playModeStartScene = redirect ? AssetDatabase.LoadAssetAtPath<SceneAsset>(BootstrapPath) : null;
+            EditorSceneManager.playModeStartScene = redirect ? AssetRepository.Load<SceneAsset>(BootstrapPath) : null;
             if (redirect) SessionState.SetString(BootstrapScene.EditorReturnSceneKey, scene.path);
             else SessionState.EraseString(BootstrapScene.EditorReturnSceneKey);
         }
