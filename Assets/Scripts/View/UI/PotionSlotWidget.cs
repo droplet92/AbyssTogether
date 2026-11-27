@@ -24,12 +24,10 @@ namespace AbyssTogether.View
 
         private PotionData potion;
         private Canvas canvas;
-        private Func<string, IDropTarget, bool> canDrop;
-        private Action<string, IDropTarget, bool> highlight;
+        private DropTargetTracker dropTargets;
         private RectTransform rectTransform;
         private Vector3 originPosition;
         private Quaternion originLocalRotation;
-        private IDropTarget hoveredTarget;
         private bool isActive = false;
         private string potionName;
         private string targetType;
@@ -44,8 +42,7 @@ namespace AbyssTogether.View
         }
         public void EnableDrop(Func<string, IDropTarget, bool> canDrop, Action<string, IDropTarget, bool> highlight)
         {
-            this.canDrop = canDrop;
-            this.highlight = highlight;
+            dropTargets = new DropTargetTracker(canDrop, highlight);
         }
         public void OnPointerEnter(PointerEventData eventData) => ShowTooltip(eventData);
         public void OnPointerExit(PointerEventData eventData) => HideTooltip(eventData);
@@ -84,25 +81,14 @@ namespace AbyssTogether.View
             if (!isActive || !isDraggable) return;
 
             rectTransform.anchoredPosition += eventData.delta / canvas.scaleFactor;
-
-            var target = DropTargetFinder.Find(canvas);
-            if (target != hoveredTarget)
-            {
-                if (hoveredTarget != null)
-                    highlight(targetType, hoveredTarget, false);
-
-                hoveredTarget = target;
-
-                if (canDrop(targetType, hoveredTarget))
-                    highlight(targetType, hoveredTarget, true);
-            }
+            dropTargets.Follow(canvas, targetType);
         }
         private void Drop()
         {
             if (!isActive || !isDraggable) return;
 
-            if (canDrop != null && canDrop(targetType, hoveredTarget))
-                UseOn(hoveredTarget);
+            if (dropTargets != null && dropTargets.CanDrop(targetType))
+                UseOn(dropTargets.Release(targetType));
             else
                 ReturnToSlot();
         }
@@ -114,8 +100,6 @@ namespace AbyssTogether.View
 
             Used?.Invoke(slotCount);
             TooltipDisplay.Hide(this, tooltipPrefab);
-            highlight(targetType, target, false);
-            hoveredTarget = null;
             Dropped?.Invoke(this, target);
 
             transform.position = originPosition;

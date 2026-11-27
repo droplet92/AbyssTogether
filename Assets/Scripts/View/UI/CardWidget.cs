@@ -29,15 +29,13 @@ namespace AbyssTogether.View
         private LocalizedString localizedDescription;
         private string targetType;
         private Canvas canvas;
-        private Func<string, IDropTarget, bool> canDrop;
-        private Action<string, IDropTarget, bool> highlight;
+        private DropTargetTracker dropTargets;
         private Action<IDropTarget> dropped;
         private RectTransform rectTransform;
         private Vector3 originPos;
         private Vector2 originAnchorPos;
         private Vector3 originLocalRotation;
         private int originSiblingIndex;
-        private IDropTarget hoveredTarget;
         private bool isFrozen = false;
         private bool isDisplayOnly = false;
         private bool isInHand = false;
@@ -105,18 +103,7 @@ namespace AbyssTogether.View
             if (isFrozen || !isDragging) return;
 
             rectTransform.anchoredPosition += eventData.delta / canvas.scaleFactor;
-
-            var target = DropTargetFinder.Find(canvas);
-            if (target != hoveredTarget)
-            {
-                if (hoveredTarget != null)
-                    highlight(targetType, hoveredTarget, false);
-
-                hoveredTarget = target;
-
-                if (canDrop(targetType, hoveredTarget))
-                    highlight(targetType, hoveredTarget, true);
-            }
+            dropTargets.Follow(canvas, targetType);
         }
         private void Drop()
         {
@@ -125,24 +112,14 @@ namespace AbyssTogether.View
             isDragging = false;
             if (isFrozen)
             {
-                if (hoveredTarget != null)
-                    highlight(targetType, hoveredTarget, false);
-
-                hoveredTarget = null;
+                dropTargets.Release(targetType);
                 return;
             }
 
-            if (canDrop(targetType, hoveredTarget))
-            {
-                var target = hoveredTarget;
-                highlight(targetType, target, false);
-                hoveredTarget = null;
-                dropped(target);
-            }
+            if (dropTargets.CanDrop(targetType))
+                dropped(dropTargets.Release(targetType));
             else
-            {
                 ReturnToHand();
-            }
         }
         public void ReturnToHand()
         {
@@ -159,8 +136,7 @@ namespace AbyssTogether.View
         public void EnableDrop(int cardId, Func<string, IDropTarget, bool> canDrop, Action<string, IDropTarget, bool> highlight, Action<IDropTarget> dropped)
         {
             CardId = cardId;
-            this.canDrop = canDrop;
-            this.highlight = highlight;
+            dropTargets = new DropTargetTracker(canDrop, highlight);
             this.dropped = dropped;
         }
         public void ShowValue(int value)
