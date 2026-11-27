@@ -226,4 +226,45 @@ public class BattleSessionTests
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             session.UsePotion(EffectKey.Attack, TargetKey.Monster, CombatantId.Enemy(0)));
     }
+
+    [Test]
+    public void CarrierFalling_ReportsTheLostBonus()
+    {
+        var setup = NewSetup(First, Monster(50, 40, EffectKey.ActionAttack));
+        setup.MagicBook = true;
+        var session = new BattleSession(setup);
+        session.Begin();
+
+        var events = FinishTurn(session);
+
+        Assert.IsTrue(session.Team.IsDown(MemberKey.Healer));
+        Assert.AreEqual(-1, events.OfType<BonusChanged>().Single().HealerAttack);
+    }
+
+    [Test]
+    public void PlayCard_OnTheWrongSide_DoesNothing()
+    {
+        var session = new BattleSession(NewSetup());
+        session.Begin();
+        var attack = InHand(session, EffectKey.Attack);
+
+        Assert.IsEmpty(session.PlayCard(attack.Id, CombatantId.Member(MemberKey.Warrior)));
+        Assert.Contains(attack, session.Hand.ToList());
+    }
+
+    [Test]
+    public void Potions_ChangeTheTargetsStats()
+    {
+        var session = new BattleSession(NewSetup());
+        session.Begin();
+        var warrior = CombatantId.Member(MemberKey.Warrior);
+
+        session.UsePotion(EffectKey.Gem, TargetKey.Character, warrior);
+        session.UsePotion(EffectKey.Mushroom, TargetKey.Character, warrior);
+        session.UsePotion(EffectKey.Twig, TargetKey.Monster, CombatantId.Enemy(0));
+
+        Assert.AreEqual(99, session.Team[MemberKey.Warrior].Defense);
+        Assert.AreEqual(3 + 2, session.Team[MemberKey.Warrior].Attack);
+        Assert.AreEqual(3 - 2, session.Enemies[0].Combatant.Attack);
+    }
 }

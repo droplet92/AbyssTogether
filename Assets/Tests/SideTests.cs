@@ -78,4 +78,12 @@ public class SideTests
     {
         Assert.Throws<System.ArgumentException>(() => new Enemy(new Combatant(10, 10, 1, 0), new EffectKey[0]));
     }
+
+    [Test]
+    public void ItemBonus_Subtraction_GivesTheChangeOfEachStat()
+    {
+        var change = new ItemBonus(1, 1, 0, 1) - new ItemBonus(0, 1, 1, 0);
+
+        Assert.AreEqual((1, 0, -1, 1), (change.Attack, change.Defense, change.ResistDebuff, change.HealerAttack));
+    }
 }
