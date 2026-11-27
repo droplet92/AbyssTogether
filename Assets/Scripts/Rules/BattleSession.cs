@@ -69,7 +69,7 @@ namespace AbyssTogether.Rules
         private int nextEnemy = -1;
 
         public Team Team { get; }
-        public Enemies Enemies { get; }
+        public EnemyTeam Enemies { get; }
         public State Status { get; private set; } = State.Fighting;
         public Result Outcome { get; private set; }
         public IReadOnlyList<BattleCard> Hand => deck.Hand;
@@ -80,7 +80,7 @@ namespace AbyssTogether.Rules
             randomRange = setup.RandomRange;
             Team = new Team(setup.Members.Select(m => new Combatant(m.MaxHealth, m.Health, m.Attack, m.Defense)).ToList(),
                             setup.Player, setup.Necklace, setup.Sword, setup.Ring, setup.MagicBook);
-            Enemies = new Enemies(setup.Monsters.Select(m => new Enemy(new Combatant(m.Health, m.Health, m.Attack, m.Defense), m.Actions)));
+            Enemies = new EnemyTeam(setup.Monsters.Select(m => new Enemy(new Combatant(m.Health, m.Health, m.Attack, m.Defense), m.Actions)));
             deck = new Deck<BattleCard>(setup.Cards.Select((c, i) => new BattleCard(i, c.Effect, c.Target, c.Owner)), randomRange);
         }
 

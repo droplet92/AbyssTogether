@@ -55,7 +55,7 @@ public class SideTests
     public void PickTarget_IndexesLivingMembersHealerFirst()
     {
         var team = NewTeam();
-        var enemies = new Enemies(new Enemy[0]);
+        var enemies = new EnemyTeam(new Enemy[0]);
         team[MemberKey.Magician].ChangeHealth(-40);
 
         Assert.AreEqual(MemberKey.Healer, enemies.PickTarget(team.IsDown, (min, max) => 0));
@@ -70,7 +70,7 @@ public class SideTests
         foreach (MemberKey member in System.Enum.GetValues(typeof(MemberKey)))
             team[member].ChangeHealth(-40);
 
-        Assert.IsNull(new Enemies(new Enemy[0]).PickTarget(team.IsDown, (min, max) => 0));
+        Assert.IsNull(new EnemyTeam(new Enemy[0]).PickTarget(team.IsDown, (min, max) => 0));
     }
 
     [Test]

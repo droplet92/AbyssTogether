@@ -28,13 +28,13 @@ namespace AbyssTogether.Rules
         }
     }
 
-    public class Enemies
+    public class EnemyTeam
     {
         private static readonly MemberKey[] TargetOrder = { MemberKey.Healer, MemberKey.Magician, MemberKey.Swordsman, MemberKey.Warrior };
 
         private readonly List<Enemy> enemies;
 
-        public Enemies(IEnumerable<Enemy> enemies) => this.enemies = enemies.ToList();
+        public EnemyTeam(IEnumerable<Enemy> enemies) => this.enemies = enemies.ToList();
 
         public int Count => enemies.Count;
         public Enemy this[int index] => enemies[index];
