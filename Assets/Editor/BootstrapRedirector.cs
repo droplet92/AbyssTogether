@@ -8,7 +8,7 @@ namespace AbyssTogether.Editor
     [InitializeOnLoad]
     public static class BootstrapRedirector
     {
-        private const string BootstrapPath = "Assets/Scenes/0_BootstrapScene.unity";
+        public const string BootstrapPath = "Assets/Scenes/0_BootstrapScene.unity";
 
         static BootstrapRedirector() => EditorApplication.playModeStateChanged += OnPlayModeChanged;
 

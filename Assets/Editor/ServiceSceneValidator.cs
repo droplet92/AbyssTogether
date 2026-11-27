@@ -18,8 +18,6 @@ namespace AbyssTogether.Editor
 
         public void OnProcessScene(Scene scene, BuildReport report) => Validate(scene);
 
-        private const string BootstrapPath = "Assets/Scenes/0_BootstrapScene.unity";
-
         private static readonly Type[] Services =
         {
             typeof(ContentService), typeof(ColorService), typeof(AudioService), typeof(SceneService), typeof(SettingsService),
@@ -36,7 +34,7 @@ namespace AbyssTogether.Editor
 
         private static IReadOnlyList<(Type service, int count, int expected)> FindMisplaced(Scene scene)
         {
-            var expected = scene.path == BootstrapPath ? 1 : 0;
+            var expected = scene.path == BootstrapRedirector.BootstrapPath ? 1 : 0;
             var components = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<MonoBehaviour>(true)).ToList();
             return Services
                 .Select(service => (service, count: components.Count(c => c != null && c.GetType() == service), expected))
