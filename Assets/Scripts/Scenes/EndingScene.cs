@@ -1,31 +1,42 @@
 using System;
 using System.Collections.Generic;
+using AbyssTogether.Keys;
+using AbyssTogether.Progress;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class EndingScene : MonoBehaviour
+namespace AbyssTogether.Scenes
 {
-    [SerializeField] private Image background;
-    [SerializeField] private TMP_Text escapeTime;
-    [SerializeField] private List<Sprite> backgroundList;
-    [SerializeField] private Button openingButton;
-
-    void Awake()
+    public class EndingScene : MonoBehaviour
     {
-        string startTime = Progress.Instance.StartTime;
-        var diff = DateTime.UtcNow - new DateTime(long.Parse(startTime), DateTimeKind.Utc);
-        escapeTime.text = $"{(int)diff.TotalMinutes}:{diff.Seconds:D2}";
+        [SerializeField] private Image background;
+        [SerializeField] private TMP_Text escapeTime;
+        [SerializeField] private List<Sprite> backgroundList;
+        [SerializeField] private Button openingButton;
 
-        int playerCharacter = Party.Instance.PlayerCharacter - 1;
-        background.sprite = backgroundList[playerCharacter];
+        void Awake() => ShowEnding();
 
-        openingButton.onClick.AddListener(ToOpening);
-    }
+        private void ShowEnding()
+        {
+            ShowEscapeTime();
+            ShowPlayerBackground();
+            openingButton.onClick.AddListener(ReturnToOpening);
+        }
 
-    private void ToOpening()
-    {
-        AudioService.Instance.StopAll();
-        SceneService.Instance.Load(SceneKey.Opening);
+        private void ShowEscapeTime()
+        {
+            var startTime = new DateTime(long.Parse(RunProgress.Instance.StartTime), DateTimeKind.Utc);
+            var elapsed = DateTime.UtcNow - startTime;
+            escapeTime.text = $"{(int)elapsed.TotalMinutes}:{elapsed.Seconds:D2}";
+        }
+
+        private void ShowPlayerBackground() => background.sprite = backgroundList[Party.Instance.PlayerCharacter - 1];
+
+        private void ReturnToOpening()
+        {
+            AudioService.Instance.StopAll();
+            SceneService.Instance.Load(SceneKey.Opening);
+        }
     }
 }

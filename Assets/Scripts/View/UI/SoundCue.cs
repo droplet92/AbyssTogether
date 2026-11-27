@@ -1,14 +1,12 @@
+using AbyssTogether.Keys;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-public class SoundCue : MonoBehaviour, IPointerEnterHandler, IPointerClickHandler
+namespace AbyssTogether.View
 {
-    public void OnPointerEnter(PointerEventData eventData)
+    public class SoundCue : MonoBehaviour, IPointerEnterHandler, IPointerClickHandler
     {
-        InterfaceSound.Play(SoundKey.Focus);
-    }
-    public void OnPointerClick(PointerEventData eventData)
-    {
-        InterfaceSound.Play(SoundKey.Click);
+        public void OnPointerEnter(PointerEventData eventData) => InterfaceSound.Play(SoundKey.Focus);
+        public void OnPointerClick(PointerEventData eventData) => InterfaceSound.Play(SoundKey.Click);
     }
 }

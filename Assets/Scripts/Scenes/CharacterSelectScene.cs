@@ -1,27 +1,34 @@
 using System;
 using System.Collections.Generic;
+using AbyssTogether.Keys;
+using AbyssTogether.Progress;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class CharacterSelectScene : MonoBehaviour
+namespace AbyssTogether.Scenes
 {
-    [SerializeField] private List<Button> buttons;
-    
-    void Awake()
+    public class CharacterSelectScene : MonoBehaviour
     {
-        Debug.Assert(buttons.Count == 4, "SerializeField size changed: Buttons");
+        [SerializeField] private List<Button> buttons;
 
-        for (int i = 0; i < buttons.Count; ++i)
+        void Awake() => ConnectButtons();
+
+        private void ConnectButtons()
         {
-            int playerCharacter = i + 1;
-            buttons[i].onClick.AddListener(() => SetPlayerCharacter(playerCharacter));
-        }
-    }
+            Debug.Assert(buttons.Count == 4, "SerializeField size changed: Buttons");
 
-    private void SetPlayerCharacter(int playerCharacter)
-    {
-        Party.Instance.PlayerCharacter = playerCharacter;
-        Progress.Instance.StartTime = DateTime.UtcNow.Ticks.ToString();
-        SceneService.Instance.Load(SceneKey.Level);
+            for (var i = 0; i < buttons.Count; ++i)
+            {
+                var playerCharacter = i + 1;
+                buttons[i].onClick.AddListener(() => ChooseCharacter(playerCharacter));
+            }
+        }
+
+        private void ChooseCharacter(int playerCharacter)
+        {
+            Party.Instance.PlayerCharacter = playerCharacter;
+            RunProgress.Instance.StartTime = DateTime.UtcNow.Ticks.ToString();
+            SceneService.Instance.Load(SceneKey.Level);
+        }
     }
 }

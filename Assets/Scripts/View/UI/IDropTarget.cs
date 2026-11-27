@@ -1,1 +1,4 @@
-public interface IDropTarget { }
+namespace AbyssTogether.View
+{
+    public interface IDropTarget { }
+}

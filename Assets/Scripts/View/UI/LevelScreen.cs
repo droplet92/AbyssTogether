@@ -2,19 +2,22 @@ using System;
 using TMPro;
 using UnityEngine;
 
-public class LevelScreen : MonoBehaviour
+namespace AbyssTogether.View
 {
-    [SerializeField] private TMP_Text levelText;
-    [SerializeField] private LevelView levelView;
-
-    public event Action NodeHovered;
-    public event Action NodeClicked;
-
-    public void Show(int level)
+    public class LevelScreen : MonoBehaviour
     {
-        levelText.text = level.ToString();
-        levelView.Show(level);
-        levelView.NodeHovered += () => NodeHovered?.Invoke();
-        levelView.NodeClicked += () => NodeClicked?.Invoke();
+        [SerializeField] private TMP_Text levelText;
+        [SerializeField] private LevelView levelView;
+
+        public event Action NodeHovered;
+        public event Action NodeClicked;
+
+        public void Show(int level)
+        {
+            levelText.text = level.ToString();
+            levelView.Show(level);
+            levelView.NodeHovered += () => NodeHovered?.Invoke();
+            levelView.NodeClicked += () => NodeClicked?.Invoke();
+        }
     }
 }

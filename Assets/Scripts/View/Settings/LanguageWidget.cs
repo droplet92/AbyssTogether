@@ -1,20 +1,21 @@
 using System;
+using AbyssTogether.Keys;
 using TMPro;
 using UnityEngine;
 
-public class LanguageWidget : MonoBehaviour
+namespace AbyssTogether.View
 {
-    [SerializeField] TMP_Dropdown dropdown;
-
-    public event Action<LanguageKey> Changed;
-
-    public void Show(LanguageKey value)
+    public class LanguageWidget : MonoBehaviour
     {
-        dropdown.SetValueWithoutNotify((int)value);
-    }
-    public void SetLanguage(int value)
-    {
-        dropdown.SetValueWithoutNotify(value);
-        Changed?.Invoke((LanguageKey)value);
+        [SerializeField] private TMP_Dropdown dropdown;
+
+        public event Action<LanguageKey> Changed;
+
+        public void Show(LanguageKey value) => dropdown.SetValueWithoutNotify((int)value);
+        public void SetLanguage(int value)
+        {
+            dropdown.SetValueWithoutNotify(value);
+            Changed?.Invoke((LanguageKey)value);
+        }
     }
 }

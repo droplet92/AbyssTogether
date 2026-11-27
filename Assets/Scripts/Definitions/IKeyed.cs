@@ -1,4 +1,7 @@
-public interface IKeyed<TKey>
+namespace AbyssTogether.Definitions
 {
-    TKey Key { get; }
+    public interface IKeyed<TKey>
+    {
+        TKey Key { get; }
+    }
 }

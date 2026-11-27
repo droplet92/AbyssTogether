@@ -1,5 +1,8 @@
-public enum SoundKey
+namespace AbyssTogether.Keys
 {
-    Focus,
-    Click,
+    public enum SoundKey
+    {
+        Focus,
+        Click,
+    }
 }

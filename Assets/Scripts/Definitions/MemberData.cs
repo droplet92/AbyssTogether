@@ -1,12 +1,16 @@
 using System;
+using AbyssTogether.Keys;
 
-[Serializable]
-public class MemberData : IKeyed<MemberKey>
+namespace AbyssTogether.Definitions
 {
-    public MemberKey key;
-    public int maxHealth;
-    public int attack;
-    public int defense;
+    [Serializable]
+    public class MemberData : IKeyed<MemberKey>
+    {
+        public MemberKey key;
+        public int maxHealth;
+        public int attack;
+        public int defense;
 
-    public MemberKey Key => key;
+        public MemberKey Key => key;
+    }
 }

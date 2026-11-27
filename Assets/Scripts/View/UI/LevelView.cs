@@ -1,76 +1,86 @@
 using System;
 using System.Collections.Generic;
+using AbyssTogether.Keys;
 using Cinemachine;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-public class LevelView : MonoBehaviour
+namespace AbyssTogether.View
 {
-    [SerializeField] private List<GameObject> levels;
-
-    public event Action NodeHovered;
-    public event Action NodeClicked;
-
-    private Transform currentNode;
-    private Vector3 currentNodeScale;
-    private bool isNodeHovered = false;
-
-    public void Show(int level)
+    public class LevelView : MonoBehaviour
     {
-        for (int i = 0; i < level - 1; i++)
-            levels[i].GetComponent<SpriteRenderer>().color = ColorService.Get(ColorKey.StateInactive);
+        // The camera cart stops this far below the current node, but never below the bottom of the map.
+        private const float CartOffsetBelowNode = 800f;
+        private const float CartLowestY = -2180f;
 
-        for (int i = level; i < levels.Count; i++)
-            levels[i].SetActive(false);
+        [SerializeField] private List<GameObject> levels;
 
-        currentNode = levels[level - 1].transform;
-        currentNodeScale = currentNode.localScale;
+        public event Action NodeHovered;
+        public event Action NodeClicked;
 
-        MoveCartDestination(level);
-    }
+        private Transform currentNode;
+        private Vector3 currentNodeScale;
+        private bool isNodeHovered = false;
 
-    void Update()
-    {
-        if (currentNode == null) return;
+        public void Show(int level)
+        {
+            for (var i = 0; i < level - 1; i++)
+                levels[i].GetComponent<SpriteRenderer>().color = ColorService.Get(ColorKey.StateInactive);
 
-        bool hovered = IsCurrentNodeUnderMouse();
-        if (hovered != isNodeHovered)
-            SetNodeHovered(hovered);
+            for (var i = level; i < levels.Count; i++)
+                levels[i].SetActive(false);
 
-        if (hovered && Input.GetMouseButtonUp(0))
-            NodeClicked?.Invoke();
-    }
+            currentNode = levels[level - 1].transform;
+            currentNodeScale = currentNode.localScale;
 
-    private void MoveCartDestination(int level)
-    {
-        var smoothPath = GetComponent<CinemachineSmoothPath>();
-        var destination = smoothPath.m_Waypoints[1];
+            MoveCartDestination(level);
+        }
 
-        destination.position = new Vector3
-        (
-            destination.position.x,
-            Math.Max(levels[level - 1].transform.position.y - 800, -2180),
-            destination.position.z
-        );
-        smoothPath.m_Waypoints[1] = destination;
-    }
+        void Update() => TrackPointer();
 
-    private bool IsCurrentNodeUnderMouse()
-    {
-        if (EventSystem.current.IsPointerOverGameObject()) return false;
+        private void TrackPointer()
+        {
+            if (currentNode == null) return;
 
-        Vector2 worldPos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-        RaycastHit2D hit = Physics2D.Raycast(worldPos, Vector2.zero);
-        return hit.collider != null && hit.collider.transform == currentNode;
-    }
+            var hovered = IsCurrentNodeUnderMouse();
+            if (hovered != isNodeHovered)
+                SetNodeHovered(hovered);
 
-    private void SetNodeHovered(bool hovered)
-    {
-        isNodeHovered = hovered;
-        currentNode.DOScale(hovered ? currentNodeScale * 1.2f : currentNodeScale, 0.15f);
+            if (hovered && Input.GetMouseButtonUp(0))
+                NodeClicked?.Invoke();
+        }
 
-        if (hovered)
-            NodeHovered?.Invoke();
+        private void MoveCartDestination(int level)
+        {
+            var smoothPath = GetComponent<CinemachineSmoothPath>();
+            var destination = smoothPath.m_Waypoints[1];
+
+            destination.position = new Vector3
+            (
+                destination.position.x,
+                Math.Max(levels[level - 1].transform.position.y - CartOffsetBelowNode, CartLowestY),
+                destination.position.z
+            );
+            smoothPath.m_Waypoints[1] = destination;
+        }
+
+        private bool IsCurrentNodeUnderMouse()
+        {
+            if (EventSystem.current.IsPointerOverGameObject()) return false;
+
+            Vector2 worldPos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+            var hit = Physics2D.Raycast(worldPos, Vector2.zero);
+            return hit.collider != null && hit.collider.transform == currentNode;
+        }
+
+        private void SetNodeHovered(bool hovered)
+        {
+            isNodeHovered = hovered;
+            currentNode.DOScale(hovered ? currentNodeScale * 1.2f : currentNodeScale, 0.15f);
+
+            if (hovered)
+                NodeHovered?.Invoke();
+        }
     }
 }

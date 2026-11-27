@@ -1,6 +1,9 @@
-public enum MusicKey
+namespace AbyssTogether.Keys
 {
-    Opening,
-    Battle,
-    NonBattle,
+    public enum MusicKey
+    {
+        Opening,
+        Battle,
+        NonBattle,
+    }
 }

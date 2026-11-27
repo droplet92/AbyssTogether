@@ -1,54 +1,50 @@
 using System.Collections.Generic;
+using AbyssTogether.Definitions;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class DeckPanelView : MonoBehaviour
+namespace AbyssTogether.View
 {
-    [SerializeField] private ScrollRect scrollRect;
-    [SerializeField] private Transform content;
-    [SerializeField] private GameObject cardPrefab;
-    [SerializeField] private Button okButton;
+    public class DeckPanelView : MonoBehaviour
+    {
+        [SerializeField] private ScrollRect scrollRect;
+        [SerializeField] private Transform content;
+        [SerializeField] private GameObject cardPrefab;
+        [SerializeField] private Button okButton;
 
-    private IReadOnlyList<CardData> cards;
+        private IReadOnlyList<CardData> cards;
 
-    void OnEnable()
-    {
-        ScrollToTop();
-    }
-    void Start()
-    {
-        CreateCards();
-        ScrollToTop();
-        okButton.onClick.AddListener(Close);
-    }
-    void Update()
-    {
-        scrollRect.verticalNormalizedPosition += Input.mouseScrollDelta.y * 0.1f;
-    }
+        void Awake() => okButton.onClick.AddListener(Close);
+        void OnEnable() => ScrollToTop();
+        void Start() => ShowCards();
+        void Update() => ScrollWithMouseWheel();
 
-    public void Initialize(IReadOnlyList<CardData> cards)
-    {
-        this.cards = cards;
-    }
+        public void Initialize(IReadOnlyList<CardData> cards) => this.cards = cards;
 
-    private void CreateCards()
-    {
-        foreach (var cardData in cards)
+        private void ShowCards()
         {
-            var cardUI = Instantiate(cardPrefab, content).GetComponent<CardWidget>();
-            cardUI.SetCardData(cardData, null);
-            cardUI.Exhibit();
+            CreateCards();
+            ScrollToTop();
         }
-    }
 
-    private void ScrollToTop()
-    {
-        LayoutRebuilder.ForceRebuildLayoutImmediate(scrollRect.content);
-        scrollRect.verticalNormalizedPosition = 1f;
-    }
+        private void CreateCards()
+        {
+            foreach (var cardData in cards)
+            {
+                var card = Instantiate(cardPrefab, content).GetComponent<CardWidget>();
+                card.SetCardData(cardData, null);
+                card.SetDisplayOnly();
+            }
+        }
 
-    public void Close()
-    {
-        gameObject.SetActive(false);
+        private void ScrollWithMouseWheel() => scrollRect.verticalNormalizedPosition += Input.mouseScrollDelta.y * 0.1f;
+
+        private void ScrollToTop()
+        {
+            LayoutRebuilder.ForceRebuildLayoutImmediate(scrollRect.content);
+            scrollRect.verticalNormalizedPosition = 1f;
+        }
+
+        public void Close() => gameObject.SetActive(false);
     }
 }

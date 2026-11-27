@@ -1,18 +1,22 @@
+using AbyssTogether.Keys;
 using UnityEngine;
 using UnityEngine.Localization;
 
-[CreateAssetMenu(fileName = "NewCard", menuName = "Card System/Card")]
-public class CardData : ScriptableObject, IKeyed<string>
+namespace AbyssTogether.Definitions
 {
-    public Sprite cardFrame;
-    public Sprite cardImage;
-    public Sprite cardContentFrame;
-    public string cardName;
-    public LocalizedString description;
-    public string targetType;
-    public MemberKey owner;
-    [Tooltip("Value shown when the card is not held by a party member, such as in the deck view.")]
-    public int baseValue;
+    [CreateAssetMenu(fileName = "NewCard", menuName = "Card System/Card")]
+    public class CardData : ScriptableObject, IKeyed<string>
+    {
+        public Sprite cardFrame;
+        public Sprite cardImage;
+        public Sprite cardContentFrame;
+        public string cardName;
+        public LocalizedString description;
+        public string targetType;
+        public MemberKey owner;
+        [Tooltip("Value shown when the card is not held by a party member, such as in the deck view.")]
+        public int baseValue;
 
-    public string Key => name;
+        public string Key => name;
+    }
 }

@@ -1,58 +1,60 @@
+using AbyssTogether.Keys;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class BuffBadgeWidget : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+namespace AbyssTogether.View
 {
-    [SerializeField] private Transform field;
-    [SerializeField] private Image attackImage;
-    [SerializeField] private Image defenseImage;
-    [SerializeField] private GameObject tooltipPrefab;
+    public class BuffBadgeWidget : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+    {
+        [SerializeField] private Transform field;
+        [SerializeField] private Image attackImage;
+        [SerializeField] private Image defenseImage;
+        [SerializeField] private GameObject tooltipPrefab;
 
-    private Vector3 tooltipPosition;
-    private bool isActive = false;
-    private int attack = 0;
-    private int defense = 0;
-    
-    public void Initialize(Vector3 tooltipOffset)
-    {
-        tooltipPosition = transform.parent.localPosition + tooltipOffset;
-        UpdateContents(0, 0);
-    }
-    public void OnPointerEnter(PointerEventData eventData)
-    {
-        if (!isActive) return;
-        TooltipDisplay.ShowBuff(this, tooltipPrefab, field, tooltipPosition, attack, defense);
-    }
-    public void OnPointerExit(PointerEventData eventData)
-    {
-        if (!isActive) return;
-        TooltipDisplay.Hide(this, tooltipPrefab);
-    }
-    
-    public void UpdateContents(int da, int dd)
-    {
-        attack += da;
-        defense += dd;
+        private Vector3 tooltipPosition;
+        private bool isActive = false;
+        private int attack = 0;
+        private int defense = 0;
 
-        bool hasValue = attack != 0 || defense != 0;
-        if (hasValue)
+        public void Initialize(Vector3 tooltipOffset)
         {
-            isActive = true;
-            UpdateIconColor();
+            tooltipPosition = transform.parent.localPosition + tooltipOffset;
+            ApplyChange(0, 0);
         }
-        else
-        {
-            isActive = false;
-        }
-        TooltipDisplay.Hide(this, tooltipPrefab);
-        attackImage.gameObject.SetActive(attack != 0);
-        defenseImage.gameObject.SetActive(defense != 0);
-    }
+        public void OnPointerEnter(PointerEventData eventData) => ShowTooltip();
+        public void OnPointerExit(PointerEventData eventData) => HideTooltip();
 
-    private void UpdateIconColor()
-    {
-        attackImage.color = ColorService.Get(attack > 0 ? ColorKey.StatusBuffUp : ColorKey.StatusBuffDown);
-        defenseImage.color = ColorService.Get(defense > 0 ? ColorKey.StatusBuffUp : ColorKey.StatusBuffDown);
+        public void ApplyChange(int attackDelta, int defenseDelta)
+        {
+            attack += attackDelta;
+            defense += defenseDelta;
+
+            isActive = attack != 0 || defense != 0;
+            if (isActive)
+                UpdateIconColor();
+
+            TooltipDisplay.Hide(this, tooltipPrefab);
+            attackImage.gameObject.SetActive(attack != 0);
+            defenseImage.gameObject.SetActive(defense != 0);
+        }
+
+        private void ShowTooltip()
+        {
+            if (!isActive) return;
+            TooltipDisplay.ShowBuff(this, tooltipPrefab, field, tooltipPosition, attack, defense);
+        }
+
+        private void HideTooltip()
+        {
+            if (!isActive) return;
+            TooltipDisplay.Hide(this, tooltipPrefab);
+        }
+
+        private void UpdateIconColor()
+        {
+            attackImage.color = ColorService.Get(attack > 0 ? ColorKey.StatusBuffUp : ColorKey.StatusBuffDown);
+            defenseImage.color = ColorService.Get(defense > 0 ? ColorKey.StatusBuffUp : ColorKey.StatusBuffDown);
+        }
     }
 }

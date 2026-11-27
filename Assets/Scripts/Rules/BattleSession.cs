@@ -1,381 +1,409 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using AbyssTogether.Keys;
 
-public class BattleSession
+namespace AbyssTogether.Rules
 {
-    public class Setup
+    public class BattleSession
     {
-        public struct Member
+        public class Setup
         {
-            public int MaxHealth;
-            public int Health;
-            public int Attack;
-            public int Defense;
+            public struct Member
+            {
+                public int MaxHealth;
+                public int Health;
+                public int Attack;
+                public int Defense;
+            }
+
+            public struct Card
+            {
+                public EffectKey Effect;
+                public TargetKey Target;
+                public MemberKey Owner;
+            }
+
+            public struct Monster
+            {
+                public int Health;
+                public int Attack;
+                public int Defense;
+                public IReadOnlyList<EffectKey> Actions;
+            }
+
+            public IReadOnlyList<Member> Members;
+            public MemberKey Player;
+            public bool Necklace;
+            public bool Sword;
+            public bool Ring;
+            public bool MagicBook;
+            public IReadOnlyList<Card> Cards;
+            public IReadOnlyList<Monster> Monsters;
+            // Returns an int in [min, max), like UnityEngine.Random.Range.
+            public Func<int, int, int> RandomRange;
         }
 
-        public struct Card
+        public class Result
         {
-            public EffectKey Effect;
-            public TargetKey Target;
-            public MemberKey Owner;
+            public IReadOnlyDictionary<MemberKey, int> Health { get; }
+            public Result(IReadOnlyDictionary<MemberKey, int> health) => Health = health;
         }
 
-        public struct Monster
+        public enum State
         {
-            public int Health;
-            public int Attack;
-            public int Defense;
-            public IReadOnlyList<EffectKey> Actions;
+            Fighting,
+            Won,
+            Lost,
         }
 
-        public IReadOnlyList<Member> Members;
-        public MemberKey Player;
-        public bool Necklace;
-        public bool Sword;
-        public bool Ring;
-        public bool MagicBook;
-        public IReadOnlyList<Card> Cards;
-        public IReadOnlyList<Monster> Monsters;
-        // Returns an int in [min, max), like UnityEngine.Random.Range.
-        public Func<int, int, int> RandomRange;
-    }
+        private const int DrawsPerTurn = 4;
+        private static readonly MemberKey[] Members = { MemberKey.Warrior, MemberKey.Swordsman, MemberKey.Magician, MemberKey.Healer };
+        private static readonly MemberKey[] TurnOrder = { MemberKey.Healer, MemberKey.Magician, MemberKey.Swordsman, MemberKey.Warrior };
 
-    public class Result
-    {
-        public IReadOnlyDictionary<MemberKey, int> Health { get; }
-        public Result(IReadOnlyDictionary<MemberKey, int> health) { Health = health; }
-    }
+        private readonly Func<int, int, int> randomRange;
+        private readonly Deck<BattleCard> deck;
+        private readonly List<BattleEvent> events = new List<BattleEvent>();
+        private int drawCount = DrawsPerTurn;
+        private int nextEnemy = -1;
 
-    public enum State
-    {
-        Fighting,
-        Won,
-        Lost,
-    }
+        public Team Team { get; }
+        public Enemies Enemies { get; }
+        public State Status { get; private set; } = State.Fighting;
+        public Result Outcome { get; private set; }
+        public IReadOnlyList<BattleCard> Hand => deck.Hand;
+        public bool HasEnemyToAct => Status == State.Fighting && nextEnemy >= 0 && nextEnemy < Enemies.Count;
 
-    private const int DrawsPerTurn = 4;
-    private static readonly MemberKey[] Members = { MemberKey.Warrior, MemberKey.Swordsman, MemberKey.Magician, MemberKey.Healer };
-    private static readonly MemberKey[] TurnOrder = { MemberKey.Healer, MemberKey.Magician, MemberKey.Swordsman, MemberKey.Warrior };
+        public BattleSession(Setup setup)
+        {
+            randomRange = setup.RandomRange;
+            Team = new Team(setup.Members.Select(m => new Combatant(m.MaxHealth, m.Health, m.Attack, m.Defense)).ToList(),
+                            setup.Player, setup.Necklace, setup.Sword, setup.Ring, setup.MagicBook);
+            Enemies = new Enemies(setup.Monsters.Select(m => new Enemy(new Combatant(m.Health, m.Health, m.Attack, m.Defense), m.Actions)));
+            deck = new Deck<BattleCard>(setup.Cards.Select((c, i) => new BattleCard(i, c.Effect, c.Target, c.Owner)), randomRange);
+        }
 
-    private readonly Func<int, int, int> randomRange;
-    private readonly Deck<BattleCard> deck;
-    private readonly List<BattleEvent> events = new List<BattleEvent>();
-    private int drawCount = DrawsPerTurn;
-    private int nextEnemy = -1;
-
-    public Team Team { get; }
-    public Enemies Enemies { get; }
-    public State Status { get; private set; } = State.Fighting;
-    public Result Outcome { get; private set; }
-    public IReadOnlyList<BattleCard> Hand => deck.Hand;
-    public bool HasEnemyToAct => Status == State.Fighting && nextEnemy >= 0 && nextEnemy < Enemies.Count;
-
-    public BattleSession(Setup setup)
-    {
-        randomRange = setup.RandomRange;
-        Team = new Team(setup.Members.Select(m => new Combatant(m.MaxHealth, m.Health, m.Attack, m.Defense)).ToList(),
-                        setup.Player, setup.Necklace, setup.Sword, setup.Ring, setup.MagicBook);
-        Enemies = new Enemies(setup.Monsters.Select(m => new Enemy(new Combatant(m.Health, m.Health, m.Attack, m.Defense), m.Actions)));
-        deck = new Deck<BattleCard>(setup.Cards.Select((c, i) => new BattleCard(i, c.Effect, c.Target, c.Owner)), randomRange);
-    }
-
-    public IReadOnlyList<BattleEvent> Begin()
-    {
-        events.Clear();
-        RefreshBonus();
-        AddTurnStart();
-        return events.ToList();
-    }
-
-    public IReadOnlyList<BattleEvent> PlayCard(int cardId, CombatantId target)
-    {
-        events.Clear();
-        var card = deck.Hand.FirstOrDefault(c => c.Id == cardId);
-        if (Status != State.Fighting || card == null || card.Frozen || card.Blocked || !CanTarget(card.Target, target))
+        public IReadOnlyList<BattleEvent> Begin()
+        {
+            events.Clear();
+            RefreshBonus();
+            AddTurnStart();
             return events.ToList();
+        }
 
-        Apply(card.Effect, null, target);
-        deck.Play(card);
-        events.Add(new CardPlayed(card));
-        CheckOutcome();
-        return events.ToList();
-    }
-
-    public IReadOnlyList<BattleEvent> UsePotion(EffectKey potion, TargetKey targetKey, CombatantId target)
-    {
-        events.Clear();
-        if (Status != State.Fighting || !CanTarget(targetKey, target))
-            return events.ToList();
-
-        Apply(potion, null, target);
-        CheckOutcome();
-        return events.ToList();
-    }
-
-    // The enemy turn is taken one enemy at a time: in the game each enemy picks its target only after
-    // the previous one's hit has played, and both the pick and the hit's shake draw from the same random source.
-    public IReadOnlyList<BattleEvent> EndTurn()
-    {
-        events.Clear();
-        if (Status != State.Fighting || nextEnemy >= 0) return events.ToList();
-
-        deck.DiscardHand();
-        events.Add(new HandDiscarded());
-        nextEnemy = 0;
-        return events.ToList();
-    }
-
-    public IReadOnlyList<BattleEvent> ActNextEnemy()
-    {
-        events.Clear();
-        while (HasEnemyToAct)
+        public IReadOnlyList<BattleEvent> PlayCard(int cardId, CombatantId target)
         {
-            int i = nextEnemy++;
-            var self = CombatantId.Enemy(i);
-            ChangeDefense(self, -Get(self).Defense);
-            if (Get(self).IsDead) continue;
+            events.Clear();
+            var card = deck.Hand.FirstOrDefault(c => c.Id == cardId);
+            if (Status != State.Fighting || card == null || card.Frozen || card.Blocked || !CanTarget(card.Target, target))
+                return events.ToList();
 
+            ApplyCard(card.Effect, target);
+            deck.Play(card);
+            events.Add(new CardPlayed(card));
+            CheckOutcome();
+            return events.ToList();
+        }
+
+        public IReadOnlyList<BattleEvent> UsePotion(EffectKey potion, TargetKey targetKey, CombatantId target)
+        {
+            events.Clear();
+            if (Status != State.Fighting || !CanTarget(targetKey, target))
+                return events.ToList();
+
+            ApplyPotion(potion, target);
+            CheckOutcome();
+            return events.ToList();
+        }
+
+        // The enemy turn is taken one enemy at a time: in the game each enemy picks its target only after
+        // the previous one's hit has played, and both the pick and the hit's shake draw from the same random source.
+        public IReadOnlyList<BattleEvent> EndTurn()
+        {
+            events.Clear();
+            if (Status != State.Fighting || nextEnemy >= 0) return events.ToList();
+
+            deck.DiscardHand();
+            events.Add(new HandDiscarded());
+            nextEnemy = 0;
+            return events.ToList();
+        }
+
+        public IReadOnlyList<BattleEvent> ActNextEnemy()
+        {
+            events.Clear();
+            while (HasEnemyToAct)
+            {
+                var enemy = nextEnemy++;
+                var self = CombatantId.Enemy(enemy);
+                ChangeDefense(self, -Get(self).Defense);
+                if (Get(self).IsDead) continue;
+
+                ActEnemy(enemy);
+                break;
+            }
+            return events.ToList();
+        }
+
+        public IReadOnlyList<BattleEvent> StartTurn()
+        {
+            events.Clear();
+            if (Status != State.Fighting || nextEnemy < Enemies.Count) return events.ToList();
+
+            nextEnemy = -1;
+            AddTurnStart();
+            return events.ToList();
+        }
+
+        public bool CanTarget(TargetKey key, CombatantId target)
+        {
+            var wantsTeam = key == TargetKey.Character || key == TargetKey.CharacterAll;
+            if (wantsTeam != (target.Side == Side.Team)) return false;
+            if (target.Side == Side.Enemies && (target.Index < 0 || target.Index >= Enemies.Count)) return false;
+            return !Get(target).IsDead;
+        }
+
+        public int CardValue(MemberKey owner) => Team.CardValue(owner);
+
+        private void AddTurnStart()
+        {
+            events.Add(new TurnStarted());
+            foreach (var member in TurnOrder)
+                ChangeDefense(CombatantId.Member(member), -Team[member].Defense);
+
+            for (var i = 0; i < drawCount; i++)
+            {
+                var card = deck.Draw();
+                if (card == null) continue;
+
+                card.Blocked = Team.IsDown(card.Owner);
+                card.Frozen = deck.ConsumeFreeze();
+                events.Add(new CardDrawn(card));
+            }
+            drawCount = DrawsPerTurn;
+            deck.SetFreeze(0);
+        }
+
+        private void ActEnemy(int enemy)
+        {
             var target = Enemies.PickTarget(Team.IsDown, randomRange);
             if (target != null)
             {
-                Apply(Enemies[i].TakeAction(), i, CombatantId.Member(target.Value));
-                events.Add(new EnemyActed(i, Enemies[i].NextAction));
-                if (CheckOutcome()) break;
+                ApplyEnemyAction(Enemies[enemy].TakeAction(), CombatantId.Enemy(enemy), CombatantId.Member(target.Value));
+                events.Add(new EnemyActed(enemy, Enemies[enemy].NextAction));
+                if (CheckOutcome()) return;
             }
-            events.Add(new EnemyTurnEnded(i));
-            break;
+            events.Add(new EnemyTurnEnded(enemy));
         }
-        return events.ToList();
-    }
 
-    public IReadOnlyList<BattleEvent> StartTurn()
-    {
-        events.Clear();
-        if (Status != State.Fighting || nextEnemy < Enemies.Count) return events.ToList();
-
-        nextEnemy = -1;
-        AddTurnStart();
-        return events.ToList();
-    }
-
-    public bool CanTarget(TargetKey key, CombatantId target)
-    {
-        bool wantsTeam = key == TargetKey.Character || key == TargetKey.CharacterAll;
-        if (wantsTeam != (target.Side == Side.Team)) return false;
-        if (target.Side == Side.Enemies && (target.Index < 0 || target.Index >= Enemies.Count)) return false;
-        return !Get(target).IsDead;
-    }
-
-    public int CardValue(MemberKey owner) => Team.CardValue(owner);
-
-    private void AddTurnStart()
-    {
-        events.Add(new TurnStarted());
-        foreach (var member in TurnOrder)
-            ChangeDefense(CombatantId.Member(member), -Team[member].Defense);
-
-        for (int i = 0; i < drawCount; i++)
+        private bool CheckOutcome()
         {
-            var card = deck.Draw();
-            if (card == null) continue;
-
-            card.Blocked = Team.IsDown(card.Owner);
-            card.Frozen = deck.ConsumeFreeze();
-            events.Add(new CardDrawn(card));
-        }
-        drawCount = DrawsPerTurn;
-        deck.SetFreeze(0);
-    }
-
-    private bool CheckOutcome()
-    {
-        if (Enemies.AllDown)
-        {
-            Status = State.Won;
-            Outcome = new Result(Members.ToDictionary(m => m, m => Team[m].CurrentHealth));
-            events.Add(new BattleWon());
-        }
-        else if (Team.PlayerDown)
-        {
-            Status = State.Lost;
-            events.Add(new BattleLost());
-        }
-        return Status != State.Fighting;
-    }
-
-    private void RefreshBonus()
-    {
-        var delta = Team.RefreshBonus();
-        if (delta.Attack != 0 || delta.Defense != 0 || delta.HealerAttack != 0)
-            events.Add(new BonusChanged(delta.Attack, delta.Defense, delta.HealerAttack));
-    }
-
-    private Combatant Get(CombatantId id) => id.Side == Side.Team ? Team[id.AsMember] : Enemies[id.Index].Combatant;
-
-    private void Animate(CombatantId who, Motion motion)
-    {
-        if (!Get(who).IsDead) events.Add(new Animated(who, motion));
-    }
-    private void ChangeHealth(CombatantId who, int delta)
-    {
-        int? applied = Get(who).ChangeHealth(delta);
-        if (applied != null) events.Add(new HealthChanged(who, applied.Value, Get(who).CurrentHealth, Get(who).MaxHealth));
-    }
-    private void ChangeAttack(CombatantId who, int delta)
-    {
-        int? applied = Get(who).ChangeAttack(delta);
-        if (applied != null) events.Add(new AttackChanged(who, applied.Value, Get(who).Attack));
-    }
-    private void ChangeDefense(CombatantId who, int delta)
-    {
-        int? applied = Get(who).ChangeDefense(delta);
-        if (applied != null) events.Add(new DefenseChanged(who, applied.Value, Get(who).Defense));
-    }
-
-    private void Apply(EffectKey effect, int? fromEnemy, CombatantId target)
-    {
-        var bonus = Team.Bonus;
-        var warrior = CombatantId.Member(MemberKey.Warrior);
-        var swordsman = CombatantId.Member(MemberKey.Swordsman);
-        var magician = CombatantId.Member(MemberKey.Magician);
-        var healer = CombatantId.Member(MemberKey.Healer);
-        var self = fromEnemy.HasValue ? CombatantId.Enemy(fromEnemy.Value) : default;
-
-        switch (effect)
-        {
-            case EffectKey.Attack:
-                Animate(swordsman, Motion.Attack);
-                Animate(target, Motion.Hit);
-                ChangeHealth(target, DamageRules.Damage(Get(swordsman).Attack + bonus.Attack, Get(target).Defense));
-                break;
-            case EffectKey.AttackAll:
+            if (Enemies.AllDown)
             {
-                int attack = Get(swordsman).Attack + bonus.Attack;
-                Animate(swordsman, Motion.Attack);
-                for (int i = 0; i < Enemies.Count; i++)
+                Status = State.Won;
+                Outcome = new Result(Members.ToDictionary(m => m, m => Team[m].CurrentHealth));
+                events.Add(new BattleWon());
+            }
+            else if (Team.PlayerDown)
+            {
+                Status = State.Lost;
+                events.Add(new BattleLost());
+            }
+            return Status != State.Fighting;
+        }
+
+        private void RefreshBonus()
+        {
+            var before = Team.Bonus;
+            Team.RefreshBonus();
+            var delta = Team.Bonus - before;
+            if (delta.Attack != 0 || delta.Defense != 0 || delta.HealerAttack != 0)
+                events.Add(new BonusChanged(delta.Attack, delta.Defense, delta.HealerAttack));
+        }
+
+        private Combatant Get(CombatantId id) => id.Side == Side.Team ? Team[id.AsMember] : Enemies[id.Index].Combatant;
+
+        private void Animate(CombatantId who, Motion motion)
+        {
+            if (!Get(who).IsDead) events.Add(new Animated(who, motion));
+        }
+        private void ChangeHealth(CombatantId who, int delta)
+        {
+            var applied = Get(who).ChangeHealth(delta);
+            if (applied != null) events.Add(new HealthChanged(who, applied.Value, Get(who).CurrentHealth, Get(who).MaxHealth));
+        }
+        private void ChangeAttack(CombatantId who, int delta)
+        {
+            var applied = Get(who).ChangeAttack(delta);
+            if (applied != null) events.Add(new AttackChanged(who, applied.Value, Get(who).Attack));
+        }
+        private void ChangeDefense(CombatantId who, int delta)
+        {
+            var applied = Get(who).ChangeDefense(delta);
+            if (applied != null) events.Add(new DefenseChanged(who, applied.Value, Get(who).Defense));
+        }
+
+        private void ApplyCard(EffectKey effect, CombatantId target)
+        {
+            var bonus = Team.Bonus;
+            var warrior = CombatantId.Member(MemberKey.Warrior);
+            var swordsman = CombatantId.Member(MemberKey.Swordsman);
+            var magician = CombatantId.Member(MemberKey.Magician);
+            var healer = CombatantId.Member(MemberKey.Healer);
+
+            switch (effect)
+            {
+                case EffectKey.Attack:
+                    Animate(swordsman, Motion.Attack);
+                    Animate(target, Motion.Hit);
+                    ChangeHealth(target, DamageRules.Damage(Get(swordsman).Attack + bonus.Attack, Get(target).Defense));
+                    break;
+                case EffectKey.AttackAll:
                 {
-                    var enemy = CombatantId.Enemy(i);
-                    Animate(enemy, Motion.Hit);
-                    ChangeHealth(enemy, DamageRules.Damage(attack, Get(enemy).Defense));
+                    var attack = Get(swordsman).Attack + bonus.Attack;
+                    Animate(swordsman, Motion.Attack);
+                    for (var i = 0; i < Enemies.Count; i++)
+                    {
+                        var enemy = CombatantId.Enemy(i);
+                        Animate(enemy, Motion.Hit);
+                        ChangeHealth(enemy, DamageRules.Damage(attack, Get(enemy).Defense));
+                    }
+                    break;
                 }
-                break;
-            }
-            case EffectKey.Shield:
-                Animate(target, Motion.Spell);
-                ChangeDefense(target, Get(warrior).Attack + bonus.Defense);
-                break;
-            case EffectKey.ShieldAll:
-            {
-                int defense = Get(warrior).Attack + bonus.Defense;
-                foreach (var member in Members)
+                case EffectKey.Shield:
+                    Animate(target, Motion.Spell);
+                    ChangeDefense(target, Get(warrior).Attack + bonus.Defense);
+                    break;
+                case EffectKey.ShieldAll:
                 {
-                    Animate(CombatantId.Member(member), Motion.Spell);
-                    ChangeDefense(CombatantId.Member(member), defense);
+                    var defense = Get(warrior).Attack + bonus.Defense;
+                    foreach (var member in Members)
+                    {
+                        Animate(CombatantId.Member(member), Motion.Spell);
+                        ChangeDefense(CombatantId.Member(member), defense);
+                    }
+                    break;
                 }
-                break;
-            }
-            case EffectKey.Buff:
-                Animate(target, Motion.Spell);
-                ChangeAttack(target, 3);
-                break;
-            case EffectKey.Debuff:
-                Animate(magician, Motion.Spell);
-                Animate(target, Motion.Hit);
-                ChangeAttack(target, -1);
-                break;
-            case EffectKey.Skill:
-                Animate(magician, Motion.Spell);
-                Animate(target, Motion.Hit);
-                ChangeHealth(target, DamageRules.Damage(Get(magician).Attack + bonus.Attack, Get(target).Defense));
-                break;
-            case EffectKey.Heal:
-                Animate(target, Motion.Spell);
-                ChangeHealth(target, Get(healer).Attack + bonus.Attack + bonus.HealerAttack);
-                break;
-            case EffectKey.HealAll:
-            {
-                int heal = Get(healer).Attack + bonus.Attack + bonus.HealerAttack;
-                foreach (var member in Members)
+                case EffectKey.Buff:
+                    Animate(target, Motion.Spell);
+                    ChangeAttack(target, 3);
+                    break;
+                case EffectKey.Debuff:
+                    Animate(magician, Motion.Spell);
+                    Animate(target, Motion.Hit);
+                    ChangeAttack(target, -1);
+                    break;
+                case EffectKey.Skill:
+                    Animate(magician, Motion.Spell);
+                    Animate(target, Motion.Hit);
+                    ChangeHealth(target, DamageRules.Damage(Get(magician).Attack + bonus.Attack, Get(target).Defense));
+                    break;
+                case EffectKey.Heal:
+                    Animate(target, Motion.Spell);
+                    ChangeHealth(target, Get(healer).Attack + bonus.Attack + bonus.HealerAttack);
+                    break;
+                case EffectKey.HealAll:
                 {
-                    Animate(CombatantId.Member(member), Motion.Spell);
-                    ChangeHealth(CombatantId.Member(member), heal);
+                    var heal = Get(healer).Attack + bonus.Attack + bonus.HealerAttack;
+                    foreach (var member in Members)
+                    {
+                        Animate(CombatantId.Member(member), Motion.Spell);
+                        ChangeHealth(CombatantId.Member(member), heal);
+                    }
+                    break;
                 }
-                break;
             }
-
-            case EffectKey.ActionAttack:
-            case EffectKey.ActionDoubleAttack:
-            {
-                int defense = Get(target).Defense + bonus.Defense;
-                int attack = Get(self).Attack * (effect == EffectKey.ActionDoubleAttack ? 2 : 1);
-                Animate(self, Motion.Attack);
-                Animate(target, Motion.Hit);
-                ChangeHealth(target, DamageRules.Damage(attack, defense));
-                break;
-            }
-            case EffectKey.ActionShieldAttack:
-            {
-                int defense = Get(target).Defense + bonus.Defense;
-                Animate(self, Motion.Attack);
-                ChangeDefense(self, 6);
-                Animate(target, Motion.Hit);
-                ChangeHealth(target, DamageRules.Damage(Get(self).Attack, defense));
-                break;
-            }
-            case EffectKey.ActionShield:
-                Animate(self, Motion.Spell);
-                ChangeDefense(self, 6);
-                break;
-            case EffectKey.ActionBuffAttack:
-                Animate(self, Motion.Spell);
-                ChangeAttack(self, 3);
-                break;
-            case EffectKey.ActionDodgeAttack:
-                Animate(self, Motion.Spell);
-                ChangeDefense(self, 99);
-                break;
-            case EffectKey.ActionDebuffAttack:
-                Animate(self, Motion.Spell);
-                Animate(target, Motion.Hit);
-                ChangeAttack(target, -3 + bonus.ResistDebuff);
-                break;
-            case EffectKey.ActionDebuffDraw1:
-            case EffectKey.ActionDebuffDraw2:
-                Animate(self, Motion.Spell);
-                drawCount -= (effect == EffectKey.ActionDebuffDraw1 ? 1 : 2) - bonus.ResistDebuff;
-                foreach (var member in Members)
-                    Animate(CombatantId.Member(member), Motion.Hit);
-                break;
-            case EffectKey.ActionFreezeHand1:
-            case EffectKey.ActionFreezeHand2:
-                Animate(self, Motion.Spell);
-                deck.SetFreeze((effect == EffectKey.ActionFreezeHand1 ? 1 : 2) - bonus.ResistDebuff);
-                foreach (var member in Members)
-                    Animate(CombatantId.Member(member), Motion.Hit);
-                break;
-
-            case EffectKey.BluePotion:
-                Animate(healer, Motion.Spell);
-                ChangeAttack(healer, 1);
-                break;
-            case EffectKey.GreenPotion:
-                Animate(target, Motion.Spell);
-                ChangeDefense(target, 2);
-                break;
-            case EffectKey.Gem:
-                Animate(target, Motion.Spell);
-                ChangeDefense(target, 99);
-                break;
-            case EffectKey.Mushroom:
-                Animate(target, Motion.Spell);
-                ChangeAttack(target, 2);
-                break;
-            case EffectKey.Twig:
-                Animate(target, Motion.Hit);
-                ChangeAttack(target, -2);
-                break;
+            RefreshBonus();
         }
-        RefreshBonus();
+
+        private void ApplyEnemyAction(EffectKey action, CombatantId self, CombatantId target)
+        {
+            var bonus = Team.Bonus;
+
+            switch (action)
+            {
+                case EffectKey.ActionAttack:
+                case EffectKey.ActionDoubleAttack:
+                {
+                    var defense = Get(target).Defense + bonus.Defense;
+                    var attack = Get(self).Attack * (action == EffectKey.ActionDoubleAttack ? 2 : 1);
+                    Animate(self, Motion.Attack);
+                    Animate(target, Motion.Hit);
+                    ChangeHealth(target, DamageRules.Damage(attack, defense));
+                    break;
+                }
+                case EffectKey.ActionShieldAttack:
+                {
+                    var defense = Get(target).Defense + bonus.Defense;
+                    Animate(self, Motion.Attack);
+                    ChangeDefense(self, 6);
+                    Animate(target, Motion.Hit);
+                    ChangeHealth(target, DamageRules.Damage(Get(self).Attack, defense));
+                    break;
+                }
+                case EffectKey.ActionShield:
+                    Animate(self, Motion.Spell);
+                    ChangeDefense(self, 6);
+                    break;
+                case EffectKey.ActionBuffAttack:
+                    Animate(self, Motion.Spell);
+                    ChangeAttack(self, 3);
+                    break;
+                case EffectKey.ActionDodgeAttack:
+                    Animate(self, Motion.Spell);
+                    ChangeDefense(self, 99);
+                    break;
+                case EffectKey.ActionDebuffAttack:
+                    Animate(self, Motion.Spell);
+                    Animate(target, Motion.Hit);
+                    ChangeAttack(target, -3 + bonus.ResistDebuff);
+                    break;
+                case EffectKey.ActionDebuffDraw1:
+                case EffectKey.ActionDebuffDraw2:
+                    Animate(self, Motion.Spell);
+                    drawCount -= (action == EffectKey.ActionDebuffDraw1 ? 1 : 2) - bonus.ResistDebuff;
+                    foreach (var member in Members)
+                        Animate(CombatantId.Member(member), Motion.Hit);
+                    break;
+                case EffectKey.ActionFreezeHand1:
+                case EffectKey.ActionFreezeHand2:
+                    Animate(self, Motion.Spell);
+                    deck.SetFreeze((action == EffectKey.ActionFreezeHand1 ? 1 : 2) - bonus.ResistDebuff);
+                    foreach (var member in Members)
+                        Animate(CombatantId.Member(member), Motion.Hit);
+                    break;
+            }
+            RefreshBonus();
+        }
+
+        private void ApplyPotion(EffectKey potion, CombatantId target)
+        {
+            var healer = CombatantId.Member(MemberKey.Healer);
+
+            switch (potion)
+            {
+                case EffectKey.BluePotion:
+                    Animate(healer, Motion.Spell);
+                    ChangeAttack(healer, 1);
+                    break;
+                case EffectKey.GreenPotion:
+                    Animate(target, Motion.Spell);
+                    ChangeDefense(target, 2);
+                    break;
+                case EffectKey.Gem:
+                    Animate(target, Motion.Spell);
+                    ChangeDefense(target, 99);
+                    break;
+                case EffectKey.Mushroom:
+                    Animate(target, Motion.Spell);
+                    ChangeAttack(target, 2);
+                    break;
+                case EffectKey.Twig:
+                    Animate(target, Motion.Hit);
+                    ChangeAttack(target, -2);
+                    break;
+            }
+            RefreshBonus();
+        }
     }
 }

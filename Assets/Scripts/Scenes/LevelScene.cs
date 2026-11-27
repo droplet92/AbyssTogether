@@ -1,41 +1,44 @@
-using System.Collections.Generic;
+using AbyssTogether.Keys;
+using AbyssTogether.Progress;
+using AbyssTogether.View;
 using UnityEngine;
 
-public class LevelScene : MonoBehaviour
+namespace AbyssTogether.Scenes
 {
-    [SerializeField] private LevelScreen levelScreen;
-    [SerializeField] private StatusBarView statusBar;
-    [SerializeField] private SettingsScreen settingsPanel;
-    [SerializeField] private DeckPanelView deckPanel;
-
-    private IReadOnlyList<CardData> cards;
-
-    void Awake()
+    public class LevelScene : MonoBehaviour
     {
-        levelScreen.Show(Progress.Instance.Level);
-        levelScreen.NodeHovered += () => AudioService.Instance.Play(SoundKey.Focus);
-        levelScreen.NodeClicked += EnterCurrentLevel;
-        cards = Party.Instance.DeckCards();
-        deckPanel.Initialize(cards);
-        ScreenLinks.ConnectSettings(settingsPanel);
-        ScreenLinks.ConnectStatusBar(statusBar, settingsPanel, deckPanel);
-    }
-    void Start()
-    {
-        ScreenLinks.ShowStatusBar(statusBar, null);
-    }
+        [SerializeField] private LevelScreen levelScreen;
+        [SerializeField] private StatusBarView statusBar;
+        [SerializeField] private SettingsScreen settingsPanel;
+        [SerializeField] private DeckPanelView deckPanel;
 
-    private void EnterCurrentLevel()
-    {
-        AudioService.Instance.Play(SoundKey.Click);
+        void Awake() => ShowLevelMap();
+        void Start() => ScreenLinks.ShowStatusBar(statusBar, null);
 
-        if (ContentService.Instance.FindLevel(Progress.Instance.Level).IsCamp)
+        private void ShowLevelMap()
         {
-            SceneService.Instance.Load(SceneKey.Camp);
+            levelScreen.Show(RunProgress.Instance.Level);
+            levelScreen.NodeHovered += PlayFocusSound;
+            levelScreen.NodeClicked += EnterCurrentLevel;
+            ConnectPanels();
         }
-        else
+
+        private void ConnectPanels()
         {
-            if (SceneService.Instance.LoadAfter(SceneKey.Battle, AudioService.FadeSeconds))
+            deckPanel.Initialize(Party.Instance.DeckCards());
+            ScreenLinks.ConnectSettings(settingsPanel);
+            ScreenLinks.ConnectStatusBar(statusBar, settingsPanel, deckPanel);
+        }
+
+        private static void PlayFocusSound() => AudioService.Instance.Play(SoundKey.Focus);
+
+        private void EnterCurrentLevel()
+        {
+            AudioService.Instance.Play(SoundKey.Click);
+
+            if (ContentService.Instance.FindLevel(RunProgress.Instance.Level).IsCamp)
+                SceneService.Instance.Load(SceneKey.Camp);
+            else if (SceneService.Instance.LoadAfter(SceneKey.Battle, AudioService.FadeSeconds))
                 AudioService.Instance.CrossFade(MusicKey.NonBattle, MusicKey.Battle);
         }
     }

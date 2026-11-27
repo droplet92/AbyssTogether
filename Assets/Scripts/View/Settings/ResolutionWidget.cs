@@ -1,27 +1,28 @@
 using System;
+using AbyssTogether.Keys;
 using TMPro;
 using UnityEngine;
 
-public class ResolutionWidget : MonoBehaviour
+namespace AbyssTogether.View
 {
-    public TMP_Dropdown dropdown;
-
-    public event Action<ResolutionKey> Changed;
-
-    void Awake()
+    public class ResolutionWidget : MonoBehaviour
     {
+        [SerializeField] private TMP_Dropdown dropdown;
+
+        public event Action<ResolutionKey> Changed;
+
+        void Awake()
+        {
     #if UNITY_WEBGL
-        enabled = false;
-        dropdown.interactable = false;
+            enabled = false;
+            dropdown.interactable = false;
     #endif
-    }
-    public void Show(ResolutionKey value)
-    {
-        dropdown.SetValueWithoutNotify((int)value);
-    }
-    public void SetScreenResolution(int value)
-    {
-        dropdown.SetValueWithoutNotify(value);
-        Changed?.Invoke((ResolutionKey)value);
+        }
+        public void Show(ResolutionKey value) => dropdown.SetValueWithoutNotify((int)value);
+        public void SetScreenResolution(int value)
+        {
+            dropdown.SetValueWithoutNotify(value);
+            Changed?.Invoke((ResolutionKey)value);
+        }
     }
 }

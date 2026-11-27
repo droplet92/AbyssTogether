@@ -1,46 +1,40 @@
 using System;
 using DG.Tweening;
 using TMPro;
-using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class HealthBarWidget : MonoBehaviour
+namespace AbyssTogether.View
 {
-    [SerializeField] private GameObject cardTarget;
-    [SerializeField] private Slider slider;
-    [SerializeField] private TMP_Text value;
-
-    private Func<bool> isDead;
-
-    public void SetDeathCheck(Func<bool> isDead)
+    public class HealthBarWidget : MonoBehaviour
     {
-        this.isDead = isDead;
-    }
+        [SerializeField] private GameObject cardTarget;
+        [SerializeField] private Slider slider;
+        [SerializeField] private TMP_Text value;
 
-    public void Initialize(int maxHealth)
-    {
-        UpdateText(maxHealth, maxHealth);
-    }
-    public void SetHealth(float currentHealth, float maxHealth)
-    {
-        currentHealth = math.max(currentHealth, 0);
-        UpdateText(currentHealth, maxHealth);
+        private Func<bool> isDead;
 
-        slider.DOValue(currentHealth / maxHealth, .5f)
-            .OnComplete(() => 
-            {
-                if (isDead())
-                {
-                    cardTarget.GetComponent<CanvasGroup>()
-                        .DOFade(0f, 0.5f)
-                        .OnComplete(() => cardTarget.SetActive(false));
-                }
-            });
-    }
+        public void SetDeathCheck(Func<bool> isDead) => this.isDead = isDead;
 
-    private void UpdateText(float currentHealth, float maxHealth)
-    {
-        value.text = $"{currentHealth}/{maxHealth}";
+        public void Initialize(int maxHealth) => UpdateText(maxHealth, maxHealth);
+        public void SetHealth(float currentHealth, float maxHealth)
+        {
+            currentHealth = Mathf.Max(currentHealth, 0);
+            UpdateText(currentHealth, maxHealth);
+
+            slider.DOValue(currentHealth / maxHealth, .5f)
+                .OnComplete(OnSliderMoved);
+        }
+
+        private void OnSliderMoved()
+        {
+            if (!isDead()) return;
+
+            cardTarget.GetComponent<CanvasGroup>()
+                .DOFade(0f, 0.5f)
+                .OnComplete(() => cardTarget.SetActive(false));
+        }
+
+        private void UpdateText(float currentHealth, float maxHealth) => value.text = $"{currentHealth}/{maxHealth}";
     }
 }

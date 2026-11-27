@@ -1,6 +1,6 @@
 {
     "name": "AbyssTogether.View",
-    "rootNamespace": "",
+    "rootNamespace": "AbyssTogether.View",
     "references": [
         "AbyssTogether.Keys",
         "AbyssTogether.Definitions",

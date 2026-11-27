@@ -5,47 +5,50 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.Localization.Tables;
 
-public static class TextCharacterCollector
+namespace AbyssTogether.Editor
 {
-    public static string Collect() => CharactersOf(StringTableTexts().Concat(GameDatabaseTexts()).Concat(PrefabTexts()));
-
-    private static IEnumerable<string> StringTableTexts()
+    public static class TextCharacterCollector
     {
-        return AssetRepository.FindAll<StringTable>()
-            .SelectMany(table => table.Values)
-            .Select(entry => entry.Value);
-    }
+        public static string Collect() => CharactersOf(StringTableTexts().Concat(GameDatabaseTexts()).Concat(PrefabTexts()));
 
-    private static IEnumerable<string> GameDatabaseTexts()
-    {
-        return AssetRepository.FindAll<ScriptableObject>("Assets/GameDatabase")
-            .SelectMany(SerializedStrings);
-    }
+        private static IEnumerable<string> StringTableTexts()
+        {
+            return AssetRepository.FindAll<StringTable>()
+                .SelectMany(table => table.Values)
+                .Select(entry => entry.Value);
+        }
 
-    // TODO: Move the language names in SettingsPanel.prefab to a table, then stop reading prefabs; the rest of their text is layout placeholders.
-    private static IEnumerable<string> PrefabTexts()
-    {
-        return AssetRepository.FindAll<GameObject>("Assets")
-            .SelectMany(prefab => prefab.GetComponentsInChildren<MonoBehaviour>(true))
-            .Where(component => component != null)
-            .SelectMany(SerializedStrings);
-    }
+        private static IEnumerable<string> GameDatabaseTexts()
+        {
+            return AssetRepository.FindAll<ScriptableObject>("Assets/GameDatabase")
+                .SelectMany(SerializedStrings);
+        }
 
-    private static IEnumerable<string> SerializedStrings(Object asset)
-    {
-        var property = new SerializedObject(asset).GetIterator();
-        while (property.Next(true))
-            if (property.propertyType == SerializedPropertyType.String)
-                yield return property.stringValue;
-    }
+        // TODO: Move the language names in SettingsPanel.prefab to a table, then stop reading prefabs; the rest of their text is layout placeholders.
+        private static IEnumerable<string> PrefabTexts()
+        {
+            return AssetRepository.FindAll<GameObject>("Assets")
+                .SelectMany(prefab => prefab.GetComponentsInChildren<MonoBehaviour>(true))
+                .Where(component => component != null)
+                .SelectMany(SerializedStrings);
+        }
 
-    private static string CharactersOf(IEnumerable<string> texts)
-    {
-        var characters = new HashSet<char>(PrintableAscii());
-        foreach (var text in texts.Where(text => text != null))
-            characters.UnionWith(Regex.Replace(text, "<[^>]*>", "").Where(c => !char.IsControl(c)));
-        return new string(characters.OrderBy(c => c).ToArray());
-    }
+        private static IEnumerable<string> SerializedStrings(Object asset)
+        {
+            var property = new SerializedObject(asset).GetIterator();
+            while (property.Next(true))
+                if (property.propertyType == SerializedPropertyType.String)
+                    yield return property.stringValue;
+        }
 
-    private static IEnumerable<char> PrintableAscii() => Enumerable.Range(' ', '~' - ' ' + 1).Select(i => (char)i);
+        private static string CharactersOf(IEnumerable<string> texts)
+        {
+            var characters = new HashSet<char>(PrintableAscii());
+            foreach (var text in texts.Where(text => text != null))
+                characters.UnionWith(Regex.Replace(text, "<[^>]*>", "").Where(c => !char.IsControl(c)));
+            return new string(characters.OrderBy(c => c).ToArray());
+        }
+
+        private static IEnumerable<char> PrintableAscii() => Enumerable.Range(' ', '~' - ' ' + 1).Select(i => (char)i);
+    }
 }

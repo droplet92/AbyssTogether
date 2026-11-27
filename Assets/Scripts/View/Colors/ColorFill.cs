@@ -1,32 +1,30 @@
+using AbyssTogether.Keys;
 using UnityEngine;
 using UnityEngine.UI;
 
-[RequireComponent(typeof(Graphic))]
-public class ColorFill : MonoBehaviour
+namespace AbyssTogether.View
 {
-    [SerializeField] private ColorKey color;
-    [SerializeField, Range(0f, 1f)] private float alpha = 1f;
-
-    public void Configure(ColorKey color, float alpha)
+    [RequireComponent(typeof(Graphic))]
+    public class ColorFill : MonoBehaviour
     {
-        this.color = color;
-        this.alpha = alpha;
-        Apply();
-    }
+        [SerializeField] private ColorKey color;
+        [SerializeField, Range(0f, 1f)] private float alpha = 1f;
 
-    void Awake()
-    {
-        Apply();
-    }
+        public void Configure(ColorKey color, float alpha)
+        {
+            this.color = color;
+            this.alpha = alpha;
+            Apply();
+        }
 
-    void OnValidate()
-    {
-        Apply();
-    }
+        void Awake() => Apply();
 
-    private void Apply()
-    {
-        if (color == ColorKey.None) return;
-        GetComponent<Graphic>().color = ColorService.Get(color, alpha);
+        void OnValidate() => Apply();
+
+        private void Apply()
+        {
+            if (color == ColorKey.None) return;
+            GetComponent<Graphic>().color = ColorService.Get(color, alpha);
+        }
     }
 }

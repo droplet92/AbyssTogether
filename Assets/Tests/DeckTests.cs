@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using AbyssTogether.Rules;
 using NUnit.Framework;
 
 public class DeckTests

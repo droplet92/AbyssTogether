@@ -1,48 +1,49 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using AbyssTogether.Keys;
 
-public class Enemy
+namespace AbyssTogether.Rules
 {
-    private readonly List<EffectKey> actions;
-
-    public Combatant Combatant { get; }
-    public EffectKey NextAction => actions[0];
-
-    public Enemy(Combatant combatant, IEnumerable<EffectKey> actions)
+    public class Enemy
     {
-        Combatant = combatant;
-        this.actions = actions.ToList();
+        private readonly List<EffectKey> actions;
+
+        public Combatant Combatant { get; }
+        public EffectKey NextAction => actions[0];
+
+        public Enemy(Combatant combatant, IEnumerable<EffectKey> actions)
+        {
+            Combatant = combatant;
+            this.actions = actions.ToList();
+        }
+
+        public EffectKey TakeAction()
+        {
+            var current = actions[0];
+            actions.RemoveAt(0);
+            actions.Add(current);
+            return current;
+        }
     }
 
-    public EffectKey TakeAction()
+    public class Enemies
     {
-        var current = actions[0];
-        actions.RemoveAt(0);
-        actions.Add(current);
-        return current;
-    }
-}
+        private static readonly MemberKey[] TargetOrder = { MemberKey.Healer, MemberKey.Magician, MemberKey.Swordsman, MemberKey.Warrior };
 
-public class Enemies
-{
-    private static readonly MemberKey[] TargetOrder = { MemberKey.Healer, MemberKey.Magician, MemberKey.Swordsman, MemberKey.Warrior };
+        private readonly List<Enemy> enemies;
 
-    private readonly List<Enemy> enemies;
+        public Enemies(IEnumerable<Enemy> enemies) => this.enemies = enemies.ToList();
 
-    public Enemies(IEnumerable<Enemy> enemies)
-    {
-        this.enemies = enemies.ToList();
-    }
+        public int Count => enemies.Count;
+        public Enemy this[int index] => enemies[index];
+        public bool AllDown => enemies.All(enemy => enemy.Combatant.IsDead);
 
-    public int Count => enemies.Count;
-    public Enemy this[int index] => enemies[index];
-    public bool AllDown => enemies.All(enemy => enemy.Combatant.IsDead);
-
-    public MemberKey? PickTarget(Func<MemberKey, bool> isDown, Func<int, int, int> randomRange)
-    {
-        var alive = TargetOrder.Where(member => !isDown(member)).ToList();
-        if (alive.Count == 0) return null;
-        return alive[randomRange(0, alive.Count)];
+        public MemberKey? PickTarget(Func<MemberKey, bool> isDown, Func<int, int, int> randomRange)
+        {
+            var alive = TargetOrder.Where(member => !isDown(member)).ToList();
+            if (alive.Count == 0) return null;
+            return alive[randomRange(0, alive.Count)];
+        }
     }
 }

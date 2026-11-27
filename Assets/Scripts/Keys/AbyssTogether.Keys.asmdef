@@ -1,6 +1,6 @@
 {
     "name": "AbyssTogether.Keys",
-    "rootNamespace": "",
+    "rootNamespace": "AbyssTogether.Keys",
     "references": [],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -2,251 +2,284 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using AbyssTogether.Definitions;
+using AbyssTogether.Keys;
+using AbyssTogether.Progress;
+using AbyssTogether.Rules;
+using AbyssTogether.View;
 using UnityEngine;
+using Motion = AbyssTogether.Rules.Motion;
 
-public class BattleScene : MonoBehaviour
+namespace AbyssTogether.Scenes
 {
-    [SerializeField] private BattleScreen battleScreen;
-    [SerializeField] private StatusBarView statusBar;
-    [SerializeField] private SettingsScreen settingsPanel;
-    [SerializeField] private DeckPanelView deckPanel;
-    [SerializeField] private ResultPanelView resultPanel;
-    [SerializeField] private RewardPanelView rewardPanel;
-
-    private BattleSession session;
-    private IReadOnlyList<CardData> cards;
-
-    void Awake()
+    public class BattleScene : MonoBehaviour
     {
-        int level = Progress.Instance.Level;
-        var monsters = ContentService.Instance.FindLevel(level).monsters;
-        cards = Party.Instance.DeckCards();
+        [SerializeField] private BattleScreen battleScreen;
+        [SerializeField] private StatusBarView statusBar;
+        [SerializeField] private SettingsScreen settingsPanel;
+        [SerializeField] private DeckPanelView deckPanel;
+        [SerializeField] private ResultPanelView resultPanel;
+        [SerializeField] private RewardPanelView rewardPanel;
 
-        session = new BattleSession(CreateSetup(monsters));
-        ShowCombatants(monsters);
+        private BattleSession session;
+        private IReadOnlyList<CardData> cards;
 
-        deckPanel.Initialize(cards);
-        ScreenLinks.ConnectSettings(settingsPanel);
-        ScreenLinks.ConnectStatusBar(statusBar, settingsPanel, deckPanel);
-        resultPanel.Initialize();
-        resultPanel.NextLevelChosen += won =>
+        void Awake() => StartBattle();
+        void Start() => ShowStatusBar();
+
+        private void StartBattle()
         {
-            Progress.Instance.Level = won + 1;
-            LeaveBattle(SceneKey.Level, MusicKey.NonBattle);
-        };
-        resultPanel.DefeatConfirmed += () => LeaveBattle(SceneKey.Opening, MusicKey.Opening);
-        resultPanel.PotionRewardChosen += () => OpenReward(ScreenLinks.GivePotion);
-        resultPanel.ItemRewardChosen += () => OpenReward(ScreenLinks.GiveItem);
-        rewardPanel.AddConfirmListener(() => rewardPanel.gameObject.SetActive(false));
+            var level = RunProgress.Instance.Level;
+            var monsters = ContentService.Instance.FindLevel(level).monsters;
+            cards = Party.Instance.DeckCards();
+            session = new BattleSession(CreateSetup(monsters));
 
-        battleScreen.Initialize(level);
-        battleScreen.EndTurnRequested += EndTurn;
-        battleScreen.Hand.CardDropped += PlayCard;
-        StartCoroutine(PlayTurnStart(session.Begin()));
-    }
-    void Start()
-    {
-        ScreenLinks.ShowStatusBar(statusBar, member => session.Team.IsDown(member));
-        foreach (var slot in statusBar.Potions)
-        {
-            slot.EnableDrop(battleScreen.CanDrop, battleScreen.Highlight);
-            slot.Dropped += UsePotion;
+            ShowCombatants(monsters);
+            ConnectPanels();
+            ConnectBattleScreen(level);
+            StartCoroutine(PlayTurnStart(session.Begin()));
         }
-    }
 
-    private BattleSession.Setup CreateSetup(IReadOnlyList<MonsterData> monsters)
-    {
-        var members = new List<BattleSession.Setup.Member>();
-        foreach (MemberKey member in Enum.GetValues(typeof(MemberKey)))
+        private void ShowStatusBar()
         {
-            var data = ContentService.Instance.FindMember(member);
-            members.Add(new BattleSession.Setup.Member
+            ScreenLinks.ShowStatusBar(statusBar, member => session.Team.IsDown(member));
+            foreach (var slot in statusBar.Potions)
             {
-                MaxHealth = data.maxHealth,
-                Health = Party.Instance.GetHealth(member, data.maxHealth),
-                Attack = data.attack,
-                Defense = data.defense,
-            });
-        }
-        return new BattleSession.Setup
-        {
-            Members = members,
-            Player = Party.Instance.PlayerMember,
-            Necklace = Party.Instance.HasItem("Necklace"),
-            Sword = Party.Instance.HasItem("Sword"),
-            Ring = Party.Instance.HasItem("Ring"),
-            MagicBook = Party.Instance.HasItem("MagicBook"),
-            Cards = cards.Select(card => new BattleSession.Setup.Card
-            {
-                Effect = Parse<EffectKey>(card.cardName),
-                Target = Parse<TargetKey>(card.targetType),
-                Owner = card.owner,
-            }).ToList(),
-            Monsters = monsters.Select(monster => new BattleSession.Setup.Monster
-            {
-                Health = monster.health,
-                Attack = monster.attack,
-                Defense = monster.defense,
-                Actions = monster.actions.Select(Parse<EffectKey>).ToList(),
-            }).ToList(),
-            RandomRange = UnityEngine.Random.Range,
-        };
-    }
-
-    private void ShowCombatants(IReadOnlyList<MonsterData> monsters)
-    {
-        foreach (MemberKey member in Enum.GetValues(typeof(MemberKey)))
-        {
-            var combatant = session.Team[member];
-            battleScreen.Members[(int)member].ShowMember(combatant.CurrentHealth, combatant.MaxHealth, combatant.Attack, combatant.Defense);
-        }
-        for (int i = 0; i < battleScreen.Enemies.Count; i++)
-        {
-            var view = battleScreen.Enemies[i];
-            if (i >= monsters.Count)
-            {
-                view.gameObject.SetActive(false);
-                continue;
+                slot.EnableDrop(battleScreen.CanDrop, battleScreen.Highlight);
+                slot.Dropped += UsePotion;
             }
-            view.gameObject.SetActive(true);
-            var enemy = session.Enemies[i];
-            view.ShowEnemy(monsters[i].body, monsters[i].bodyHightlight, ActionIcon(enemy.NextAction),
-                enemy.Combatant.CurrentHealth, enemy.Combatant.Attack, enemy.Combatant.Defense);
         }
-    }
 
-    private void PlayCard(int cardId, IDropTarget target)
-    {
-        var events = session.PlayCard(cardId, IdOf((CombatantView)target));
-        if (events.Count == 0)
-            battleScreen.Hand.Return(cardId);
-        else
-            StartCoroutine(Play(events));
-    }
-    private void UsePotion(PotionSlotWidget slot, IDropTarget target)
-    {
-        StartCoroutine(Play(session.UsePotion(Parse<EffectKey>(slot.PotionName), Parse<TargetKey>(slot.TargetType), IdOf((CombatantView)target))));
-    }
-    private void EndTurn()
-    {
-        battleScreen.SetEndTurnActive(false);
-        StartCoroutine(PlayEnemyTurn());
-    }
-
-    private IEnumerator PlayEnemyTurn()
-    {
-        yield return Play(session.EndTurn());
-        while (session.HasEnemyToAct)
-            yield return Play(session.ActNextEnemy());
-
-        if (session.Status == BattleSession.State.Fighting)
-            yield return PlayTurnStart(session.StartTurn());
-    }
-    private IEnumerator PlayTurnStart(IReadOnlyList<BattleEvent> events)
-    {
-        yield return Play(events);
-        battleScreen.SetEndTurnActive(true);
-    }
-
-    private IEnumerator Play(IReadOnlyList<BattleEvent> events)
-    {
-        foreach (var e in events)
+        private void ConnectPanels()
         {
-            switch (e)
+            deckPanel.Initialize(cards);
+            ScreenLinks.ConnectSettings(settingsPanel);
+            ScreenLinks.ConnectStatusBar(statusBar, settingsPanel, deckPanel);
+            resultPanel.Initialize();
+            resultPanel.NextLevelChosen += GoToNextLevel;
+            resultPanel.DefeatConfirmed += ReturnToOpening;
+            resultPanel.PotionRewardChosen += OpenPotionReward;
+            resultPanel.ItemRewardChosen += OpenItemReward;
+            rewardPanel.AddConfirmListener(CloseReward);
+        }
+
+        private void ConnectBattleScreen(int level)
+        {
+            battleScreen.Initialize(level);
+            battleScreen.EndTurnRequested += EndTurn;
+            battleScreen.Hand.CardDropped += PlayCard;
+        }
+
+        private BattleSession.Setup CreateSetup(IReadOnlyList<MonsterData> monsters)
+        {
+            var members = new List<BattleSession.Setup.Member>();
+            foreach (MemberKey member in Enum.GetValues(typeof(MemberKey)))
             {
-                case TurnStarted _:
-                    yield return battleScreen.ShowTurnBanner();
-                    break;
-                case BonusChanged bonus:
-                    battleScreen.ShowBonus(bonus.Attack, bonus.Defense, bonus.HealerAttack);
-                    battleScreen.Hand.ShowValues(session.CardValue);
-                    break;
-                case Animated animated:
-                    Animate(ViewOf(animated.Who), animated.Motion);
-                    break;
-                case HealthChanged health:
-                    ViewOf(health.Who).ShowHealth(health.Delta, health.Health, health.MaxHealth);
-                    break;
-                case AttackChanged attack:
-                    ViewOf(attack.Who).ShowAttack(attack.Delta, attack.Attack);
-                    if (attack.Who.Side == Side.Team)
+                var data = ContentService.Instance.FindMember(member);
+                members.Add(new BattleSession.Setup.Member
+                {
+                    MaxHealth = data.maxHealth,
+                    Health = Party.Instance.GetHealth(member, data.maxHealth),
+                    Attack = data.attack,
+                    Defense = data.defense,
+                });
+            }
+            return new BattleSession.Setup
+            {
+                Members = members,
+                Player = Party.Instance.PlayerMember,
+                Necklace = Party.Instance.HasItem("Necklace"),
+                Sword = Party.Instance.HasItem("Sword"),
+                Ring = Party.Instance.HasItem("Ring"),
+                MagicBook = Party.Instance.HasItem("MagicBook"),
+                Cards = cards.Select(card => new BattleSession.Setup.Card
+                {
+                    Effect = Parse<EffectKey>(card.cardName),
+                    Target = Parse<TargetKey>(card.targetType),
+                    Owner = card.owner,
+                }).ToList(),
+                Monsters = monsters.Select(monster => new BattleSession.Setup.Monster
+                {
+                    Health = monster.health,
+                    Attack = monster.attack,
+                    Defense = monster.defense,
+                    Actions = monster.actions.Select(Parse<EffectKey>).ToList(),
+                }).ToList(),
+                RandomRange = UnityEngine.Random.Range,
+            };
+        }
+
+        private void ShowCombatants(IReadOnlyList<MonsterData> monsters)
+        {
+            foreach (MemberKey member in Enum.GetValues(typeof(MemberKey)))
+            {
+                var combatant = session.Team[member];
+                battleScreen.Members[(int)member].ShowMember(combatant.CurrentHealth, combatant.MaxHealth, combatant.Attack, combatant.Defense);
+            }
+            for (var i = 0; i < battleScreen.Enemies.Count; i++)
+            {
+                var view = battleScreen.Enemies[i];
+                if (i >= monsters.Count)
+                {
+                    view.gameObject.SetActive(false);
+                    continue;
+                }
+                view.gameObject.SetActive(true);
+                var enemy = session.Enemies[i];
+                view.ShowEnemy(monsters[i].body, monsters[i].bodyHightlight, ActionIcon(enemy.NextAction),
+                    enemy.Combatant.CurrentHealth, enemy.Combatant.Attack, enemy.Combatant.Defense);
+            }
+        }
+
+        private void PlayCard(int cardId, IDropTarget target)
+        {
+            var events = session.PlayCard(cardId, IdOf((CombatantView)target));
+            if (events.Count == 0)
+                battleScreen.Hand.Return(cardId);
+            else
+                StartCoroutine(Play(events));
+        }
+        private void UsePotion(PotionSlotWidget slot, IDropTarget target)
+        {
+            var potion = Parse<EffectKey>(slot.PotionName);
+            var targetKey = Parse<TargetKey>(slot.TargetType);
+            StartCoroutine(Play(session.UsePotion(potion, targetKey, IdOf((CombatantView)target))));
+        }
+        private void EndTurn()
+        {
+            battleScreen.SetEndTurnActive(false);
+            StartCoroutine(PlayEnemyTurn());
+        }
+
+        private IEnumerator PlayEnemyTurn()
+        {
+            yield return Play(session.EndTurn());
+            while (session.HasEnemyToAct)
+                yield return Play(session.ActNextEnemy());
+
+            if (session.Status == BattleSession.State.Fighting)
+                yield return PlayTurnStart(session.StartTurn());
+        }
+        private IEnumerator PlayTurnStart(IReadOnlyList<BattleEvent> events)
+        {
+            yield return Play(events);
+            battleScreen.SetEndTurnActive(true);
+        }
+
+        private IEnumerator Play(IReadOnlyList<BattleEvent> events)
+        {
+            foreach (var e in events)
+            {
+                switch (e)
+                {
+                    case TurnStarted _:
+                        yield return battleScreen.ShowTurnBanner();
+                        break;
+                    case BonusChanged bonus:
+                        battleScreen.ShowBonus(bonus.Attack, bonus.Defense, bonus.HealerAttack);
                         battleScreen.Hand.ShowValues(session.CardValue);
-                    break;
-                case DefenseChanged defense:
-                    ViewOf(defense.Who).ShowDefense(defense.Delta, defense.Defense);
-                    break;
-                case CardDrawn drawn:
-                    battleScreen.Hand.AddCard(drawn.Card.Id, cards[drawn.Card.Id], session.CardValue(drawn.Card.Owner), drawn.Card.Blocked, drawn.Card.Frozen);
-                    yield return new WaitForSeconds(0.5f);
-                    break;
-                case CardPlayed played:
-                    battleScreen.Hand.Discard(played.Card.Id);
-                    break;
-                case HandDiscarded _:
-                    yield return battleScreen.Hand.DiscardAll();
-                    break;
-                case EnemyActed acted:
-                    battleScreen.Enemies[acted.Enemy].ShowNextAction(ActionIcon(acted.NextAction));
-                    break;
-                case EnemyTurnEnded _:
-                    yield return new WaitForSeconds(1f);
-                    break;
-                case BattleWon _:
-                    Win();
-                    break;
-                case BattleLost _:
-                    resultPanel.gameObject.SetActive(true);
-                    resultPanel.ShowDefeat();
-                    break;
+                        break;
+                    case Animated animated:
+                        Animate(ViewOf(animated.Who), animated.Motion);
+                        break;
+                    case HealthChanged health:
+                        ViewOf(health.Who).ShowHealth(health.Delta, health.Health, health.MaxHealth);
+                        break;
+                    case AttackChanged attack:
+                        ViewOf(attack.Who).ShowAttack(attack.Delta, attack.Attack);
+                        if (attack.Who.Side == Side.Team)
+                            battleScreen.Hand.ShowValues(session.CardValue);
+                        break;
+                    case DefenseChanged defense:
+                        ViewOf(defense.Who).ShowDefense(defense.Delta, defense.Defense);
+                        break;
+                    case CardDrawn drawn:
+                        battleScreen.Hand.AddCard(drawn.Card.Id, cards[drawn.Card.Id], session.CardValue(drawn.Card.Owner), drawn.Card.Blocked, drawn.Card.Frozen);
+                        yield return new WaitForSeconds(0.5f);
+                        break;
+                    case CardPlayed played:
+                        battleScreen.Hand.Discard(played.Card.Id);
+                        break;
+                    case HandDiscarded _:
+                        yield return battleScreen.Hand.DiscardAll();
+                        break;
+                    case EnemyActed acted:
+                        battleScreen.Enemies[acted.Enemy].ShowNextAction(ActionIcon(acted.NextAction));
+                        break;
+                    case EnemyTurnEnded _:
+                        yield return new WaitForSeconds(1f);
+                        break;
+                    case BattleWon _:
+                        Win();
+                        break;
+                    case BattleLost _:
+                        resultPanel.gameObject.SetActive(true);
+                        resultPanel.ShowDefeat();
+                        break;
+                }
             }
         }
-    }
 
-    private void Win()
-    {
-        foreach (var member in session.Outcome.Health)
-            Party.Instance.SetHealth(member.Key, member.Value);
-
-        int level = Progress.Instance.Level;
-        if (level == ContentService.Instance.LastLevel)
+        private void Win()
         {
-            LeaveBattle(SceneKey.Ending, MusicKey.NonBattle);
+            foreach (var member in session.Outcome.Health)
+                Party.Instance.SetHealth(member.Key, member.Value);
+
+            var level = RunProgress.Instance.Level;
+            if (level == ContentService.Instance.LastLevel)
+            {
+                LeaveBattle(SceneKey.Ending, MusicKey.NonBattle);
+            }
+            else
+            {
+                resultPanel.gameObject.SetActive(true);
+                resultPanel.ShowWin(level);
+            }
         }
-        else
+
+        private static void Animate(CombatantView view, Motion motion)
         {
-            resultPanel.gameObject.SetActive(true);
-            resultPanel.ShowWin(level);
+            switch (motion)
+            {
+                case Motion.Attack: view.AnimateAttack(); break;
+                case Motion.Spell: view.AnimateSpell(); break;
+                case Motion.Hit: view.AnimateHit(); break;
+            }
         }
-    }
 
-    private static void Animate(CombatantView view, Motion motion)
-    {
-        switch (motion)
+        private CombatantView ViewOf(CombatantId id) =>
+            id.Side == Side.Team ? battleScreen.Members[id.Index] : battleScreen.Enemies[id.Index];
+
+        private CombatantId IdOf(CombatantView view)
         {
-            case Motion.Attack: view.AnimateAttack(); break;
-            case Motion.Spell: view.AnimateSpell(); break;
-            case Motion.Hit: view.AnimateHit(); break;
+            if (view.IsEnemy) return CombatantId.Enemy(battleScreen.Enemies.ToList().IndexOf(view));
+            return CombatantId.Member((MemberKey)battleScreen.Members.ToList().IndexOf(view));
         }
-    }
 
-    private CombatantView ViewOf(CombatantId id) =>
-        id.Side == Side.Team ? battleScreen.Members[id.Index] : battleScreen.Enemies[id.Index];
+        private static Sprite ActionIcon(EffectKey action) => ContentService.Instance.FindAction(action.ToString()).icon;
 
-    private CombatantId IdOf(CombatantView view) =>
-        view.IsEnemy ? CombatantId.Enemy(battleScreen.Enemies.ToList().IndexOf(view)) : CombatantId.Member((MemberKey)battleScreen.Members.ToList().IndexOf(view));
+        private static T Parse<T>(string name) where T : struct => (T)Enum.Parse(typeof(T), name);
 
-    private static Sprite ActionIcon(EffectKey action) => ContentService.Instance.FindAction(action.ToString()).icon;
+        private void GoToNextLevel(int wonLevel)
+        {
+            RunProgress.Instance.Level = wonLevel + 1;
+            LeaveBattle(SceneKey.Level, MusicKey.NonBattle);
+        }
+        private void ReturnToOpening() => LeaveBattle(SceneKey.Opening, MusicKey.Opening);
 
-    private static T Parse<T>(string name) where T : struct => (T)Enum.Parse(typeof(T), name);
+        private void OpenPotionReward() => OpenReward(ScreenLinks.GivePotion);
+        private void OpenItemReward() => OpenReward(ScreenLinks.GiveItem);
+        private void OpenReward(Action<RewardPanelView, StatusBarView> give)
+        {
+            rewardPanel.gameObject.SetActive(true);
+            give(rewardPanel, statusBar);
+        }
+        private void CloseReward() => rewardPanel.gameObject.SetActive(false);
 
-    private void OpenReward(Action<RewardPanelView, StatusBarView> give)
-    {
-        rewardPanel.gameObject.SetActive(true);
-        give(rewardPanel, statusBar);
-    }
-    private void LeaveBattle(SceneKey next, MusicKey music)
-    {
-        if (SceneService.Instance.LoadAfter(next, AudioService.FadeSeconds))
-            AudioService.Instance.CrossFade(MusicKey.Battle, music);
+        private void LeaveBattle(SceneKey next, MusicKey music)
+        {
+            if (SceneService.Instance.LoadAfter(next, AudioService.FadeSeconds))
+                AudioService.Instance.CrossFade(MusicKey.Battle, music);
+        }
     }
 }

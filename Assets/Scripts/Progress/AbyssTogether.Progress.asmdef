@@ -1,6 +1,6 @@
 {
     "name": "AbyssTogether.Progress",
-    "rootNamespace": "",
+    "rootNamespace": "AbyssTogether.Progress",
     "references": [
         "AbyssTogether.Keys",
         "AbyssTogether.Definitions",

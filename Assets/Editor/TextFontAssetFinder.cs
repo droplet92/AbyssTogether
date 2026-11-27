@@ -2,12 +2,15 @@ using System.Collections.Generic;
 using System.Linq;
 using TMPro;
 
-public static class TextFontAssetFinder
+namespace AbyssTogether.Editor
 {
-    public static IReadOnlyList<TMP_FontAsset> FindAllInBuildScenes()
+    public static class TextFontAssetFinder
     {
-        var used = AssetRepository.FindAllInBuildScenes<TMP_FontAsset>().ToList();
-        var fallbacks = used.SelectMany(fontAsset => fontAsset.fallbackFontAssetTable);
-        return used.Except(fallbacks).ToList();
+        public static IReadOnlyList<TMP_FontAsset> FindAllInBuildScenes()
+        {
+            var used = AssetRepository.FindAllInBuildScenes<TMP_FontAsset>().ToList();
+            var fallbacks = used.SelectMany(fontAsset => fontAsset.fallbackFontAssetTable);
+            return used.Except(fallbacks).ToList();
+        }
     }
 }

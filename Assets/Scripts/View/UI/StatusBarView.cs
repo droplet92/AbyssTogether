@@ -3,29 +3,34 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class StatusBarView : MonoBehaviour
+namespace AbyssTogether.View
 {
-    [SerializeField] private Button settingsButton;
-    [SerializeField] private Button deckButton;
-    [SerializeField] private List<ItemSlotWidget> items;
-    [SerializeField] private List<PotionSlotWidget> potions;
-
-    public IReadOnlyList<ItemSlotWidget> Items => items;
-    public IReadOnlyList<PotionSlotWidget> Potions => potions;
-
-    public event Action SettingsRequested;
-    public event Action DeckRequested;
-    public event Action BackRequested;
-
-    public void Initialize()
+    public class StatusBarView : MonoBehaviour
     {
-        settingsButton.onClick.AddListener(() => SettingsRequested?.Invoke());
-        deckButton.onClick.AddListener(() => DeckRequested?.Invoke());
-    }
+        [SerializeField] private Button settingsButton;
+        [SerializeField] private Button deckButton;
+        [SerializeField] private List<ItemSlotWidget> items;
+        [SerializeField] private List<PotionSlotWidget> potions;
 
-    void Update()
-    {
-        if (Input.GetKeyDown(KeyCode.Escape))
-            BackRequested?.Invoke();
+        public IReadOnlyList<ItemSlotWidget> Items => items;
+        public IReadOnlyList<PotionSlotWidget> Potions => potions;
+
+        public event Action SettingsRequested;
+        public event Action DeckRequested;
+        public event Action BackRequested;
+
+        public void Initialize()
+        {
+            settingsButton.onClick.AddListener(() => SettingsRequested?.Invoke());
+            deckButton.onClick.AddListener(() => DeckRequested?.Invoke());
+        }
+
+        void Update() => RequestBackOnEscape();
+
+        private void RequestBackOnEscape()
+        {
+            if (Input.GetKeyDown(KeyCode.Escape))
+                BackRequested?.Invoke();
+        }
     }
 }

@@ -1,6 +1,9 @@
-// Saved as a number in settings: keep the values.
-public enum ScreenModeKey
+namespace AbyssTogether.Keys
 {
-    FullScreenWindow,
-    Window
+    // Saved as a number in settings: keep the values.
+    public enum ScreenModeKey
+    {
+        FullScreenWindow,
+        Window
+    }
 }

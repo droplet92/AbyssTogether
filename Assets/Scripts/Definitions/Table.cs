@@ -1,9 +1,12 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public abstract class Table<T> : ScriptableObject
+namespace AbyssTogether.Definitions
 {
-    [SerializeField] protected List<T> items = new List<T>();
+    public abstract class Table<T> : ScriptableObject
+    {
+        [SerializeField] protected List<T> items = new List<T>();
 
-    public IReadOnlyList<T> Items => items;
+        public IReadOnlyList<T> Items => items;
+    }
 }

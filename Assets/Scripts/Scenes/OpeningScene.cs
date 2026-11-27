@@ -1,54 +1,69 @@
+using AbyssTogether.Keys;
+using AbyssTogether.Progress;
+using AbyssTogether.View;
 using UnityEngine;
+using UnityEngine.Serialization;
 
-public class OpeningScene : MonoBehaviour
+namespace AbyssTogether.Scenes
 {
-    [SerializeField] private Canvas canvas;
-    [SerializeField] private TitleMenuScreen openingCanvas;
-    [SerializeField] private CanvasRenderer settingsPanel;
-    [SerializeField] private IntroVideoScreen videoPlayerManager;
-
-    void Awake()
+    public class OpeningScene : MonoBehaviour
     {
-        var settings = settingsPanel.GetComponent<SettingsScreen>();
-        ScreenLinks.ConnectSettings(settings);
-        openingCanvas.Initialize();
-        openingCanvas.StartRequested += StartGame;
-        openingCanvas.SettingsRequested += () => settingsPanel.gameObject.SetActive(!settingsPanel.gameObject.activeSelf);
-        openingCanvas.BackRequested += () =>
+        [SerializeField] private Canvas canvas;
+        [SerializeField, FormerlySerializedAs("openingCanvas")] private TitleMenuScreen titleMenu;
+        [SerializeField] private CanvasRenderer settingsPanel;
+        [SerializeField, FormerlySerializedAs("videoPlayerManager")] private IntroVideoScreen introVideo;
+
+        private SettingsScreen settings;
+
+        void Awake() => ConnectScreens();
+        void Start() => PlayIntro();
+
+        private void ConnectScreens()
+        {
+            settings = settingsPanel.GetComponent<SettingsScreen>();
+            ScreenLinks.ConnectSettings(settings);
+            titleMenu.Initialize();
+            titleMenu.StartRequested += StartGame;
+            titleMenu.SettingsRequested += ToggleSettings;
+            titleMenu.BackRequested += CancelSettings;
+            titleMenu.QuitRequested += Quit;
+            introVideo.Initialize();
+            introVideo.Finished += ShowTitle;
+        }
+
+        private void PlayIntro()
+        {
+            settingsPanel.gameObject.SetActive(false);
+            introVideo.Play();
+        }
+
+        private void StartGame()
+        {
+            RunProgress.Instance.StartNew();
+            Party.Instance.StartNew();
+            AudioService.Instance.CrossFade(MusicKey.Opening, MusicKey.NonBattle);
+            if (SceneService.Instance.LoadAfter(SceneKey.CharacterSelect, AudioService.FadeSeconds))
+                AudioService.Instance.CrossFade(MusicKey.Battle, MusicKey.NonBattle);
+        }
+        private void ToggleSettings() => settingsPanel.gameObject.SetActive(!settingsPanel.gameObject.activeSelf);
+        private void CancelSettings()
         {
             if (settingsPanel.gameObject.activeSelf)
                 settings.Cancel();
-        };
-        openingCanvas.QuitRequested += Quit;
-        videoPlayerManager.Initialize();
-        videoPlayerManager.OnAllVideoEnd += PlayGame;
-    }
-    void Start()
-    {
-        settingsPanel.gameObject.SetActive(false);
-        videoPlayerManager.Begin();
-    }
-
-    private void StartGame()
-    {
-        Progress.Instance.StartNew();
-        Party.Instance.StartNew();
-        AudioService.Instance.CrossFade(MusicKey.Opening, MusicKey.NonBattle);
-        if (SceneService.Instance.LoadAfter(SceneKey.CharacterSelect, AudioService.FadeSeconds))
-            AudioService.Instance.CrossFade(MusicKey.Battle, MusicKey.NonBattle);
-    }
-    private static void Quit()
-    {
+        }
+        private static void Quit()
+        {
     #if UNITY_EDITOR
-        UnityEditor.EditorApplication.isPlaying = false;
+            UnityEditor.EditorApplication.isPlaying = false;
     #elif UNITY_WEBGL
     #else
-        Application.Quit();
+            Application.Quit();
     #endif
-    }
-    private void PlayGame()
-    {
-        canvas.gameObject.SetActive(true);
-        AudioService.Instance.PlayFromStart(MusicKey.Opening);
+        }
+        private void ShowTitle()
+        {
+            canvas.gameObject.SetActive(true);
+            AudioService.Instance.PlayFromStart(MusicKey.Opening);
+        }
     }
 }

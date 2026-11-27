@@ -1,10 +1,14 @@
 using System.Collections.Generic;
+using AbyssTogether.Definitions;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "CardTable", menuName = "Abyss Together/Card Table")]
-public class CardTable : Table<CardData>
+namespace AbyssTogether.Progress
 {
-    [SerializeField] private List<CardData> startingDeck;
+    [CreateAssetMenu(fileName = "CardTable", menuName = "Abyss Together/Card Table")]
+    public class CardTable : Table<CardData>
+    {
+        [SerializeField] private List<CardData> startingDeck;
 
-    public IReadOnlyList<CardData> StartingDeck => startingDeck;
+        public IReadOnlyList<CardData> StartingDeck => startingDeck;
+    }
 }

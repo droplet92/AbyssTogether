@@ -1,74 +1,85 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using AbyssTogether.Definitions;
+using AbyssTogether.Keys;
+using AbyssTogether.Progress;
+using AbyssTogether.Rules;
+using AbyssTogether.View;
 using UnityEngine;
 
-public class CampScene : MonoBehaviour
+namespace AbyssTogether.Scenes
 {
-    [SerializeField] private CampScreen campScreen;
-    [SerializeField] private RewardPanelView rewardPanel;
-    [SerializeField] private TeamTalkPanelView teamTalkPanel;
-    [SerializeField] private StatusBarView statusBar;
-    [SerializeField] private SettingsScreen settingsPanel;
-    [SerializeField] private DeckPanelView deckPanel;
-
-    private int level = 0;
-    private IReadOnlyList<CardData> cards;
-    private CampSession session;
-    private static readonly MemberKey[] Members = (MemberKey[])Enum.GetValues(typeof(MemberKey));
-
-    void Awake()
+    public class CampScene : MonoBehaviour
     {
-        level = Progress.Instance.Level;
-        campScreen.Initialize(level);
-        campScreen.RestRequested += () =>
+        [SerializeField] private CampScreen campScreen;
+        [SerializeField] private RewardPanelView rewardPanel;
+        [SerializeField] private TeamTalkPanelView teamTalkPanel;
+        [SerializeField] private StatusBarView statusBar;
+        [SerializeField] private SettingsScreen settingsPanel;
+        [SerializeField] private DeckPanelView deckPanel;
+
+        private int level = 0;
+        private IReadOnlyList<CardData> cards;
+        private CampSession session;
+        private static readonly MemberKey[] Members = (MemberKey[])Enum.GetValues(typeof(MemberKey));
+
+        void Awake() => OpenCamp();
+        void Start() => ScreenLinks.ShowStatusBar(statusBar, null);
+
+        private void OpenCamp()
         {
-            Rest();
+            level = RunProgress.Instance.Level;
+            session = new CampSession(Members.Select(m => Party.Instance.GetHealth(m)).ToList(),
+                                      Members.Select(m => Party.Instance.MaxHealth(m)).ToList(),
+                                      Party.Instance.LoadDeck());
+            cards = Party.Instance.DeckCards();
+
+            ConnectCampScreen();
+            ConnectPanels();
+        }
+
+        private void ConnectCampScreen()
+        {
+            campScreen.Initialize(level);
+            campScreen.RestRequested += Rest;
+            campScreen.SearchRequested += OpenRewardPanel;
+            campScreen.TeamTalkRequested += OpenTeamTalkPanel;
+        }
+
+        private void ConnectPanels()
+        {
+            rewardPanel.AddConfirmListener(ExitCamp);
+            deckPanel.Initialize(cards);
+            teamTalkPanel.ReplacementChosen += ReplaceCard;
+            ScreenLinks.ConnectSettings(settingsPanel);
+            ScreenLinks.ConnectStatusBar(statusBar, settingsPanel, deckPanel);
+        }
+
+        private void ExitCamp()
+        {
+            RunProgress.Instance.Level = level + 1;
+            campScreen.FadeOut(() => SceneService.Instance.Load(SceneKey.Level));
+        }
+
+        private void Rest()
+        {
+            session.Rest();
+            foreach (var member in Members)
+                Party.Instance.SetHealth(member, session.Health[(int)member]);
             ExitCamp();
-        };
-        campScreen.SearchRequested += OpenRewardPanel;
-        campScreen.TeamTalkRequested += OpenTeamTalkPanel;
-        rewardPanel.AddConfirmListener(() => ExitCamp());
-
-        session = new CampSession(Members.Select(m => Party.Instance.GetHealth(m)).ToList(),
-                                  Members.Select(m => Party.Instance.MaxHealth(m)).ToList(),
-                                  Party.Instance.LoadDeck());
-        cards = Party.Instance.DeckCards();
-        deckPanel.Initialize(cards);
-        teamTalkPanel.Swapped += SwapCards;
-        ScreenLinks.ConnectSettings(settingsPanel);
-        ScreenLinks.ConnectStatusBar(statusBar, settingsPanel, deckPanel);
-    }
-    void Start()
-    {
-        ScreenLinks.ShowStatusBar(statusBar, null);
-    }
-
-    private void ExitCamp()
-    {
-        Progress.Instance.Level = level + 1;
-        campScreen.FadeOut(() => SceneService.Instance.Load(SceneKey.Level));
-    }
-
-    private void Rest()
-    {
-        session.Rest();
-        foreach (var member in Members)
-            Party.Instance.SetHealth(member, session.Health[(int)member]);
-    }
-    private void OpenRewardPanel()
-    {
-        rewardPanel.gameObject.SetActive(true);
-        ScreenLinks.GiveItem(rewardPanel, statusBar);
-    }
-    private void SwapCards(int removeIndex, int copyIndex)
-    {
-        session.SwapCards(removeIndex, copyIndex);
-        Party.Instance.SaveDeck(session.Deck.ToList());
-        ExitCamp();
-    }
-    private void OpenTeamTalkPanel()
-    {
-        teamTalkPanel.Show(cards);
+        }
+        private void OpenRewardPanel()
+        {
+            rewardPanel.gameObject.SetActive(true);
+            ScreenLinks.GiveItem(rewardPanel, statusBar);
+        }
+        private void ReplaceCard(int removeIndex, int copyIndex)
+        {
+            session.ReplaceWithCopy(removeIndex, copyIndex);
+            Party.Instance.SaveDeck(session.Deck.ToList());
+            ExitCamp();
+        }
+        private void OpenTeamTalkPanel() => teamTalkPanel.Show(cards);
     }
 }

@@ -1,9 +1,13 @@
 using System;
+using AbyssTogether.Keys;
 
-// Screens cannot see the audio service; the bootstrap scene connects this once for the whole game.
-public static class InterfaceSound
+namespace AbyssTogether.View
 {
-    public static event Action<SoundKey> Requested;
+    // Screens cannot see the audio service; the bootstrap scene connects this once for the whole game.
+    public static class InterfaceSound
+    {
+        public static event Action<SoundKey> Requested;
 
-    public static void Play(SoundKey sound) => Requested?.Invoke(sound);
+        public static void Play(SoundKey sound) => Requested?.Invoke(sound);
+    }
 }

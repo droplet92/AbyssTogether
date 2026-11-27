@@ -1,7 +1,10 @@
-public enum MemberKey
+namespace AbyssTogether.Keys
 {
-    Warrior,
-    Swordsman,
-    Magician,
-    Healer,
+    public enum MemberKey
+    {
+        Warrior,
+        Swordsman,
+        Magician,
+        Healer,
+    }
 }

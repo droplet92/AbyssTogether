@@ -1,6 +1,10 @@
+using AbyssTogether.Definitions;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "MemberTable", menuName = "Abyss Together/Member Table")]
-public class MemberTable : Table<MemberData>
+namespace AbyssTogether.Progress
 {
+    [CreateAssetMenu(fileName = "MemberTable", menuName = "Abyss Together/Member Table")]
+    public class MemberTable : Table<MemberData>
+    {
+    }
 }

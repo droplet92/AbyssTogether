@@ -3,49 +3,43 @@ using UnityEngine;
 using UnityEngine.Localization;
 using UnityEngine.UI;
 
-public class ItemTooltip : MonoBehaviour
+namespace AbyssTogether.View
 {
-    public static readonly Vector3 Offset = new Vector3(305f, -40f, 0);
-
-    [SerializeField] private Image frameImage;
-    [SerializeField] private TMP_Text itemName;
-    [SerializeField] private TMP_Text itemDescription;
-
-    private LocalizedString localizedName;
-    private LocalizedString localizedDescription;
-
-    void OnDestroy()
+    public class ItemTooltip : MonoBehaviour
     {
-        Unsubscribe();
-    }
+        public static readonly Vector3 Offset = new Vector3(305f, -40f, 0);
 
-    public void SetTooltipData(LocalizedString name, LocalizedString description)
-    {
-        Unsubscribe();
-        localizedName = name;
-        localizedDescription = description;
+        [SerializeField] private Image frameImage;
+        [SerializeField] private TMP_Text itemName;
+        [SerializeField] private TMP_Text itemDescription;
 
-        localizedName.StringChanged += OnNameChanged;
-        localizedDescription.StringChanged += OnDescriptionChanged;
+        private LocalizedString localizedName;
+        private LocalizedString localizedDescription;
 
-        localizedName.RefreshString();
-        localizedDescription.RefreshString();
-    }
+        void OnDestroy() => Unsubscribe();
 
-    private void Unsubscribe()
-    {
-        if (localizedName != null)
-            localizedName.StringChanged -= OnNameChanged;
+        public void Show(LocalizedString name, LocalizedString description)
+        {
+            Unsubscribe();
+            localizedName = name;
+            localizedDescription = description;
 
-        if (localizedDescription != null)
-            localizedDescription.StringChanged -= OnDescriptionChanged;
-    }
-    private void OnNameChanged(string value)
-    {
-        itemName.text = value;
-    }
-    private void OnDescriptionChanged(string value)
-    {
-        itemDescription.text = value;
+            localizedName.StringChanged += OnNameChanged;
+            localizedDescription.StringChanged += OnDescriptionChanged;
+
+            localizedName.RefreshString();
+            localizedDescription.RefreshString();
+        }
+
+        private void Unsubscribe()
+        {
+            if (localizedName != null)
+                localizedName.StringChanged -= OnNameChanged;
+
+            if (localizedDescription != null)
+                localizedDescription.StringChanged -= OnDescriptionChanged;
+        }
+        private void OnNameChanged(string value) => itemName.text = value;
+        private void OnDescriptionChanged(string value) => itemDescription.text = value;
     }
 }

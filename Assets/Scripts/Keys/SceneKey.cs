@@ -1,9 +1,12 @@
-public enum SceneKey
+namespace AbyssTogether.Keys
 {
-    Opening,
-    CharacterSelect,
-    Level,
-    Battle,
-    Camp,
-    Ending
+    public enum SceneKey
+    {
+        Opening,
+        CharacterSelect,
+        Level,
+        Battle,
+        Camp,
+        Ending
+    }
 }

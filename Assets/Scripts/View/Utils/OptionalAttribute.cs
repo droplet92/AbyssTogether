@@ -1,6 +1,9 @@
 using System;
 
-[AttributeUsage(AttributeTargets.Field)]
-public class OptionalAttribute : Attribute
+namespace AbyssTogether.View
 {
+    [AttributeUsage(AttributeTargets.Field)]
+    public class OptionalAttribute : Attribute
+    {
+    }
 }

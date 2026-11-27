@@ -1,6 +1,10 @@
+using AbyssTogether.Definitions;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "LevelTable", menuName = "Abyss Together/Level Table")]
-public class LevelTable : Table<LevelData>
+namespace AbyssTogether.Progress
 {
+    [CreateAssetMenu(fileName = "LevelTable", menuName = "Abyss Together/Level Table")]
+    public class LevelTable : Table<LevelData>
+    {
+    }
 }

@@ -1,11 +1,15 @@
 using System;
+using AbyssTogether.Keys;
 using UnityEngine;
 
-[Serializable]
-public class ColorData : IKeyed<ColorKey>
+namespace AbyssTogether.Definitions
 {
-    public ColorKey key;
-    public Color value;
+    [Serializable]
+    public class ColorData : IKeyed<ColorKey>
+    {
+        public ColorKey key;
+        public Color value;
 
-    public ColorKey Key => key;
+        public ColorKey Key => key;
+    }
 }

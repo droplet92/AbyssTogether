@@ -1,6 +1,6 @@
 {
     "name": "AbyssTogether.Rules",
-    "rootNamespace": "",
+    "rootNamespace": "AbyssTogether.Rules",
     "references": [
         "AbyssTogether.Keys"
     ],

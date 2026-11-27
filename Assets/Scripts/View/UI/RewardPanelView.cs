@@ -1,86 +1,81 @@
 using System;
+using AbyssTogether.Definitions;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Localization;
 using UnityEngine.UI;
 
-public class RewardPanelView : MonoBehaviour
+namespace AbyssTogether.View
 {
-    [SerializeField] private Image image;
-    [SerializeField] private TMP_Text description;
-    [SerializeField] private TMP_Text notice;
-    [SerializeField] private LocalizedString potionDiscardedNotice;
-    [SerializeField] private LocalizedString itemOwnedNotice;
-    [SerializeField, Optional] private Button potionButton;
-    [SerializeField, Optional] private Button itemButton;
-    [SerializeField] private Button okButton;
-
-    private LocalizedString localizedDescription;
-    private LocalizedString localizedNotice;
-
-    void OnDestroy()
+    public class RewardPanelView : MonoBehaviour
     {
-        if (localizedDescription != null)
-            localizedDescription.StringChanged -= OnStringChanged;
+        [SerializeField] private Image image;
+        [SerializeField] private TMP_Text description;
+        [SerializeField] private TMP_Text notice;
+        [SerializeField] private LocalizedString potionDiscardedNotice;
+        [SerializeField] private LocalizedString itemOwnedNotice;
+        [SerializeField, Optional] private Button potionButton;
+        [SerializeField, Optional] private Button itemButton;
+        [SerializeField] private Button okButton;
 
-        HideNotice();
-    }
+        private LocalizedString localizedDescription;
+        private LocalizedString localizedNotice;
 
-    public void AddConfirmListener(Action action)
-    {
-        okButton.onClick.AddListener(() => action());
-    }
-    public void ShowPotion(PotionData potion, bool discarded)
-    {
-        potionButton.gameObject.SetActive(false);
+        void OnDestroy()
+        {
+            if (localizedDescription != null)
+                localizedDescription.StringChanged -= OnDescriptionChanged;
 
-        image.sprite = potion.potionImage;
+            HideNotice();
+        }
 
-        localizedDescription = potion.description;
-        localizedDescription.StringChanged += OnStringChanged;
-        localizedDescription.RefreshString();
+        public void AddConfirmListener(Action action) => okButton.onClick.AddListener(() => action());
+        public void ShowPotion(PotionData potion, bool discarded)
+        {
+            potionButton.gameObject.SetActive(false);
 
-        HideNotice();
-        if (discarded)
-            ShowNotice(potionDiscardedNotice);
-    }
-    public void ShowItem(EquipmentData item, bool alreadyOwned)
-    {
-        itemButton?.gameObject.SetActive(false);
+            image.sprite = potion.potionImage;
+            ShowDescription(potion.description);
 
-        image.sprite = item.equipmentImage;
+            HideNotice();
+            if (discarded)
+                ShowNotice(potionDiscardedNotice);
+        }
+        public void ShowItem(EquipmentData item, bool alreadyOwned)
+        {
+            itemButton?.gameObject.SetActive(false);
 
-        localizedDescription = item.description;
-        localizedDescription.StringChanged += OnStringChanged;
-        localizedDescription.RefreshString();
+            image.sprite = item.equipmentImage;
+            ShowDescription(item.description);
 
-        HideNotice();
-        if (alreadyOwned)
-            ShowNotice(itemOwnedNotice);
-    }
+            HideNotice();
+            if (alreadyOwned)
+                ShowNotice(itemOwnedNotice);
+        }
 
-    private void OnStringChanged(string value)
-    {
-        description.text = value;
-    }
+        private void ShowDescription(LocalizedString text)
+        {
+            localizedDescription = text;
+            localizedDescription.StringChanged += OnDescriptionChanged;
+            localizedDescription.RefreshString();
+        }
+        private void OnDescriptionChanged(string value) => description.text = value;
 
-    private void ShowNotice(LocalizedString text)
-    {
-        localizedNotice = text;
-        localizedNotice.StringChanged += OnNoticeChanged;
-        localizedNotice.RefreshString();
-        notice.gameObject.SetActive(true);
-    }
-    private void HideNotice()
-    {
-        if (localizedNotice != null)
-            localizedNotice.StringChanged -= OnNoticeChanged;
+        private void ShowNotice(LocalizedString text)
+        {
+            localizedNotice = text;
+            localizedNotice.StringChanged += OnNoticeChanged;
+            localizedNotice.RefreshString();
+            notice.gameObject.SetActive(true);
+        }
+        private void HideNotice()
+        {
+            if (localizedNotice != null)
+                localizedNotice.StringChanged -= OnNoticeChanged;
 
-        localizedNotice = null;
-        notice.gameObject.SetActive(false);
-    }
-    private void OnNoticeChanged(string value)
-    {
-        notice.text = value;
+            localizedNotice = null;
+            notice.gameObject.SetActive(false);
+        }
+        private void OnNoticeChanged(string value) => notice.text = value;
     }
 }

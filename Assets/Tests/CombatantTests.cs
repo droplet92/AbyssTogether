@@ -1,3 +1,4 @@
+using AbyssTogether.Rules;
 using NUnit.Framework;
 
 public class CombatantTests

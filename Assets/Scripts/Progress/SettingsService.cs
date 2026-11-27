@@ -1,116 +1,97 @@
+using System.Collections.Generic;
+using System.Linq;
+using AbyssTogether.Keys;
 using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.Localization;
 using UnityEngine.Localization.Settings;
 
-public class SettingsService : MonoBehaviour
+namespace AbyssTogether.Progress
 {
-    public static SettingsService Instance { get; private set; }
-
-    [SerializeField] private AudioMixer audioMixer;
-
-    public void Register()
+    public class SettingsService : MonoBehaviour
     {
-        if (Instance != null) throw new System.InvalidOperationException("SettingsService is already registered.");
-        Instance = this;
-        DontDestroyOnLoad(gameObject);
-    }
+        public static SettingsService Instance { get; private set; }
 
-    public void ApplyLanguage(LanguageKey language)
-    {
-        switch (language)
+        private static readonly Dictionary<LanguageKey, string> LocaleCodes = new Dictionary<LanguageKey, string>
         {
-            case LanguageKey.Korean:
-                LoadLocale("ko-KR");
-                break;
-            case LanguageKey.English:
-                LoadLocale("en-US");
-                break;
-            case LanguageKey.Japanese:
-                LoadLocale("ja-JP");
-                break;
-            default:
-                Debug.LogError("미구현 모드입니다.");
-                break;
-        }
-    }
+            { LanguageKey.Korean,   "ko-KR" },
+            { LanguageKey.English,  "en-US" },
+            { LanguageKey.Japanese, "ja-JP" },
+        };
 
-    public void ApplyScreenMode(ScreenModeKey mode)
-    {
+        private static readonly Dictionary<ScreenModeKey, FullScreenMode> FullScreenModes = new Dictionary<ScreenModeKey, FullScreenMode>
+        {
+            { ScreenModeKey.FullScreenWindow, FullScreenMode.FullScreenWindow },
+            { ScreenModeKey.Window,           FullScreenMode.Windowed },
+        };
+
+        private static readonly Dictionary<ResolutionKey, Vector2Int> ResolutionSizes = new Dictionary<ResolutionKey, Vector2Int>
+        {
+            { ResolutionKey.nHD,     new Vector2Int(640, 360) },
+            { ResolutionKey.SD,      new Vector2Int(854, 480) },
+            { ResolutionKey.qHD,     new Vector2Int(960, 540) },
+            { ResolutionKey.HD,      new Vector2Int(1280, 720) },
+            { ResolutionKey.FWXGA,   new Vector2Int(1366, 768) },
+            { ResolutionKey.HDPlus,  new Vector2Int(1600, 900) },
+            { ResolutionKey.FullHD,  new Vector2Int(1920, 1080) },
+            { ResolutionKey.WideQHD, new Vector2Int(2560, 1440) },
+            { ResolutionKey.UltraHD, new Vector2Int(3840, 2160) },
+        };
+
+        [SerializeField] private AudioMixer audioMixer;
+
+        public void Register()
+        {
+            if (Instance != null) throw new System.InvalidOperationException("SettingsService is already registered.");
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+        }
+
+        public void ApplyLanguage(LanguageKey language)
+        {
+            if (LocaleCodes.TryGetValue(language, out var localeCode))
+                LoadLocale(localeCode);
+            else
+                Debug.LogError($"Unsupported language: {language}");
+        }
+
+        public void ApplyScreenMode(ScreenModeKey mode)
+        {
 #if !UNITY_WEBGL
-        switch (mode)
-        {
-            case ScreenModeKey.FullScreenWindow:
-                Screen.fullScreenMode = FullScreenMode.FullScreenWindow;
-                break;
-            case ScreenModeKey.Window:
-                Screen.fullScreenMode = FullScreenMode.Windowed;
-                break;
-            default:
-                Debug.LogError("미구현 모드입니다.");
-                break;
-        }
+            if (FullScreenModes.TryGetValue(mode, out var fullScreenMode))
+                Screen.fullScreenMode = fullScreenMode;
+            else
+                Debug.LogError($"Unsupported screen mode: {mode}");
 #endif
-    }
+        }
 
-    public void ApplyResolution(ResolutionKey resolution)
-    {
+        public void ApplyResolution(ResolutionKey resolution)
+        {
 #if !UNITY_WEBGL
-        switch (resolution)
-        {
-            case ResolutionKey.nHD:
-                Screen.SetResolution(640, 360, Screen.fullScreenMode);
-                break;
-            case ResolutionKey.SD:
-                Screen.SetResolution(854, 480, Screen.fullScreenMode);
-                break;
-            case ResolutionKey.qHD:
-                Screen.SetResolution(960, 540, Screen.fullScreenMode);
-                break;
-            case ResolutionKey.HD:
-                Screen.SetResolution(1280, 720, Screen.fullScreenMode);
-                break;
-            case ResolutionKey.FWXGA:
-                Screen.SetResolution(1366, 768, Screen.fullScreenMode);
-                break;
-            case ResolutionKey.HDPlus:
-                Screen.SetResolution(1600, 900, Screen.fullScreenMode);
-                break;
-            case ResolutionKey.FullHD:
-                Screen.SetResolution(1920, 1080, Screen.fullScreenMode);
-                break;
-            case ResolutionKey.WideQHD:
-                Screen.SetResolution(2560, 1440, Screen.fullScreenMode);
-                break;
-            case ResolutionKey.UltraHD:
-                Screen.SetResolution(3840, 2160, Screen.fullScreenMode);
-                break;
-            default:
-                Debug.LogError("미구현 모드입니다.");
-                break;
-        }
+            if (ResolutionSizes.TryGetValue(resolution, out var size))
+                Screen.SetResolution(size.x, size.y, Screen.fullScreenMode);
+            else
+                Debug.LogError($"Unsupported resolution: {resolution}");
 #endif
-    }
+        }
 
-    public void ApplyMasterVolume(float value) => SetVolume("MasterVolume", value);
-    public void ApplyBgmVolume(float value) => SetVolume("BGMVolume", value);
-    public void ApplySfxVolume(float value) => SetVolume("SFXVolume", value);
+        public void ApplyMasterVolume(float value) => SetVolume("MasterVolume", value);
+        public void ApplyBgmVolume(float value) => SetVolume("BGMVolume", value);
+        public void ApplySfxVolume(float value) => SetVolume("SFXVolume", value);
 
-    private void SetVolume(string parameter, float value)
-    {
-        float clampedValue = Mathf.Max(value, 0.0001f);
-        audioMixer.SetFloat(parameter, Mathf.Log10(clampedValue) * 20f);
-    }
-
-    private static void LoadLocale(string languageIdentifier)
-    {
-        var localeCode = new LocaleIdentifier(languageIdentifier);
-
-        for (int i = 0; i < LocalizationSettings.AvailableLocales.Locales.Count; i++)
+        // The mixer works in decibels; a tiny floor keeps a muted slider away from log(0).
+        private void SetVolume(string parameter, float value)
         {
-            Locale aLocale = LocalizationSettings.AvailableLocales.Locales[i];
-            if (aLocale.Identifier == localeCode)
-                LocalizationSettings.SelectedLocale = aLocale;
+            var clampedValue = Mathf.Max(value, 0.0001f);
+            audioMixer.SetFloat(parameter, Mathf.Log10(clampedValue) * 20f);
+        }
+
+        private static void LoadLocale(string localeCode)
+        {
+            var identifier = new LocaleIdentifier(localeCode);
+            var locale = LocalizationSettings.AvailableLocales.Locales.FirstOrDefault(l => l.Identifier == identifier);
+            if (locale != null)
+                LocalizationSettings.SelectedLocale = locale;
         }
     }
 }

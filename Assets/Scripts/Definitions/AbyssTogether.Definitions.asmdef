@@ -1,6 +1,6 @@
 {
     "name": "AbyssTogether.Definitions",
-    "rootNamespace": "",
+    "rootNamespace": "AbyssTogether.Definitions",
     "references": [
         "AbyssTogether.Keys",
         "Unity.Localization"

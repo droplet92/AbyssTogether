@@ -1,13 +1,20 @@
 using System;
+using AbyssTogether.Definitions;
+using AbyssTogether.Keys;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "ColorTable", menuName = "Abyss Together/Color Table")]
-public class ColorTable : Table<ColorData>
+namespace AbyssTogether.View
 {
-    void OnValidate()
+    [CreateAssetMenu(fileName = "ColorTable", menuName = "Abyss Together/Color Table")]
+    public class ColorTable : Table<ColorData>
     {
-        foreach (ColorKey color in Enum.GetValues(typeof(ColorKey)))
-            if (color != ColorKey.None && !items.Exists(row => row.key == color))
-                items.Add(new ColorData { key = color, value = Color.magenta });
+        void OnValidate() => AddMissingColors();
+
+        private void AddMissingColors()
+        {
+            foreach (ColorKey color in Enum.GetValues(typeof(ColorKey)))
+                if (color != ColorKey.None && !items.Exists(row => row.key == color))
+                    items.Add(new ColorData { key = color, value = Color.magenta });
+        }
     }
 }

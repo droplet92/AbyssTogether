@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using AbyssTogether.Keys;
+using AbyssTogether.Rules;
 using NUnit.Framework;
 
 public class SideTests
@@ -19,11 +21,12 @@ public class SideTests
     public void Bonus_DropsWhenTheCarrierFalls()
     {
         var team = NewTeam(sword: true);
-        Assert.AreEqual(1, team.RefreshBonus().Attack);
+        team.RefreshBonus();
+        Assert.AreEqual(1, team.Bonus.Attack);
 
         team[MemberKey.Swordsman].ChangeHealth(-40);
+        team.RefreshBonus();
 
-        Assert.AreEqual(-1, team.RefreshBonus().Attack);
         Assert.AreEqual(0, team.Bonus.Attack);
     }
 

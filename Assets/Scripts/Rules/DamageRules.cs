@@ -1,9 +1,9 @@
 using System;
 
-public static class DamageRules
+namespace AbyssTogether.Rules
 {
-    public static int Damage(int attack, int defense)
+    public static class DamageRules
     {
-        return Math.Min(defense - attack, 0);
+        public static int Damage(int attack, int defense) => Math.Min(defense - attack, 0);
     }
 }

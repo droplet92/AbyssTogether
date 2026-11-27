@@ -2,27 +2,32 @@ using System;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class TitleMenuScreen : MonoBehaviour
+namespace AbyssTogether.View
 {
-    [SerializeField] private Button startButton;
-    [SerializeField] private Button settingsButton;
-    [SerializeField] private Button exitButton;
-
-    public event Action StartRequested;
-    public event Action SettingsRequested;
-    public event Action QuitRequested;
-    public event Action BackRequested;
-
-    public void Initialize()
+    public class TitleMenuScreen : MonoBehaviour
     {
-        startButton.onClick.AddListener(() => StartRequested?.Invoke());
-        settingsButton.onClick.AddListener(() => SettingsRequested?.Invoke());
-        exitButton.onClick.AddListener(() => QuitRequested?.Invoke());
-    }
+        [SerializeField] private Button startButton;
+        [SerializeField] private Button settingsButton;
+        [SerializeField] private Button exitButton;
 
-    void Update()
-    {
-        if (Input.GetKeyDown(KeyCode.Escape))
-            BackRequested?.Invoke();
+        public event Action StartRequested;
+        public event Action SettingsRequested;
+        public event Action QuitRequested;
+        public event Action BackRequested;
+
+        public void Initialize()
+        {
+            startButton.onClick.AddListener(() => StartRequested?.Invoke());
+            settingsButton.onClick.AddListener(() => SettingsRequested?.Invoke());
+            exitButton.onClick.AddListener(() => QuitRequested?.Invoke());
+        }
+
+        void Update() => RequestBackOnEscape();
+
+        private void RequestBackOnEscape()
+        {
+            if (Input.GetKeyDown(KeyCode.Escape))
+                BackRequested?.Invoke();
+        }
     }
 }

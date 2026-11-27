@@ -1,13 +1,17 @@
+using AbyssTogether.Keys;
 using UnityEngine;
 using UnityEngine.Localization;
 
-[CreateAssetMenu(fileName = "NewEquipment", menuName = "Equipment System/Equipment")]
-public class EquipmentData : ScriptableObject, IKeyed<string>
+namespace AbyssTogether.Definitions
 {
-    public LocalizedString equipmentName;
-    public Sprite equipmentImage;
-    public LocalizedString description;
-    public MemberKey owner;
+    [CreateAssetMenu(fileName = "NewEquipment", menuName = "Equipment System/Equipment")]
+    public class EquipmentData : ScriptableObject, IKeyed<string>
+    {
+        public LocalizedString equipmentName;
+        public Sprite equipmentImage;
+        public LocalizedString description;
+        public MemberKey owner;
 
-    public string Key => name;
+        public string Key => name;
+    }
 }
