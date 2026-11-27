@@ -28,7 +28,15 @@ namespace AbyssTogether.Editor
                     return;
                 }
 
-                EditorSceneManager.playModeStartScene = redirect ? AssetRepository.Load<SceneAsset>(BootstrapPath) : null;
+                var bootstrap = redirect ? AssetRepository.Load<SceneAsset>(BootstrapPath) : null;
+                if (redirect && bootstrap == null)
+                {
+                    EditorUtility.DisplayDialog("Bootstrap Redirector", $"No bootstrap scene at {BootstrapPath}.", "OK");
+                    EditorApplication.isPlaying = false;
+                    return;
+                }
+
+                EditorSceneManager.playModeStartScene = bootstrap;
                 if (redirect) SessionState.SetString(BootstrapScene.EditorReturnSceneKey, scene.path);
                 else SessionState.EraseString(BootstrapScene.EditorReturnSceneKey);
             }

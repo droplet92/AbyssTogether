@@ -35,11 +35,21 @@ namespace AbyssTogether.Editor
         public static void Apply()
         {
             var sheet = TMP_Settings.defaultStyleSheet;
+            if (sheet == null || OpeningDefinition == null)
+            {
+                Fail("TMP default style sheet or TMP_Style.m_OpeningDefinition is missing.");
+                return;
+            }
+
             var changed = false;
             foreach (var (styleName, color) in Styles)
             {
                 var style = sheet.GetStyle(styleName);
-                if (style == null) throw new BuildFailedException($"Style sheet has no style {styleName}");
+                if (style == null)
+                {
+                    Fail($"Style sheet has no style {styleName}");
+                    return;
+                }
 
                 var opening = $"<color=#{ColorUtility.ToHtmlStringRGB(ColorService.Get(color))}>";
                 if (style.styleOpeningDefinition == opening) continue;
@@ -50,6 +60,12 @@ namespace AbyssTogether.Editor
             }
             if (changed)
                 AssetRepository.Save(sheet);
+        }
+
+        private static void Fail(string message)
+        {
+            if (BuildPipeline.isBuildingPlayer) throw new BuildFailedException(message);
+            Debug.LogError(message);
         }
     }
 }

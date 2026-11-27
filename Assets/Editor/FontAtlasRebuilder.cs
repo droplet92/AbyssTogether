@@ -44,7 +44,11 @@ namespace AbyssTogether.Editor
         }
 
         private static Font SourceFont(TMP_FontAsset fontAsset)
-            => AssetRepository.LoadByGuid<Font>(fontAsset.creationSettings.sourceFontFileGUID);
+        {
+            var sourceFont = AssetRepository.LoadByGuid<Font>(fontAsset.creationSettings.sourceFontFileGUID);
+            if (sourceFont == null) throw new System.InvalidOperationException($"{fontAsset.name} has no source font file in its creation settings.");
+            return sourceFont;
+        }
 
         // A font asset cannot redraw its own atlas, so a new font asset draws it and the result is copied.
         // The original font asset is kept because texts and materials refer to it.
