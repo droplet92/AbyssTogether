@@ -71,8 +71,8 @@ namespace AbyssTogether.Progress
                 elapsedTime += Time.deltaTime;
                 var t = elapsedTime / duration;
 
-                fadeInSource.volume = Mathf.Lerp(0f, duration, t);
-                fadeOutSource.volume = Mathf.Lerp(duration, 0f, t);
+                fadeInSource.volume = Mathf.Lerp(0f, 1f, t);
+                fadeOutSource.volume = Mathf.Lerp(1f, 0f, t);
                 yield return null;
             }
             fadeInSource.volume = 1f;
