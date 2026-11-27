@@ -16,9 +16,9 @@ namespace AbyssTogether.View
             this.highlight = highlight;
         }
 
-        public void Follow(Canvas canvas, TargetKey targetKey)
+        public void Follow(Canvas canvas, Vector2 screenPosition, TargetKey targetKey)
         {
-            var target = DropTargetFinder.Find(canvas);
+            var target = DropTargetFinder.Find(canvas, screenPosition);
             if (target == hovered) return;
 
             if (hovered != null)

@@ -9,11 +9,11 @@ namespace AbyssTogether.View
     {
         private static readonly List<RaycastResult> Results = new List<RaycastResult>();
 
-        public static IDropTarget Find(Canvas canvas)
+        public static IDropTarget Find(Canvas canvas, Vector2 screenPosition)
         {
             var pointerData = new PointerEventData(EventSystem.current)
             {
-                position = Input.mousePosition
+                position = screenPosition
             };
             Results.Clear();
             canvas.GetComponent<GraphicRaycaster>().Raycast(pointerData, Results);

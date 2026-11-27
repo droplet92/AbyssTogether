@@ -89,7 +89,7 @@ namespace AbyssTogether.View
             if (!isActive || !isDraggable) return;
 
             rectTransform.anchoredPosition += eventData.delta / canvas.scaleFactor;
-            dropTargets.Follow(canvas, potion.Target);
+            dropTargets.Follow(canvas, eventData.position, potion.Target);
         }
         private void Drop()
         {

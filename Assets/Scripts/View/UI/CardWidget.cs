@@ -190,7 +190,7 @@ namespace AbyssTogether.View
             if (isFrozen || !isDragging) return;
 
             rectTransform.anchoredPosition += eventData.delta / canvas.scaleFactor;
-            dropTargets.Follow(canvas, target);
+            dropTargets.Follow(canvas, eventData.position, target);
         }
         private void Drop()
         {
