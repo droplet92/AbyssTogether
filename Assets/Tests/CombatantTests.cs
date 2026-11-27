@@ -11,7 +11,7 @@ public class CombatantTests
         int? applied = combatant.ChangeHealth(5);
 
         Assert.AreEqual(30, combatant.CurrentHealth);
-        Assert.AreEqual(5, applied);
+        Assert.AreEqual(2, applied);
     }
 
     [Test]

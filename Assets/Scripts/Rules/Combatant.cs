@@ -18,14 +18,14 @@ namespace AbyssTogether.Rules
             Defense = defense;
         }
 
-        // Each change returns the amount to show, or null when the unit is dead. A heal shows its full amount, not only what it restored.
+        // Each change returns the amount actually applied, or null when the unit is dead.
         public int? ChangeHealth(int delta)
         {
             if (IsDead) return null;
 
-            var applied = Math.Min(delta, MaxHealth);
-            CurrentHealth = Math.Min(CurrentHealth + applied, MaxHealth);
-            return applied;
+            var before = CurrentHealth;
+            CurrentHealth = Math.Min(CurrentHealth + delta, MaxHealth);
+            return CurrentHealth - before;
         }
         public int? ChangeAttack(int delta)
         {
