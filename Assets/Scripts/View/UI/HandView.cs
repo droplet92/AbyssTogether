@@ -29,29 +29,8 @@ namespace AbyssTogether.View
 
         public void AddCard(int cardId, CardData data, int value, bool blocked, bool frozen)
         {
-            var card = Instantiate(cardPrefab, transform).GetComponent<CardWidget>();
-            card.transform.localScale = Vector3.one / 2;
-            card.transform.position = deckTransform.position;
-
-            card.SetCardData(data, value);
-            card.EnableDrop(cardId, canDrop, highlight, target => CardDropped?.Invoke(cardId, target));
-            if (blocked)
-                card.Disable();
-
-            var cardRect = card.GetComponent<RectTransform>();
-
-            DOTween.Sequence()
-                .Join(card.transform.DOScale(1f, 0.5f))
-                .Join(card.transform.DOMove(transform.position, 0.5f))
-                .SetEase(Ease.OutQuad)
-                .OnComplete(() =>
-                {
-                    if (frozen)
-                        card.Freeze();
-
-                    handCards.Add(cardRect);
-                    ArrangeHand();
-                });
+            var card = CreateCard(cardId, data, value, blocked);
+            DealToHand(card, frozen);
         }
 
         public void ShowValues(Func<MemberKey, int> valueOf)
@@ -96,6 +75,37 @@ namespace AbyssTogether.View
                 yield return new WaitForSeconds(0.1f);
             }
             handCards.Clear();
+        }
+
+        private CardWidget CreateCard(int cardId, CardData data, int value, bool blocked)
+        {
+            var card = Instantiate(cardPrefab, transform).GetComponent<CardWidget>();
+            card.transform.localScale = Vector3.one / 2;
+            card.transform.position = deckTransform.position;
+
+            card.SetCardData(data, value);
+            card.EnableDrop(cardId, canDrop, highlight, target => CardDropped?.Invoke(cardId, target));
+            if (blocked)
+                card.Disable();
+            return card;
+        }
+
+        // Moves a new card from the deck into the hand; it joins the hand layout when it arrives.
+        private void DealToHand(CardWidget card, bool frozen)
+        {
+            var cardRect = card.GetComponent<RectTransform>();
+            DOTween.Sequence()
+                .Join(card.transform.DOScale(1f, 0.5f))
+                .Join(card.transform.DOMove(transform.position, 0.5f))
+                .SetEase(Ease.OutQuad)
+                .OnComplete(() =>
+                {
+                    if (frozen)
+                        card.Freeze();
+
+                    handCards.Add(cardRect);
+                    ArrangeHand();
+                });
         }
 
         private void ArrangeHand()

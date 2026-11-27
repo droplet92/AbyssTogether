@@ -15,13 +15,7 @@ namespace AbyssTogether.View
 
         public event Action<ScreenModeKey> Changed;
 
-        void Awake()
-        {
-    #if UNITY_WEBGL
-            enabled = false;
-            dropdown.interactable = false;
-    #endif
-        }
+        void Awake() => LockOnWebGL();
         void OnEnable() => StartTrackingLocale();
         void OnDisable() => StopTrackingLocale();
 
@@ -45,6 +39,15 @@ namespace AbyssTogether.View
             foreach (var option in optionStrings)
                 dropdown.options.Add(new TMP_Dropdown.OptionData(option.GetLocalizedString()));
             dropdown.RefreshShownValue();
+        }
+
+        // The browser owns the window size and mode, so these settings cannot apply there.
+        private void LockOnWebGL()
+        {
+    #if UNITY_WEBGL
+            enabled = false;
+            dropdown.interactable = false;
+    #endif
         }
     }
 }

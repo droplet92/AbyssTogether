@@ -58,6 +58,7 @@ namespace AbyssTogether.Rules
         }
 
         private const int DrawsPerTurn = 4;
+        private const int BlockAllDefense = 99;
         private static readonly MemberKey[] Members = { MemberKey.Warrior, MemberKey.Swordsman, MemberKey.Magician, MemberKey.Healer };
         private static readonly MemberKey[] TurnOrder = { MemberKey.Healer, MemberKey.Magician, MemberKey.Swordsman, MemberKey.Warrior };
 
@@ -353,7 +354,7 @@ namespace AbyssTogether.Rules
                     break;
                 case EffectKey.ActionDodgeAttack:
                     Animate(self, Motion.Spell);
-                    ChangeDefense(self, 99);
+                    ChangeDefense(self, BlockAllDefense);
                     break;
                 case EffectKey.ActionDebuffAttack:
                     Animate(self, Motion.Spell);
@@ -396,7 +397,7 @@ namespace AbyssTogether.Rules
                     break;
                 case EffectKey.Gem:
                     Animate(target, Motion.Spell);
-                    ChangeDefense(target, 99);
+                    ChangeDefense(target, BlockAllDefense);
                     break;
                 case EffectKey.Mushroom:
                     Animate(target, Motion.Spell);

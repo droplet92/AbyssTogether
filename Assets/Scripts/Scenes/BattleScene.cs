@@ -45,7 +45,7 @@ namespace AbyssTogether.Scenes
 
         private void ShowStatusBar()
         {
-            ScreenLinks.ShowStatusBar(statusBar, member => session.Team.IsDown(member));
+            ScreenLinks.ShowStatusBar(statusBar, session.Team.IsDown);
             foreach (var slot in statusBar.Potions)
             {
                 slot.EnableDrop(battleScreen.CanDrop, battleScreen.Highlight);
@@ -75,6 +75,22 @@ namespace AbyssTogether.Scenes
 
         private BattleSession.Setup CreateSetup(IReadOnlyList<MonsterData> monsters)
         {
+            return new BattleSession.Setup
+            {
+                Members = CreateMemberSetups(),
+                Player = Party.Instance.PlayerMember,
+                Necklace = Party.Instance.HasItem("Necklace"),
+                Sword = Party.Instance.HasItem("Sword"),
+                Ring = Party.Instance.HasItem("Ring"),
+                MagicBook = Party.Instance.HasItem("MagicBook"),
+                Cards = cards.Select(CreateCardSetup).ToList(),
+                Monsters = monsters.Select(CreateMonsterSetup).ToList(),
+                RandomRange = UnityEngine.Random.Range,
+            };
+        }
+
+        private static List<BattleSession.Setup.Member> CreateMemberSetups()
+        {
             var members = new List<BattleSession.Setup.Member>();
             foreach (MemberKey member in Enum.GetValues(typeof(MemberKey)))
             {
@@ -87,28 +103,20 @@ namespace AbyssTogether.Scenes
                     Defense = data.defense,
                 });
             }
-            return new BattleSession.Setup
+            return members;
+        }
+
+        private static BattleSession.Setup.Card CreateCardSetup(CardData card)
+            => new BattleSession.Setup.Card { Effect = card.Effect, Target = card.Target, Owner = card.owner };
+
+        private static BattleSession.Setup.Monster CreateMonsterSetup(MonsterData monster)
+        {
+            return new BattleSession.Setup.Monster
             {
-                Members = members,
-                Player = Party.Instance.PlayerMember,
-                Necklace = Party.Instance.HasItem("Necklace"),
-                Sword = Party.Instance.HasItem("Sword"),
-                Ring = Party.Instance.HasItem("Ring"),
-                MagicBook = Party.Instance.HasItem("MagicBook"),
-                Cards = cards.Select(card => new BattleSession.Setup.Card
-                {
-                    Effect = card.Effect,
-                    Target = card.Target,
-                    Owner = card.owner,
-                }).ToList(),
-                Monsters = monsters.Select(monster => new BattleSession.Setup.Monster
-                {
-                    Health = monster.health,
-                    Attack = monster.attack,
-                    Defense = monster.defense,
-                    Actions = monster.ActionKeys.ToList(),
-                }).ToList(),
-                RandomRange = UnityEngine.Random.Range,
+                Health = monster.health,
+                Attack = monster.attack,
+                Defense = monster.defense,
+                Actions = monster.ActionKeys.ToList(),
             };
         }
 

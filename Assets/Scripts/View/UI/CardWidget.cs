@@ -50,77 +50,6 @@ namespace AbyssTogether.View
         public void OnDrag(PointerEventData eventData) => FollowPointer(eventData);
         public void OnEndDrag(PointerEventData eventData) => Drop();
 
-        private void Unsubscribe()
-        {
-            if (localizedDescription != null)
-                localizedDescription.StringChanged -= OnDescriptionChanged;
-        }
-
-        private void CacheComponents()
-        {
-            canvas = GetComponentInParent<Canvas>();
-            rectTransform = GetComponent<RectTransform>();
-        }
-
-        private void ZoomIn(PointerEventData eventData)
-        {
-            if (eventData.dragging || isDisplayOnly || !isInHand) return;
-
-            isHovered = true;
-            originSiblingIndex = transform.GetSiblingIndex();
-            transform.SetAsLastSibling();
-
-            DOTween.Sequence()
-                .Join(rectTransform.DOScale(2f, 0.2f))
-                .Join(rectTransform.DOLocalMoveY(360f, 0.2f))
-                .Join(rectTransform.DOLocalRotate(Vector3.zero, 0.2f));
-        }
-        private void ZoomOut(PointerEventData eventData)
-        {
-            if (eventData.dragging || isDisplayOnly || !isHovered) return;
-
-            isHovered = false;
-            transform.SetSiblingIndex(originSiblingIndex);
-
-            DOTween.Sequence()
-                .Join(rectTransform.DOScale(1f, 0.2f))
-                .Join(rectTransform.DOMove(originPosition, 0.2f))
-                .Join(rectTransform.DOAnchorPos(originAnchoredPosition, 0.2f))
-                .Join(rectTransform.DOLocalRotate(originLocalRotation, 0.2f));
-        }
-        private void PickUp(PointerEventData eventData)
-        {
-            if (isFrozen || !isInHand) return;
-
-            isDragging = true;
-            DOTween.Sequence()
-                .Join(rectTransform.DOScale(0.5f, 0.2f))
-                .Join(rectTransform.DOMove(eventData.position, 0))
-                .Join(rectTransform.DOLocalRotate(new Vector3(0, 0, 30f), 0.2f));
-        }
-        private void FollowPointer(PointerEventData eventData)
-        {
-            if (isFrozen || !isDragging) return;
-
-            rectTransform.anchoredPosition += eventData.delta / canvas.scaleFactor;
-            dropTargets.Follow(canvas, target);
-        }
-        private void Drop()
-        {
-            if (!isDragging) return;
-
-            isDragging = false;
-            if (isFrozen)
-            {
-                dropTargets.Release(target);
-                return;
-            }
-
-            if (dropTargets.CanDrop(target))
-                dropped(dropTargets.Release(target));
-            else
-                ReturnToHand();
-        }
         public void ReturnToHand()
         {
             transform.SetSiblingIndex(originSiblingIndex);
@@ -208,6 +137,77 @@ namespace AbyssTogether.View
         // O marks the card to copy, X the card to remove.
         public void SetMarkVisible(bool isCopyMark, bool visible) => (isCopyMark ? O : X).gameObject.SetActive(visible);
 
+        private void Unsubscribe()
+        {
+            if (localizedDescription != null)
+                localizedDescription.StringChanged -= OnDescriptionChanged;
+        }
+
+        private void CacheComponents()
+        {
+            canvas = GetComponentInParent<Canvas>();
+            rectTransform = GetComponent<RectTransform>();
+        }
+
+        private void ZoomIn(PointerEventData eventData)
+        {
+            if (eventData.dragging || isDisplayOnly || !isInHand) return;
+
+            isHovered = true;
+            originSiblingIndex = transform.GetSiblingIndex();
+            transform.SetAsLastSibling();
+
+            DOTween.Sequence()
+                .Join(rectTransform.DOScale(2f, 0.2f))
+                .Join(rectTransform.DOLocalMoveY(360f, 0.2f))
+                .Join(rectTransform.DOLocalRotate(Vector3.zero, 0.2f));
+        }
+        private void ZoomOut(PointerEventData eventData)
+        {
+            if (eventData.dragging || isDisplayOnly || !isHovered) return;
+
+            isHovered = false;
+            transform.SetSiblingIndex(originSiblingIndex);
+
+            DOTween.Sequence()
+                .Join(rectTransform.DOScale(1f, 0.2f))
+                .Join(rectTransform.DOMove(originPosition, 0.2f))
+                .Join(rectTransform.DOAnchorPos(originAnchoredPosition, 0.2f))
+                .Join(rectTransform.DOLocalRotate(originLocalRotation, 0.2f));
+        }
+        private void PickUp(PointerEventData eventData)
+        {
+            if (isFrozen || !isInHand) return;
+
+            isDragging = true;
+            DOTween.Sequence()
+                .Join(rectTransform.DOScale(0.5f, 0.2f))
+                .Join(rectTransform.DOMove(eventData.position, 0))
+                .Join(rectTransform.DOLocalRotate(new Vector3(0, 0, 30f), 0.2f));
+        }
+        private void FollowPointer(PointerEventData eventData)
+        {
+            if (isFrozen || !isDragging) return;
+
+            rectTransform.anchoredPosition += eventData.delta / canvas.scaleFactor;
+            dropTargets.Follow(canvas, target);
+        }
+        private void Drop()
+        {
+            if (!isDragging) return;
+
+            isDragging = false;
+            if (isFrozen)
+            {
+                dropTargets.Release(target);
+                return;
+            }
+
+            if (dropTargets.CanDrop(target))
+                dropped(dropTargets.Release(target));
+            else
+                ReturnToHand();
+        }
         private static void AddTrigger(EventTrigger eventTrigger, EventTriggerType type, Action action)
         {
             var entry = new EventTrigger.Entry { eventID = type };

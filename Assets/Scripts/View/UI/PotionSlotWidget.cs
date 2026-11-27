@@ -47,6 +47,17 @@ namespace AbyssTogether.View
         public void OnDrag(PointerEventData eventData) => FollowPointer(eventData);
         public void OnEndDrag(PointerEventData eventData) => Drop();
 
+        public void Show(PotionData potion)
+        {
+            if (potion == null) return;
+
+            isActive = true;
+            image.color = ColorService.Get(ColorKey.TintIcon);
+
+            this.potion = potion;
+            image.sprite = potion.potionImage;
+        }
+
         private void ShowTooltip(PointerEventData eventData)
         {
             if (!isActive || eventData.dragging) return;
@@ -112,17 +123,6 @@ namespace AbyssTogether.View
                 .Join(transform.DOLocalRotateQuaternion(originLocalRotation, 0.1f))
                 .SetEase(Ease.OutQuad)
                 .OnComplete(() => LayoutRebuilder.ForceRebuildLayoutImmediate(statusBar));
-        }
-
-        public void Show(PotionData potion)
-        {
-            if (potion == null) return;
-
-            isActive = true;
-            image.color = ColorService.Get(ColorKey.TintIcon);
-
-            this.potion = potion;
-            image.sprite = potion.potionImage;
         }
     }
 }

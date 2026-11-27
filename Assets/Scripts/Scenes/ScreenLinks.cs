@@ -4,6 +4,7 @@ using AbyssTogether.Definitions;
 using AbyssTogether.Keys;
 using AbyssTogether.Progress;
 using AbyssTogether.View;
+using UnityEngine;
 
 namespace AbyssTogether.Scenes
 {
@@ -11,41 +12,46 @@ namespace AbyssTogether.Scenes
     {
         public static void ConnectSettings(SettingsScreen screen)
         {
-            screen.Opened += () => screen.Show(new SettingsScreen.Values
-            {
-                Language = Settings.Instance.Language,
-                ScreenMode = Settings.Instance.ScreenMode,
-                Resolution = Settings.Instance.Resolution,
-                MasterVolume = Settings.Instance.MasterVolume,
-                BgmVolume = Settings.Instance.BgmVolume,
-                SfxVolume = Settings.Instance.SfxVolume,
-            });
-            screen.LanguageChanged += value => Settings.Instance.Language = value;
-            screen.ScreenModeChanged += value => Settings.Instance.ScreenMode = value;
-            screen.ResolutionChanged += value => Settings.Instance.Resolution = value;
-            screen.MasterVolumeChanged += value => Settings.Instance.MasterVolume = value;
-            screen.BgmVolumeChanged += value => Settings.Instance.BgmVolume = value;
-            screen.SfxVolumeChanged += value => Settings.Instance.SfxVolume = value;
+            screen.Opened += () => screen.Show(SavedSettings());
+            screen.LanguageChanged += Settings.Instance.ChangeLanguage;
+            screen.ScreenModeChanged += Settings.Instance.ChangeScreenMode;
+            screen.ResolutionChanged += Settings.Instance.ChangeResolution;
+            screen.MasterVolumeChanged += Settings.Instance.ChangeMasterVolume;
+            screen.BgmVolumeChanged += Settings.Instance.ChangeBgmVolume;
+            screen.SfxVolumeChanged += Settings.Instance.ChangeSfxVolume;
         }
 
         public static void ConnectStatusBar(StatusBarView bar, SettingsScreen settings, DeckPanelView deck)
         {
             bar.Initialize();
-            bar.SettingsRequested += () => settings.gameObject.SetActive(!settings.gameObject.activeSelf);
-            bar.DeckRequested += () => deck.gameObject.SetActive(!deck.gameObject.activeSelf);
-            bar.BackRequested += () =>
-            {
-                if (deck.gameObject.activeSelf)
-                    deck.Close();
-                else if (settings.gameObject.activeSelf)
-                    settings.Cancel();
-            };
+            bar.SettingsRequested += () => Toggle(settings.gameObject);
+            bar.DeckRequested += () => Toggle(deck.gameObject);
+            bar.BackRequested += () => CloseTopPanel(deck, settings);
         }
 
         public static void ShowStatusBar(StatusBarView bar, Func<MemberKey, bool> isDown)
         {
             ShowItemSlots(bar, isDown);
             ShowPotionSlots(bar);
+        }
+
+        public static void GivePotion(RewardPanelView reward, StatusBarView bar)
+        {
+            var potion = ContentService.Instance.PickPotion();
+            var slot = Party.Instance.AddPotion(potion.name);
+
+            reward.ShowPotion(potion, discarded: slot == 0);
+            if (slot != 0)
+                bar.Potions.First(p => p.Slot == slot).Show(potion);
+        }
+
+        public static void GiveItem(RewardPanelView reward, StatusBarView bar)
+        {
+            var item = ContentService.Instance.PickEquipment();
+            var alreadyOwned = Party.Instance.AddItem(item.name);
+
+            reward.ShowItem(item, alreadyOwned);
+            bar.Items.First(slot => slot.ItemName == item.name).Show(item);
         }
 
         private static void ShowItemSlots(StatusBarView bar, Func<MemberKey, bool> isDown)
@@ -74,23 +80,27 @@ namespace AbyssTogether.Scenes
             }
         }
 
-        public static void GivePotion(RewardPanelView reward, StatusBarView bar)
+        private static SettingsScreen.Values SavedSettings()
         {
-            var potion = ContentService.Instance.PickPotion();
-            var slot = Party.Instance.AddPotion(potion.name);
-
-            reward.ShowPotion(potion, discarded: slot == 0);
-            if (slot != 0)
-                bar.Potions.First(p => p.Slot == slot).Show(potion);
+            return new SettingsScreen.Values
+            {
+                Language = Settings.Instance.Language,
+                ScreenMode = Settings.Instance.ScreenMode,
+                Resolution = Settings.Instance.Resolution,
+                MasterVolume = Settings.Instance.MasterVolume,
+                BgmVolume = Settings.Instance.BgmVolume,
+                SfxVolume = Settings.Instance.SfxVolume,
+            };
         }
 
-        public static void GiveItem(RewardPanelView reward, StatusBarView bar)
-        {
-            var item = ContentService.Instance.PickEquipment();
-            var alreadyOwned = Party.Instance.AddItem(item.name);
+        private static void Toggle(GameObject panel) => panel.SetActive(!panel.activeSelf);
 
-            reward.ShowItem(item, alreadyOwned);
-            bar.Items.First(slot => slot.ItemName == item.name).Show(item);
+        private static void CloseTopPanel(DeckPanelView deck, SettingsScreen settings)
+        {
+            if (deck.gameObject.activeSelf)
+                deck.Close();
+            else if (settings.gameObject.activeSelf)
+                settings.Cancel();
         }
 
         private static PotionData FindPotion(int slot)

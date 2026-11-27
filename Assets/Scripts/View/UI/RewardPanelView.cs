@@ -21,13 +21,7 @@ namespace AbyssTogether.View
         private LocalizedString localizedDescription;
         private LocalizedString localizedNotice;
 
-        void OnDestroy()
-        {
-            if (localizedDescription != null)
-                localizedDescription.StringChanged -= OnDescriptionChanged;
-
-            HideNotice();
-        }
+        void OnDestroy() => Unsubscribe();
 
         public void AddConfirmListener(Action action) => okButton.onClick.AddListener(() => action());
         public void ShowPotion(PotionData potion, bool discarded)
@@ -53,6 +47,14 @@ namespace AbyssTogether.View
             HideNotice();
             if (alreadyOwned)
                 ShowNotice(itemOwnedNotice);
+        }
+
+        private void Unsubscribe()
+        {
+            if (localizedDescription != null)
+                localizedDescription.StringChanged -= OnDescriptionChanged;
+
+            HideNotice();
         }
 
         private void ShowDescription(LocalizedString text)

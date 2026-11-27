@@ -60,14 +60,23 @@ namespace AbyssTogether.Rules
         public int Attack { get; }
         public int Defense { get; }
         public int HealerAttack { get; }
-        public BonusChanged(int attack, int defense, int healerAttack) { Attack = attack; Defense = defense; HealerAttack = healerAttack; }
+        public BonusChanged(int attack, int defense, int healerAttack)
+        {
+            Attack = attack;
+            Defense = defense;
+            HealerAttack = healerAttack;
+        }
     }
 
     public sealed class Animated : BattleEvent
     {
         public CombatantId Who { get; }
         public Motion Motion { get; }
-        public Animated(CombatantId who, Motion motion) { Who = who; Motion = motion; }
+        public Animated(CombatantId who, Motion motion)
+        {
+            Who = who;
+            Motion = motion;
+        }
     }
 
     public sealed class HealthChanged : BattleEvent
@@ -76,7 +85,13 @@ namespace AbyssTogether.Rules
         public int Delta { get; }
         public int Health { get; }
         public int MaxHealth { get; }
-        public HealthChanged(CombatantId who, int delta, int health, int maxHealth) { Who = who; Delta = delta; Health = health; MaxHealth = maxHealth; }
+        public HealthChanged(CombatantId who, int delta, int health, int maxHealth)
+        {
+            Who = who;
+            Delta = delta;
+            Health = health;
+            MaxHealth = maxHealth;
+        }
     }
 
     public sealed class AttackChanged : BattleEvent
@@ -84,7 +99,12 @@ namespace AbyssTogether.Rules
         public CombatantId Who { get; }
         public int Delta { get; }
         public int Attack { get; }
-        public AttackChanged(CombatantId who, int delta, int attack) { Who = who; Delta = delta; Attack = attack; }
+        public AttackChanged(CombatantId who, int delta, int attack)
+        {
+            Who = who;
+            Delta = delta;
+            Attack = attack;
+        }
     }
 
     public sealed class DefenseChanged : BattleEvent
@@ -92,7 +112,12 @@ namespace AbyssTogether.Rules
         public CombatantId Who { get; }
         public int Delta { get; }
         public int Defense { get; }
-        public DefenseChanged(CombatantId who, int delta, int defense) { Who = who; Delta = delta; Defense = defense; }
+        public DefenseChanged(CombatantId who, int delta, int defense)
+        {
+            Who = who;
+            Delta = delta;
+            Defense = defense;
+        }
     }
 
     public sealed class CardDrawn : BattleEvent
@@ -113,7 +138,11 @@ namespace AbyssTogether.Rules
     {
         public int Enemy { get; }
         public EffectKey NextAction { get; }
-        public EnemyActed(int enemy, EffectKey nextAction) { Enemy = enemy; NextAction = nextAction; }
+        public EnemyActed(int enemy, EffectKey nextAction)
+        {
+            Enemy = enemy;
+            NextAction = nextAction;
+        }
     }
 
     public sealed class EnemyTurnEnded : BattleEvent

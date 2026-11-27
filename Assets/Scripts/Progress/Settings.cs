@@ -21,35 +21,48 @@ namespace AbyssTogether.Progress
             this.service = service;
         }
 
-        public LanguageKey Language
+        public LanguageKey Language => (LanguageKey)save.GetInt("Language", (int)LanguageKey.English);
+        public ScreenModeKey ScreenMode => (ScreenModeKey)save.GetInt("ScreenMode", (int)ScreenModeKey.FullScreenWindow);
+        public ResolutionKey Resolution => (ResolutionKey)save.GetInt("ScreenResolution", (int)ResolutionKey.FullHD);
+        public float MasterVolume => save.GetFloat("MasterVolume", 1f);
+        public float BgmVolume => save.GetFloat("BGMVolume", 1f);
+        public float SfxVolume => save.GetFloat("SFXVolume", 1f);
+
+        // Each change saves the value and applies it to the game right away.
+        public void ChangeLanguage(LanguageKey value)
         {
-            get => (LanguageKey)save.GetInt("Language", (int)LanguageKey.English);
-            set { save.SetInt("Language", (int)value); service.ApplyLanguage(value); }
+            save.SetInt("Language", (int)value);
+            service.ApplyLanguage(value);
         }
-        public ScreenModeKey ScreenMode
+
+        public void ChangeScreenMode(ScreenModeKey value)
         {
-            get => (ScreenModeKey)save.GetInt("ScreenMode", (int)ScreenModeKey.FullScreenWindow);
-            set { save.SetInt("ScreenMode", (int)value); service.ApplyScreenMode(value); }
+            save.SetInt("ScreenMode", (int)value);
+            service.ApplyScreenMode(value);
         }
-        public ResolutionKey Resolution
+
+        public void ChangeResolution(ResolutionKey value)
         {
-            get => (ResolutionKey)save.GetInt("ScreenResolution", (int)ResolutionKey.FullHD);
-            set { save.SetInt("ScreenResolution", (int)value); service.ApplyResolution(value); }
+            save.SetInt("ScreenResolution", (int)value);
+            service.ApplyResolution(value);
         }
-        public float MasterVolume
+
+        public void ChangeMasterVolume(float value)
         {
-            get => save.GetFloat("MasterVolume", 1f);
-            set { save.SetFloat("MasterVolume", value); service.ApplyMasterVolume(value); }
+            save.SetFloat("MasterVolume", value);
+            service.ApplyMasterVolume(value);
         }
-        public float BgmVolume
+
+        public void ChangeBgmVolume(float value)
         {
-            get => save.GetFloat("BGMVolume", 1f);
-            set { save.SetFloat("BGMVolume", value); service.ApplyBgmVolume(value); }
+            save.SetFloat("BGMVolume", value);
+            service.ApplyBgmVolume(value);
         }
-        public float SfxVolume
+
+        public void ChangeSfxVolume(float value)
         {
-            get => save.GetFloat("SFXVolume", 1f);
-            set { save.SetFloat("SFXVolume", value); service.ApplySfxVolume(value); }
+            save.SetFloat("SFXVolume", value);
+            service.ApplySfxVolume(value);
         }
 
         public void ApplyAll()

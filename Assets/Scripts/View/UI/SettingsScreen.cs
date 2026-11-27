@@ -37,6 +37,15 @@ namespace AbyssTogether.View
         void Awake() => ConnectControls();
         void OnEnable() => Opened?.Invoke();
 
+        public void Show(Values values)
+        {
+            shown = values;
+            languageSetting.Show(values.Language);
+            screenModeSetting.Show(values.ScreenMode);
+            screenResolutionSetting.Show(values.Resolution);
+            volumeSettings.Show(values.MasterVolume, values.BgmVolume, values.SfxVolume);
+        }
+
         private void ConnectControls()
         {
             okButton.onClick.AddListener(Confirm);
@@ -50,26 +59,22 @@ namespace AbyssTogether.View
             volumeSettings.SfxChanged += value => SfxVolumeChanged?.Invoke(value);
         }
 
-        public void Show(Values values)
-        {
-            shown = values;
-            languageSetting.Show(values.Language);
-            screenModeSetting.Show(values.ScreenMode);
-            screenResolutionSetting.Show(values.Resolution);
-            volumeSettings.Show(values.MasterVolume, values.BgmVolume, values.SfxVolume);
-        }
-
         private void Confirm() => gameObject.SetActive(false);
         public void Cancel()
         {
             Show(shown);
-            LanguageChanged?.Invoke(shown.Language);
-            ScreenModeChanged?.Invoke(shown.ScreenMode);
-            ResolutionChanged?.Invoke(shown.Resolution);
-            MasterVolumeChanged?.Invoke(shown.MasterVolume);
-            BgmVolumeChanged?.Invoke(shown.BgmVolume);
-            SfxVolumeChanged?.Invoke(shown.SfxVolume);
+            RequestChange(shown);
             gameObject.SetActive(false);
+        }
+
+        private void RequestChange(Values values)
+        {
+            LanguageChanged?.Invoke(values.Language);
+            ScreenModeChanged?.Invoke(values.ScreenMode);
+            ResolutionChanged?.Invoke(values.Resolution);
+            MasterVolumeChanged?.Invoke(values.MasterVolume);
+            BgmVolumeChanged?.Invoke(values.BgmVolume);
+            SfxVolumeChanged?.Invoke(values.SfxVolume);
         }
     }
 }

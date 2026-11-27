@@ -25,15 +25,9 @@ namespace AbyssTogether.View
 
         public void Show(int level)
         {
-            for (var i = 0; i < level - 1; i++)
-                levels[i].GetComponent<SpriteRenderer>().color = ColorService.Get(ColorKey.StateInactive);
-
-            for (var i = level; i < levels.Count; i++)
-                levels[i].SetActive(false);
-
-            currentNode = levels[level - 1].transform;
-            currentNodeScale = currentNode.localScale;
-
+            DimClearedLevels(level);
+            HideLevelsAhead(level);
+            SelectCurrentNode(level);
             MoveCartDestination(level);
         }
 
@@ -49,6 +43,24 @@ namespace AbyssTogether.View
 
             if (hovered && Input.GetMouseButtonUp(0))
                 NodeClicked?.Invoke();
+        }
+
+        private void DimClearedLevels(int level)
+        {
+            for (var i = 0; i < level - 1; i++)
+                levels[i].GetComponent<SpriteRenderer>().color = ColorService.Get(ColorKey.StateInactive);
+        }
+
+        private void HideLevelsAhead(int level)
+        {
+            for (var i = level; i < levels.Count; i++)
+                levels[i].SetActive(false);
+        }
+
+        private void SelectCurrentNode(int level)
+        {
+            currentNode = levels[level - 1].transform;
+            currentNodeScale = currentNode.localScale;
         }
 
         private void MoveCartDestination(int level)

@@ -10,6 +10,7 @@ namespace AbyssTogether.Progress
     public class Party
     {
         private const int PotionSlotCount = 3;
+        private static readonly int MemberCount = Enum.GetValues(typeof(MemberKey)).Length;
 
         public static Party Instance { get; private set; }
 
@@ -40,7 +41,7 @@ namespace AbyssTogether.Progress
             get => save.GetInt("PlayerCharacter");
             set => save.SetInt("PlayerCharacter", value);
         }
-        public MemberKey PlayerMember => (MemberKey)(4 - PlayerCharacter);
+        public MemberKey PlayerMember => (MemberKey)(MemberCount - PlayerCharacter);
 
         public int GetHealth(MemberKey member) => save.GetInt($"Hp{member}");
         public int GetHealth(MemberKey member, int defaultValue) => save.GetInt($"Hp{member}", defaultValue);
@@ -82,6 +83,24 @@ namespace AbyssTogether.Progress
             return ResetDeck();
         }
 
+        public List<CardData> DeckCards() => LoadDeck().Select(content.FindCard).ToList();
+        public void SaveDeck(List<string> cards)
+            => save.SetString("Deck", JsonUtility.ToJson(new DeckJson { cards = cards }));
+
+        public void StartNew()
+        {
+            save.SetString("Deck", null);
+
+            foreach (MemberKey member in Enum.GetValues(typeof(MemberKey)))
+                SetHealth(member, MaxHealth(member));
+
+            foreach (var item in content.Equipments)
+                SetItem(item.name, false);
+
+            for (var slot = 1; slot <= PotionSlotCount; slot++)
+                SetPotion(slot, null);
+        }
+
         private List<string> ResetDeck()
         {
             var deck = content.StartingDeck.Select(card => card.name).ToList();
@@ -100,23 +119,6 @@ namespace AbyssTogether.Progress
                 deck = null;
             }
             return deck != null;
-        }
-        public List<CardData> DeckCards() => LoadDeck().Select(content.FindCard).ToList();
-        public void SaveDeck(List<string> cards)
-            => save.SetString("Deck", JsonUtility.ToJson(new DeckJson { cards = cards }));
-
-        public void StartNew()
-        {
-            save.SetString("Deck", null);
-
-            foreach (MemberKey member in Enum.GetValues(typeof(MemberKey)))
-                SetHealth(member, MaxHealth(member));
-
-            foreach (var item in content.Equipments)
-                SetItem(item.name, false);
-
-            for (var slot = 1; slot <= PotionSlotCount; slot++)
-                SetPotion(slot, null);
         }
     }
 }

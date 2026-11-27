@@ -15,14 +15,6 @@ namespace AbyssTogether.View
 
         void Awake() => Register();
 
-        private void Register()
-        {
-            if (Instance != null) throw new System.InvalidOperationException("ColorService is already registered.");
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
-            foreach (var row in table.Items) colors[row.key] = row.value;
-        }
-
         public static Color Get(ColorKey color)
         {
             if (TryFind(color, out var value)) return value;
@@ -35,6 +27,14 @@ namespace AbyssTogether.View
             var value = Get(color);
             value.a = alpha;
             return value;
+        }
+
+        private void Register()
+        {
+            if (Instance != null) throw new System.InvalidOperationException("ColorService is already registered.");
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+            foreach (var row in table.Items) colors[row.key] = row.value;
         }
 
 #if UNITY_EDITOR
