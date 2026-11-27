@@ -16,6 +16,7 @@ namespace AbyssTogether.Rules
         {
             Combatant = combatant;
             this.actions = actions.ToList();
+            if (this.actions.Count == 0) throw new ArgumentException("An enemy needs at least one action.", nameof(actions));
         }
 
         public EffectKey TakeAction()

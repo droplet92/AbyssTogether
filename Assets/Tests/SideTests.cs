@@ -72,4 +72,10 @@ public class SideTests
 
         Assert.IsNull(new Enemies(new Enemy[0]).PickTarget(team.IsDown, (min, max) => 0));
     }
+
+    [Test]
+    public void Enemy_WithoutActions_IsRejected()
+    {
+        Assert.Throws<System.ArgumentException>(() => new Enemy(new Combatant(10, 10, 1, 0), new EffectKey[0]));
+    }
 }

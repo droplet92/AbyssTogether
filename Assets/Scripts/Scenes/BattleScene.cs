@@ -244,6 +244,7 @@ namespace AbyssTogether.Scenes
                 case Motion.Attack: view.AnimateAttack(); break;
                 case Motion.Spell: view.AnimateSpell(); break;
                 case Motion.Hit: view.AnimateHit(); break;
+                default: throw new ArgumentOutOfRangeException(nameof(motion), motion, null);
             }
         }
 

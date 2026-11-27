@@ -216,4 +216,14 @@ public class BattleSessionTests
 
         Assert.AreNotEqual(BattleSession.State.Fighting, session.Status);
     }
+
+    [Test]
+    public void UsePotion_WithACardEffect_IsRejected()
+    {
+        var session = new BattleSession(NewSetup(First, Monster(50, 1, EffectKey.ActionAttack)));
+        session.Begin();
+
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            session.UsePotion(EffectKey.Attack, TargetKey.Monster, CombatantId.Enemy(0)));
+    }
 }

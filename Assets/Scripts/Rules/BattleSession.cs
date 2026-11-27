@@ -312,6 +312,8 @@ namespace AbyssTogether.Rules
                     }
                     break;
                 }
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(effect), effect, "Not a card effect.");
             }
             RefreshBonus();
         }
@@ -372,6 +374,8 @@ namespace AbyssTogether.Rules
                     foreach (var member in Members)
                         Animate(CombatantId.Member(member), Motion.Hit);
                     break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(action), action, "Not an enemy action.");
             }
             RefreshBonus();
         }
@@ -402,6 +406,8 @@ namespace AbyssTogether.Rules
                     Animate(target, Motion.Hit);
                     ChangeAttack(target, -2);
                     break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(potion), potion, "Not a potion effect.");
             }
             RefreshBonus();
         }

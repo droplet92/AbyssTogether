@@ -58,6 +58,7 @@ namespace AbyssTogether.Progress
             {
                 case SoundKey.Click: clickSound.Play(); break;
                 case SoundKey.Focus: focusSound.Play(); break;
+                default: Debug.LogError($"No sound for {sound}"); break;
             }
         }
 
