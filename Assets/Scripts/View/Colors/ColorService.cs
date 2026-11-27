@@ -43,6 +43,7 @@ namespace AbyssTogether.View
 #if UNITY_EDITOR
             // Inspector previews and editor tools run without the bootstrap scene.
             var guids = UnityEditor.AssetDatabase.FindAssets("t:ColorTable");
+            if (guids.Length == 0) throw new System.InvalidOperationException("The project has no ColorTable asset.");
             var table = UnityEditor.AssetDatabase.LoadAssetAtPath<ColorTable>(UnityEditor.AssetDatabase.GUIDToAssetPath(guids[0]));
             foreach (var row in table.Items)
             {

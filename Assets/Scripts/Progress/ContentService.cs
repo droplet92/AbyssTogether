@@ -33,7 +33,12 @@ namespace AbyssTogether.Progress
 
         public IReadOnlyList<CardData> StartingDeck => cardTable.StartingDeck;
         public IReadOnlyList<EquipmentData> Equipments => equipmentTable.Items;
-        public LevelData FindLevel(int level) => levelTable.Items[level - 1];
+        public LevelData FindLevel(int level)
+        {
+            if (level < 1 || level > LastLevel)
+                throw new System.ArgumentOutOfRangeException(nameof(level), level, $"Levels run from 1 to {LastLevel}.");
+            return levelTable.Items[level - 1];
+        }
         public int LastLevel => levelTable.Items.Count;
 
         public EquipmentData PickEquipment() => PickRandom(equipmentTable.Items);
