@@ -37,15 +37,25 @@ namespace AbyssTogether.View
             return value;
         }
 
+#if UNITY_EDITOR
+        private static ColorTable editorTable;
+
+        private static ColorTable LoadEditorTable()
+        {
+            var guids = UnityEditor.AssetDatabase.FindAssets("t:ColorTable");
+            if (guids.Length == 0) throw new System.InvalidOperationException("The project has no ColorTable asset.");
+            return UnityEditor.AssetDatabase.LoadAssetAtPath<ColorTable>(UnityEditor.AssetDatabase.GUIDToAssetPath(guids[0]));
+        }
+#endif
+
         private static bool TryFind(ColorKey color, out Color value)
         {
             if (Instance != null) return Instance.colors.TryGetValue(color, out value);
 #if UNITY_EDITOR
             // Inspector previews and editor tools run without the bootstrap scene.
-            var guids = UnityEditor.AssetDatabase.FindAssets("t:ColorTable");
-            if (guids.Length == 0) throw new System.InvalidOperationException("The project has no ColorTable asset.");
-            var table = UnityEditor.AssetDatabase.LoadAssetAtPath<ColorTable>(UnityEditor.AssetDatabase.GUIDToAssetPath(guids[0]));
-            foreach (var row in table.Items)
+            if (editorTable == null)
+                editorTable = LoadEditorTable();
+            foreach (var row in editorTable.Items)
             {
                 if (row.key != color) continue;
                 value = row.value;
