@@ -56,7 +56,7 @@ namespace AbyssTogether.Editor
         {
             var newFontAsset = CreateFontAsset(fontAsset, characters);
             CopyAtlas(from: newFontAsset, to: fontAsset);
-            Object.DestroyImmediate(newFontAsset);
+            DestroyTemporary(newFontAsset);
         }
 
         private static TMP_FontAsset CreateFontAsset(TMP_FontAsset template, IEnumerable<char> characters)
@@ -68,8 +68,18 @@ namespace AbyssTogether.Editor
                 var fontAsset = TMP_FontAsset.CreateFontAsset(sourceFont, template.faceInfo.pointSize, template.atlasPadding, template.atlasRenderMode, size, size, AtlasPopulationMode.Dynamic, false);
                 if (fontAsset.TryAddCharacters(text, out var missing) || string.IsNullOrEmpty(missing))
                     return fontAsset;
+
+                DestroyTemporary(fontAsset);
             }
             throw new System.InvalidOperationException($"{sourceFont.name}: characters do not fit in a 4096 atlas");
+        }
+
+        // A font asset made in memory owns its atlas texture and material, which must go with it.
+        private static void DestroyTemporary(TMP_FontAsset fontAsset)
+        {
+            Object.DestroyImmediate(fontAsset.material);
+            Object.DestroyImmediate(fontAsset.atlasTexture);
+            Object.DestroyImmediate(fontAsset);
         }
 
         private static void CopyAtlas(TMP_FontAsset from, TMP_FontAsset to)
