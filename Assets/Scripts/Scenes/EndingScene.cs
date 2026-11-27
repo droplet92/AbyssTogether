@@ -26,8 +26,13 @@ namespace AbyssTogether.Scenes
 
         private void ShowEscapeTime()
         {
-            var startTime = new DateTime(long.Parse(RunProgress.Instance.StartTime), DateTimeKind.Utc);
-            var elapsed = DateTime.UtcNow - startTime;
+            if (!long.TryParse(RunProgress.Instance.StartTime, out var startTicks))
+            {
+                Debug.LogWarning("The run has no start time, so the escape time is unknown.");
+                escapeTime.text = "--:--";
+                return;
+            }
+            var elapsed = DateTime.UtcNow - new DateTime(startTicks, DateTimeKind.Utc);
             escapeTime.text = $"{(int)elapsed.TotalMinutes}:{elapsed.Seconds:D2}";
         }
 

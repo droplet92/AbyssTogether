@@ -74,13 +74,32 @@ namespace AbyssTogether.Progress
         public List<string> LoadDeck()
         {
             var data = save.GetString("Deck");
-            if (data.Length == 0)
+            if (data.Length == 0) return ResetDeck();
+
+            if (TryReadDeck(data, out var deck)) return deck;
+
+            Debug.LogError($"Saved deck is broken, starting over with the starting deck: {data}");
+            return ResetDeck();
+        }
+
+        private List<string> ResetDeck()
+        {
+            var deck = content.StartingDeck.Select(card => card.name).ToList();
+            SaveDeck(deck);
+            return deck;
+        }
+
+        private static bool TryReadDeck(string data, out List<string> deck)
+        {
+            try
             {
-                var deck = content.StartingDeck.Select(card => card.name).ToList();
-                SaveDeck(deck);
-                return deck;
+                deck = JsonUtility.FromJson<DeckJson>(data)?.cards;
             }
-            return JsonUtility.FromJson<DeckJson>(data).cards;
+            catch (ArgumentException)
+            {
+                deck = null;
+            }
+            return deck != null;
         }
         public List<CardData> DeckCards() => LoadDeck().Select(content.FindCard).ToList();
         public void SaveDeck(List<string> cards)
