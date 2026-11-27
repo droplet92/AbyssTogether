@@ -19,6 +19,7 @@ namespace AbyssTogether.View
         public event Action Finished;
 
         private bool isStarted = false;
+        private bool isFinished = false;
         private int startFrame;
 
 #if UNITY_WEBGL && !UNITY_EDITOR
@@ -83,6 +84,9 @@ namespace AbyssTogether.View
         }
         private void Finish()
         {
+            if (isFinished) return;
+
+            isFinished = true;
             HideStartPrompt();
             introPlayer.gameObject.SetActive(false);
             Finished?.Invoke();
