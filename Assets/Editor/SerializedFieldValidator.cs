@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
@@ -11,39 +12,34 @@ public class SerializedFieldValidator : IProcessSceneWithReport
 {
     public int callbackOrder => 0;
 
+    public void OnProcessScene(Scene scene, BuildReport report) => Validate(scene);
+
     private const BindingFlags DeclaredInstanceFields =
         BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
 
-    public void OnProcessScene(Scene scene, BuildReport report)
+    private static void Validate(Scene scene)
     {
-        var issues = ValidateScene(scene).ToList();
-        if (issues.Count == 0) return;
+        var unassigned = FindUnassigned(scene);
+        if (!unassigned.Any()) return;
 
-        if (report == null)
-        {
-            foreach (var issue in issues)
-                Debug.LogError(issue);
-            return;
-        }
-        throw new BuildFailedException($"Unassigned serialized fields:\n{string.Join("\n", issues)}");
+        if (BuildPipeline.isBuildingPlayer) throw new BuildFailedException(Describe(unassigned));
+        Debug.LogError(Describe(unassigned));
     }
 
-    private static IEnumerable<string> ValidateScene(Scene scene)
+    private static IReadOnlyList<(MonoBehaviour component, string fieldName)> FindUnassigned(Scene scene)
     {
         return scene.GetRootGameObjects()
             .SelectMany(root => root.GetComponentsInChildren<MonoBehaviour>(true))
-            .SelectMany(component => ValidateComponent(component, scene.path));
+            .Where(component => component != null && IsProjectScript(component.GetType()))
+            .SelectMany(component => UnassignedFields(component).Select(fieldName => (component, fieldName)))
+            .ToList();
     }
 
-    private static IEnumerable<string> ValidateComponent(MonoBehaviour component, string context)
+    private static string Describe(IEnumerable<(MonoBehaviour component, string fieldName)> unassigned)
     {
-        if (component == null || !IsProjectScript(component.GetType()))
-            return Enumerable.Empty<string>();
-
-        var location = $"{context}: {GetPath(component.transform)}";
-        var typeName = component.GetType().Name;
-        return UnassignedFields(component)
-            .Select(name => $"{location} ({typeName}.{name}) is not assigned");
+        const string header = "Unassigned serialized fields:";
+        return header + "\n" + string.Join("\n", unassigned.Select(u =>
+            $"{u.component.gameObject.scene.path}: {GetPath(u.component.transform)} ({u.component.GetType().Name}.{u.fieldName})"));
     }
 
     private static bool IsProjectScript(System.Type type)

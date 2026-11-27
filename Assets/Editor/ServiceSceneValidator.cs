@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
@@ -10,6 +11,8 @@ public class ServiceSceneValidator : IProcessSceneWithReport
 {
     public int callbackOrder => 0;
 
+    public void OnProcessScene(Scene scene, BuildReport report) => Validate(scene);
+
     private const string BootstrapPath = "Assets/Scenes/0_BootstrapScene.unity";
 
     private static readonly Type[] Services =
@@ -17,27 +20,28 @@ public class ServiceSceneValidator : IProcessSceneWithReport
         typeof(ContentService), typeof(ColorService), typeof(AudioService), typeof(SceneService), typeof(SettingsService),
     };
 
-    public void OnProcessScene(Scene scene, BuildReport report)
+    private static void Validate(Scene scene)
     {
-        // In play mode the services have already left the bootstrap scene for DontDestroyOnLoad.
-        if (report == null) return;
+        // Play mode would fail: the services have already moved to DontDestroyOnLoad.
+        if (!BuildPipeline.isBuildingPlayer) return;
 
-        var issues = Validate(scene).ToList();
-        if (issues.Count == 0) return;
-        throw new BuildFailedException($"Services in the wrong place:\n{string.Join("\n", issues)}");
+        var misplaced = FindMisplaced(scene);
+        if (misplaced.Any()) throw new BuildFailedException(Describe(scene, misplaced));
     }
 
-    private static IEnumerable<string> Validate(Scene scene)
+    private static IReadOnlyList<(Type service, int count, int expected)> FindMisplaced(Scene scene)
     {
-        bool isBootstrap = scene.path == BootstrapPath;
+        int expected = scene.path == BootstrapPath ? 1 : 0;
         var components = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<MonoBehaviour>(true)).ToList();
+        return Services
+            .Select(service => (service, count: components.Count(c => c != null && c.GetType() == service), expected))
+            .Where(result => result.count != result.expected)
+            .ToList();
+    }
 
-        foreach (var service in Services)
-        {
-            int count = components.Count(c => c != null && c.GetType() == service);
-            int expected = isBootstrap ? 1 : 0;
-            if (count != expected)
-                yield return $"{scene.path}: {count} {service.Name}, expected {expected}";
-        }
+    private static string Describe(Scene scene, IEnumerable<(Type service, int count, int expected)> misplaced)
+    {
+        const string header = "Services in the wrong place:";
+        return header + "\n" + string.Join("\n", misplaced.Select(m => $"{scene.path}: {m.count} {m.service.Name}, expected {m.expected}"));
     }
 }
