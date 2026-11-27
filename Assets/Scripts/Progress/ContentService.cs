@@ -5,10 +5,8 @@ using UnityEngine;
 
 namespace AbyssTogether.Progress
 {
-    public class ContentService : MonoBehaviour
+    public class ContentService : Service<ContentService>
     {
-        public static ContentService Instance { get; private set; }
-
         [SerializeField] private CardTable cardTable;
         [SerializeField] private EquipmentTable equipmentTable;
         [SerializeField] private PotionTable potionTable;
@@ -16,13 +14,6 @@ namespace AbyssTogether.Progress
         [SerializeField] private LevelTable levelTable;
         [SerializeField] private MemberTable memberTable;
         [SerializeField] private ActionTable actionTable;
-
-        public void Register()
-        {
-            if (Instance != null) throw new System.InvalidOperationException("ContentService is already registered.");
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
-        }
 
         public CardData FindCard(string name) => Find(cardTable, name);
         public EquipmentData FindEquipment(string name) => Find(equipmentTable, name);

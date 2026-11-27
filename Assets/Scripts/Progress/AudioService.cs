@@ -5,11 +5,9 @@ using UnityEngine;
 
 namespace AbyssTogether.Progress
 {
-    public class AudioService : MonoBehaviour
+    public class AudioService : Service<AudioService>
     {
         public const float FadeSeconds = 1f;
-
-        public static AudioService Instance { get; private set; }
 
         [SerializeField] private AudioSource openingBGM;
         [SerializeField] private AudioSource battleBGM;
@@ -18,20 +16,6 @@ namespace AbyssTogether.Progress
         [SerializeField] private AudioSource focusSound;
 
         private Dictionary<MusicKey, AudioSource> music;
-
-        public void Register()
-        {
-            if (Instance != null) throw new System.InvalidOperationException("AudioService is already registered.");
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
-
-            music = new Dictionary<MusicKey, AudioSource>()
-            {
-                { MusicKey.Opening,     openingBGM },
-                { MusicKey.Battle,      battleBGM },
-                { MusicKey.NonBattle,   nonBattleBGM },
-            };
-        }
 
         public void StartLoops()
         {
@@ -60,6 +44,16 @@ namespace AbyssTogether.Progress
                 case SoundKey.Focus: focusSound.Play(); break;
                 default: Debug.LogError($"No sound for {sound}"); break;
             }
+        }
+
+        protected override void OnRegistered()
+        {
+            music = new Dictionary<MusicKey, AudioSource>()
+            {
+                { MusicKey.Opening,     openingBGM },
+                { MusicKey.Battle,      battleBGM },
+                { MusicKey.NonBattle,   nonBattleBGM },
+            };
         }
 
         private IEnumerator CrossFade(AudioSource fadeOutSource, AudioSource fadeInSource)

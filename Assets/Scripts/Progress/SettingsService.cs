@@ -8,10 +8,8 @@ using UnityEngine.Localization.Settings;
 
 namespace AbyssTogether.Progress
 {
-    public class SettingsService : MonoBehaviour
+    public class SettingsService : Service<SettingsService>
     {
-        public static SettingsService Instance { get; private set; }
-
         private static readonly Dictionary<LanguageKey, string> LocaleCodes = new Dictionary<LanguageKey, string>
         {
             { LanguageKey.Korean,   "ko-KR" },
@@ -39,13 +37,6 @@ namespace AbyssTogether.Progress
         };
 
         [SerializeField] private AudioMixer audioMixer;
-
-        public void Register()
-        {
-            if (Instance != null) throw new System.InvalidOperationException("SettingsService is already registered.");
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
-        }
 
         public void ApplyLanguage(LanguageKey language)
         {

@@ -6,10 +6,8 @@ using UnityEngine.SceneManagement;
 
 namespace AbyssTogether.Progress
 {
-    public class SceneService : MonoBehaviour
+    public class SceneService : Service<SceneService>
     {
-        public static SceneService Instance { get; private set; }
-
         private static readonly Dictionary<SceneKey, string> FileNames = new Dictionary<SceneKey, string>()
         {
             { SceneKey.Opening,            "1_OpeningScene" },
@@ -21,13 +19,6 @@ namespace AbyssTogether.Progress
         };
 
         private bool isLoading = false;
-
-        public void Register()
-        {
-            if (Instance != null) throw new System.InvalidOperationException("SceneService is already registered.");
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
-        }
 
         public void Load(SceneKey scene) => SceneManager.LoadScene(FileNames[scene]);
 
