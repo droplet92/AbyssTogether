@@ -16,7 +16,7 @@ namespace AbyssTogether.Progress
 
         public static void Open(SaveService save, ContentService content)
         {
-            if (Instance != null) throw new System.InvalidOperationException("Party is already open.");
+            if (Instance != null) throw new InvalidOperationException("Party is already open.");
             Instance = new Party(save, content);
         }
 
