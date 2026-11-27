@@ -9,7 +9,7 @@ namespace AbyssTogether.Progress
 {
     public class Party
     {
-        public const int PotionSlotCount = 3;
+        private const int PotionSlotCount = 3;
 
         public static Party Instance { get; private set; }
 
@@ -48,7 +48,7 @@ namespace AbyssTogether.Progress
         public int MaxHealth(MemberKey member) => content.FindMember(member).maxHealth;
 
         public bool HasItem(string item) => save.GetInt($"Item{item}") != 0;
-        public void SetItem(string item, bool owned) => save.SetInt($"Item{item}", owned ? 1 : 0);
+        private void SetItem(string item, bool owned) => save.SetInt($"Item{item}", owned ? 1 : 0);
 
         public string GetPotion(int slot) => save.GetString($"Potion{slot}");
         public void SetPotion(int slot, string potion) => save.SetString($"Potion{slot}", potion);

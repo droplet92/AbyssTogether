@@ -6,7 +6,7 @@ namespace AbyssTogether.Rules
 {
     public class CampSession
     {
-        public const int RestHeal = 6;
+        private const int RestHeal = 6;
 
         private readonly int[] health;
         private readonly int[] maxHealth;
