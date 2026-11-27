@@ -29,10 +29,7 @@ namespace AbyssTogether.View
         private static extern void RegisterFirstInput(Action callback);
 
         [MonoPInvokeCallback(typeof(Action))]
-        private static void OnFirstInput()
-        {
-            instance.StartIntro();
-        }
+        private static void OnFirstInput() => instance.StartIntro();
 #endif
 
         public void Initialize()

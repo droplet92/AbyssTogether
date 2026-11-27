@@ -53,8 +53,13 @@ namespace AbyssTogether.View
 
         private void UpdateIconColor()
         {
-            attackImage.color = ColorService.Get(attack > 0 ? ColorKey.StatusBuffUp : ColorKey.StatusBuffDown);
-            defenseImage.color = ColorService.Get(defense > 0 ? ColorKey.StatusBuffUp : ColorKey.StatusBuffDown);
+            attackImage.color = ColorService.Get(GetBuffColor(attack));
+            defenseImage.color = ColorService.Get(GetBuffColor(defense));
         }
+
+        private static ColorKey GetBuffColor(int value)
+            => value > 0
+                ? ColorKey.StatusBuffUp
+                : ColorKey.StatusBuffDown;
     }
 }

@@ -20,7 +20,10 @@ namespace AbyssTogether.View
                 this.alpha = alpha;
             }
 
-            public Color Resolve(Color current) => color == ColorKey.None ? current : ColorService.Get(color, alpha);
+            public Color Resolve(Color current)
+                => color == ColorKey.None
+                    ? current
+                    : ColorService.Get(color, alpha);
         }
 
         [SerializeField] private State normal;

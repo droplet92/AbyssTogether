@@ -38,11 +38,11 @@ namespace AbyssTogether.Rules
 
         public int Count => enemies.Count;
         public Enemy this[int index] => enemies[index];
-        public bool AllDown => enemies.All(enemy => enemy.Combatant.IsDead);
+        public bool AreAllDown => enemies.All(e => e.Combatant.IsDead);
 
         public MemberKey? PickTarget(Func<MemberKey, bool> isDown, Func<int, int, int> randomRange)
         {
-            var alive = TargetOrder.Where(member => !isDown(member)).ToList();
+            var alive = TargetOrder.Where(m => !isDown(m)).ToList();
             if (alive.Count == 0) return null;
             return alive[randomRange(0, alive.Count)];
         }

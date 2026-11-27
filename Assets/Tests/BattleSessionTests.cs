@@ -68,7 +68,7 @@ public class BattleSessionTests
 
         Assert.AreEqual(4, events.OfType<CardDrawn>().Count());
         Assert.AreEqual(1, events.OfType<BonusChanged>().Single().Attack);
-        Assert.AreEqual(4 + 1, session.CardValue(MemberKey.Swordsman));
+        Assert.AreEqual(4 + 1, session.GetCardValue(MemberKey.Swordsman));
     }
 
     [Test]

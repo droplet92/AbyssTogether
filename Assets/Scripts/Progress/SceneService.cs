@@ -22,7 +22,7 @@ namespace AbyssTogether.Progress
 
         public void Load(SceneKey scene) => SceneManager.LoadScene(FileNames[scene]);
 
-        public bool LoadAfter(SceneKey scene, float seconds)
+        public bool TryLoadAfter(SceneKey scene, float seconds)
         {
             if (isLoading) return false;
             StartCoroutine(LoadAfterRoutine(scene, seconds));

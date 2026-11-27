@@ -34,7 +34,7 @@ namespace AbyssTogether.Scenes
         {
             var level = RunProgress.Instance.Level;
             var monsters = ContentService.Instance.FindLevel(level).monsters;
-            cards = Party.Instance.DeckCards();
+            cards = Party.Instance.LoadDeckCards();
             session = new BattleSession(CreateSetup(monsters));
 
             ShowCombatants(monsters);
@@ -74,8 +74,7 @@ namespace AbyssTogether.Scenes
         }
 
         private BattleSession.Setup CreateSetup(IReadOnlyList<MonsterData> monsters)
-        {
-            return new BattleSession.Setup
+            => new BattleSession.Setup
             {
                 Members = CreateMemberSetups(),
                 Player = Party.Instance.PlayerMember,
@@ -87,7 +86,6 @@ namespace AbyssTogether.Scenes
                 Monsters = monsters.Select(CreateMonsterSetup).ToList(),
                 RandomRange = UnityEngine.Random.Range,
             };
-        }
 
         private static List<BattleSession.Setup.Member> CreateMemberSetups()
         {
@@ -110,15 +108,13 @@ namespace AbyssTogether.Scenes
             => new BattleSession.Setup.Card { Effect = card.Effect, Target = card.Target, Owner = card.owner };
 
         private static BattleSession.Setup.Monster CreateMonsterSetup(MonsterData monster)
-        {
-            return new BattleSession.Setup.Monster
+            => new BattleSession.Setup.Monster
             {
                 Health = monster.health,
                 Attack = monster.attack,
                 Defense = monster.defense,
                 Actions = monster.ActionKeys.ToList(),
             };
-        }
 
         private void ShowCombatants(IReadOnlyList<MonsterData> monsters)
         {
@@ -137,21 +133,21 @@ namespace AbyssTogether.Scenes
                 }
                 view.gameObject.SetActive(true);
                 var enemy = session.Enemies[i];
-                view.ShowEnemy(monsters[i].body, monsters[i].bodyHightlight, ActionIcon(enemy.NextAction),
+                view.ShowEnemy(monsters[i].body, monsters[i].bodyHightlight, FindActionIcon(enemy.NextAction),
                     enemy.Combatant.CurrentHealth, enemy.Combatant.Attack, enemy.Combatant.Defense);
             }
         }
 
         private void PlayCard(int cardId, IDropTarget target)
         {
-            var events = session.PlayCard(cardId, IdOf((CombatantView)target));
+            var events = session.PlayCard(cardId, GetId((CombatantView)target));
             if (events.Count == 0)
                 battleScreen.Hand.Return(cardId);
             else
                 StartCoroutine(Play(events));
         }
         private void UsePotion(PotionSlotWidget slot, IDropTarget target)
-            => StartCoroutine(Play(session.UsePotion(slot.Potion.Effect, slot.Potion.Target, IdOf((CombatantView)target))));
+            => StartCoroutine(Play(session.UsePotion(slot.Potion.Effect, slot.Potion.Target, GetId((CombatantView)target))));
         private void EndTurn()
         {
             battleScreen.SetEndTurnActive(false);
@@ -184,24 +180,24 @@ namespace AbyssTogether.Scenes
                         break;
                     case BonusChanged bonus:
                         battleScreen.ShowBonus(bonus.Attack, bonus.Defense, bonus.HealerAttack);
-                        battleScreen.Hand.ShowValues(session.CardValue);
+                        battleScreen.Hand.ShowValues(session.GetCardValue);
                         break;
                     case Animated animated:
-                        Animate(ViewOf(animated.Who), animated.Motion);
+                        Animate(GetView(animated.Who), animated.Motion);
                         break;
                     case HealthChanged health:
-                        ViewOf(health.Who).ShowHealth(health.Delta, health.Health, health.MaxHealth);
+                        GetView(health.Who).ShowHealth(health.Delta, health.Health, health.MaxHealth);
                         break;
                     case AttackChanged attack:
-                        ViewOf(attack.Who).ShowAttack(attack.Delta, attack.Attack);
+                        GetView(attack.Who).ShowAttack(attack.Delta, attack.Attack);
                         if (attack.Who.Side == Side.Team)
-                            battleScreen.Hand.ShowValues(session.CardValue);
+                            battleScreen.Hand.ShowValues(session.GetCardValue);
                         break;
                     case DefenseChanged defense:
-                        ViewOf(defense.Who).ShowDefense(defense.Delta, defense.Defense);
+                        GetView(defense.Who).ShowDefense(defense.Delta, defense.Defense);
                         break;
                     case CardDrawn drawn:
-                        battleScreen.Hand.AddCard(drawn.Card.Id, cards[drawn.Card.Id], session.CardValue(drawn.Card.Owner), drawn.Card.Blocked, drawn.Card.Frozen);
+                        battleScreen.Hand.AddCard(drawn.Card.Id, cards[drawn.Card.Id], session.GetCardValue(drawn.Card.Owner), drawn.Card.Blocked, drawn.Card.Frozen);
                         yield return CardDrawDelay;
                         break;
                     case CardPlayed played:
@@ -211,7 +207,7 @@ namespace AbyssTogether.Scenes
                         yield return battleScreen.Hand.DiscardAll();
                         break;
                     case EnemyActed acted:
-                        battleScreen.Enemies[acted.Enemy].ShowNextAction(ActionIcon(acted.NextAction));
+                        battleScreen.Enemies[acted.Enemy].ShowNextAction(FindActionIcon(acted.NextAction));
                         break;
                     case EnemyTurnEnded _:
                         yield return EnemyTurnDelay;
@@ -255,16 +251,18 @@ namespace AbyssTogether.Scenes
             }
         }
 
-        private CombatantView ViewOf(CombatantId id) =>
-            id.Side == Side.Team ? battleScreen.Members[id.Index] : battleScreen.Enemies[id.Index];
+        private CombatantView GetView(CombatantId id)
+            => id.Side == Side.Team
+                ? battleScreen.Members[id.Index]
+                : battleScreen.Enemies[id.Index];
 
-        private CombatantId IdOf(CombatantView view)
+        private CombatantId GetId(CombatantView view)
         {
             if (view.IsEnemy) return CombatantId.Enemy(battleScreen.Enemies.ToList().IndexOf(view));
             return CombatantId.Member((MemberKey)battleScreen.Members.ToList().IndexOf(view));
         }
 
-        private static Sprite ActionIcon(EffectKey action) => ContentService.Instance.FindAction(action.ToString()).icon;
+        private static Sprite FindActionIcon(EffectKey action) => ContentService.Instance.FindAction(action.ToString()).icon;
 
         private void GoToNextLevel(int wonLevel)
         {
@@ -284,7 +282,7 @@ namespace AbyssTogether.Scenes
 
         private void LeaveBattle(SceneKey next, MusicKey music)
         {
-            if (SceneService.Instance.LoadAfter(next, AudioService.FadeSeconds))
+            if (SceneService.Instance.TryLoadAfter(next, AudioService.FadeSeconds))
                 AudioService.Instance.CrossFade(MusicKey.Battle, music);
         }
     }

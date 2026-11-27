@@ -27,15 +27,13 @@ namespace AbyssTogether.Rules
 
         public Combatant this[MemberKey member] => members[(int)member];
         public bool IsDown(MemberKey member) => this[member].IsDead;
-        public bool PlayerDown => IsDown(Player);
+        public bool IsPlayerDown => IsDown(Player);
 
         public void RefreshBonus()
-        {
-            Bonus = ItemBonus.From(necklace, sword, ring, magicBook,
+            => Bonus = ItemBonus.From(necklace, sword, ring, magicBook,
                 !IsDown(MemberKey.Warrior), !IsDown(MemberKey.Swordsman), !IsDown(MemberKey.Magician), !IsDown(MemberKey.Healer));
-        }
 
-        public int CardValue(MemberKey owner)
+        public int GetCardValue(MemberKey owner)
         {
             var bonus = owner switch
             {

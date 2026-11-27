@@ -69,7 +69,7 @@ namespace AbyssTogether.Scenes
                 yield break;
             }
 #endif
-            sceneService.LoadAfter(SceneKey.Opening, 0f);
+            sceneService.TryLoadAfter(SceneKey.Opening, 0f);
         }
         private IEnumerator ShowLogo()
         {

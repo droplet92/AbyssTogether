@@ -62,14 +62,14 @@ namespace AbyssTogether.Editor
                     return new List<(TMP_Style style, string opening)>();
                 }
 
-                var opening = OpeningTag(color);
+                var opening = FormatOpeningTag(color);
                 if (style.styleOpeningDefinition != opening)
                     outdated.Add((style, opening));
             }
             return outdated;
         }
 
-        private static string OpeningTag(ColorKey color) => $"<color=#{ColorUtility.ToHtmlStringRGB(ColorService.Get(color))}>";
+        private static string FormatOpeningTag(ColorKey color) => $"<color=#{ColorUtility.ToHtmlStringRGB(ColorService.Get(color))}>";
 
         private static void WriteOpening(TMP_Style style, string opening)
         {

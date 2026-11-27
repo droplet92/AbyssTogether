@@ -25,7 +25,7 @@ namespace AbyssTogether.Scenes
 
         private void ConnectPanels()
         {
-            deckPanel.Initialize(Party.Instance.DeckCards());
+            deckPanel.Initialize(Party.Instance.LoadDeckCards());
             ScreenLinks.ConnectSettings(settingsPanel);
             ScreenLinks.ConnectStatusBar(statusBar, settingsPanel, deckPanel);
         }
@@ -38,7 +38,7 @@ namespace AbyssTogether.Scenes
 
             if (ContentService.Instance.FindLevel(RunProgress.Instance.Level).IsCamp)
                 SceneService.Instance.Load(SceneKey.Camp);
-            else if (SceneService.Instance.LoadAfter(SceneKey.Battle, AudioService.FadeSeconds))
+            else if (SceneService.Instance.TryLoadAfter(SceneKey.Battle, AudioService.FadeSeconds))
                 AudioService.Instance.CrossFade(MusicKey.NonBattle, MusicKey.Battle);
         }
     }

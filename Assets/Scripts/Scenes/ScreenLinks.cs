@@ -12,7 +12,7 @@ namespace AbyssTogether.Scenes
     {
         public static void ConnectSettings(SettingsScreen screen)
         {
-            screen.Opened += () => screen.Show(SavedSettings());
+            screen.Opened += () => screen.Show(ReadSavedSettings());
             screen.LanguageChanged += Settings.Instance.ChangeLanguage;
             screen.ScreenModeChanged += Settings.Instance.ChangeScreenMode;
             screen.ResolutionChanged += Settings.Instance.ChangeResolution;
@@ -38,20 +38,23 @@ namespace AbyssTogether.Scenes
         public static void GivePotion(RewardPanelView reward, StatusBarView bar)
         {
             var potion = ContentService.Instance.PickPotion();
-            var slot = Party.Instance.AddPotion(potion.name);
+            var slot = Party.Instance.FindEmptyPotionSlot();
 
             reward.ShowPotion(potion, discarded: slot == 0);
-            if (slot != 0)
-                bar.Potions.First(p => p.Slot == slot).Show(potion);
+            if (slot == 0) return;
+
+            Party.Instance.SetPotion(slot, potion.name);
+            bar.Potions.First(p => p.Slot == slot).Show(potion);
         }
 
         public static void GiveItem(RewardPanelView reward, StatusBarView bar)
         {
             var item = ContentService.Instance.PickEquipment();
-            var alreadyOwned = Party.Instance.AddItem(item.name);
+            var alreadyOwned = Party.Instance.HasItem(item.name);
+            Party.Instance.AddItem(item.name);
 
             reward.ShowItem(item, alreadyOwned);
-            bar.Items.First(slot => slot.ItemName == item.name).Show(item);
+            bar.Items.First(s => s.ItemName == item.name).Show(item);
         }
 
         private static void ShowItemSlots(StatusBarView bar, Func<MemberKey, bool> isDown)
@@ -80,9 +83,8 @@ namespace AbyssTogether.Scenes
             }
         }
 
-        private static SettingsScreen.Values SavedSettings()
-        {
-            return new SettingsScreen.Values
+        private static SettingsScreen.Values ReadSavedSettings()
+            => new SettingsScreen.Values
             {
                 Language = Settings.Instance.Language,
                 ScreenMode = Settings.Instance.ScreenMode,
@@ -91,7 +93,6 @@ namespace AbyssTogether.Scenes
                 BgmVolume = Settings.Instance.BgmVolume,
                 SfxVolume = Settings.Instance.SfxVolume,
             };
-        }
 
         private static void Toggle(GameObject panel) => panel.SetActive(!panel.activeSelf);
 
@@ -106,7 +107,9 @@ namespace AbyssTogether.Scenes
         private static PotionData FindPotion(int slot)
         {
             var name = Party.Instance.GetPotion(slot);
-            return name.Length == 0 ? null : ContentService.Instance.FindPotion(name);
+            return name.Length == 0
+                ? null
+                : ContentService.Instance.FindPotion(name);
         }
     }
 }

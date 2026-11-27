@@ -42,7 +42,7 @@ namespace AbyssTogether.Scenes
             RunProgress.Instance.StartNew();
             Party.Instance.StartNew();
             AudioService.Instance.CrossFade(MusicKey.Opening, MusicKey.NonBattle);
-            if (SceneService.Instance.LoadAfter(SceneKey.CharacterSelect, AudioService.FadeSeconds))
+            if (SceneService.Instance.TryLoadAfter(SceneKey.CharacterSelect, AudioService.FadeSeconds))
                 AudioService.Instance.CrossFade(MusicKey.Battle, MusicKey.NonBattle);
         }
         private void ToggleSettings() => settingsPanel.gameObject.SetActive(!settingsPanel.gameObject.activeSelf);

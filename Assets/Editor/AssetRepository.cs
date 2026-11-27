@@ -10,20 +10,22 @@ namespace AbyssTogether.Editor
         public static IEnumerable<T> FindAll<T>(string folder = null) where T : Object
         {
             var filter = $"t:{typeof(T).Name}";
-            var guids = folder == null ? AssetDatabase.FindAssets(filter) : AssetDatabase.FindAssets(filter, new[] { folder });
+            var guids = folder == null
+                ? AssetDatabase.FindAssets(filter)
+                : AssetDatabase.FindAssets(filter, new[] { folder });
             return guids.Select(LoadByGuid<T>);
         }
 
         public static IEnumerable<T> FindAllInBuildScenes<T>() where T : Object
         {
             var scenes = EditorBuildSettings.scenes
-                .Where(scene => scene.enabled)
-                .Select(scene => scene.path)
+                .Where(s => s.enabled)
+                .Select(s => s.path)
                 .ToArray();
 
             return AssetDatabase.GetDependencies(scenes, true)
                 .Select(Load<T>)
-                .Where(asset => asset != null);
+                .Where(a => a != null);
         }
 
         public static T Load<T>(string path) where T : Object => AssetDatabase.LoadAssetAtPath<T>(path);

@@ -35,10 +35,10 @@ namespace AbyssTogether.Editor
         private static IReadOnlyList<(Type service, int count, int expected)> FindMisplaced(Scene scene)
         {
             var expected = scene.path == BootstrapRedirector.BootstrapPath ? 1 : 0;
-            var components = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<MonoBehaviour>(true)).ToList();
+            var components = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<MonoBehaviour>(true)).ToList();
             return Services
-                .Select(service => (service, count: components.Count(c => c != null && c.GetType() == service), expected))
-                .Where(result => result.count != result.expected)
+                .Select(s => (s, count: components.Count(c => c != null && c.GetType() == s), expected))
+                .Where(r => r.count != r.expected)
                 .ToList();
         }
 

@@ -89,7 +89,10 @@ namespace AbyssTogether.View
         private void SetNodeHovered(bool hovered)
         {
             isNodeHovered = hovered;
-            currentNode.DOScale(hovered ? currentNodeScale * 1.2f : currentNodeScale, 0.15f);
+            var scale = hovered
+                ? currentNodeScale * 1.2f
+                : currentNodeScale;
+            currentNode.DOScale(scale, 0.15f);
 
             if (hovered)
                 NodeHovered?.Invoke();

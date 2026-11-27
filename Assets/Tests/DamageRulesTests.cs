@@ -9,7 +9,7 @@ public class DamageRulesTests
     [TestCase(5, 9, 0)]
     public void Damage_IsAttackMinusDefense_AndNeverHeals(int attack, int defense, int expected)
     {
-        Assert.AreEqual(expected, DamageRules.Damage(attack, defense));
+        Assert.AreEqual(expected, DamageRules.CalculateDamage(attack, defense));
     }
 
     [Test]

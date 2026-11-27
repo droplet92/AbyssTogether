@@ -21,7 +21,7 @@ namespace AbyssTogether.View
         public string ItemName => itemName;
 
         private EquipmentData item;
-        private Func<bool> isOwnerDown;
+        private Func<bool> isOwnerDown = () => false;
         private bool isActive = false;
 
         public void Initialize(bool isPlayerOwner, Func<bool> isOwnerDown)
@@ -43,7 +43,7 @@ namespace AbyssTogether.View
 
         private void DisableWhenOwnerDown()
         {
-            if (isOwnerDown == null || !isOwnerDown()) return;
+            if (!isOwnerDown()) return;
 
             isActive = false;
             TooltipDisplay.Hide(this, tooltipPrefab);

@@ -38,9 +38,7 @@ namespace AbyssTogether.View
             originLocalRotation = transform.localRotation;
         }
         public void EnableDrop(Func<TargetKey, IDropTarget, bool> canDrop, Action<TargetKey, IDropTarget, bool> highlight)
-        {
-            dropTargets = new DropTargetTracker(canDrop, highlight);
-        }
+            => dropTargets = new DropTargetTracker(canDrop, highlight);
         public void OnPointerEnter(PointerEventData eventData) => ShowTooltip(eventData);
         public void OnPointerExit(PointerEventData eventData) => HideTooltip(eventData);
         public void OnBeginDrag(PointerEventData eventData) => PickUp(eventData);
@@ -95,7 +93,7 @@ namespace AbyssTogether.View
         {
             if (!isActive || !isDraggable) return;
 
-            if (dropTargets != null && dropTargets.CanDrop(potion.Target))
+            if (dropTargets.CanDrop(potion.Target))
                 UseOn(dropTargets.Release(potion.Target));
             else
                 ReturnToSlot();
@@ -116,13 +114,11 @@ namespace AbyssTogether.View
         }
 
         private void ReturnToSlot()
-        {
-            DOTween.Sequence()
+            => DOTween.Sequence()
                 .Join(transform.DOScale(1f, 0.1f))
                 .Join(transform.DOMove(originPosition, 0.1f))
                 .Join(transform.DOLocalRotateQuaternion(originLocalRotation, 0.1f))
                 .SetEase(Ease.OutQuad)
                 .OnComplete(() => LayoutRebuilder.ForceRebuildLayoutImmediate(statusBar));
-        }
     }
 }

@@ -46,7 +46,7 @@ namespace AbyssTogether.Progress
         public int GetHealth(MemberKey member) => save.GetInt($"Hp{member}");
         public int GetHealth(MemberKey member, int defaultValue) => save.GetInt($"Hp{member}", defaultValue);
         public void SetHealth(MemberKey member, int value) => save.SetInt($"Hp{member}", value);
-        public int MaxHealth(MemberKey member) => content.FindMember(member).maxHealth;
+        public int GetMaxHealth(MemberKey member) => content.FindMember(member).maxHealth;
 
         public bool HasItem(string item) => save.GetInt($"Item{item}") != 0;
         private void SetItem(string item, bool owned) => save.SetInt($"Item{item}", owned ? 1 : 0);
@@ -54,23 +54,14 @@ namespace AbyssTogether.Progress
         public string GetPotion(int slot) => save.GetString($"Potion{slot}");
         public void SetPotion(int slot, string potion) => save.SetString($"Potion{slot}", potion);
 
-        // Returns the slot the potion went into, or 0 when every slot is full and it is thrown away.
-        public int AddPotion(string potion)
+        // 0 when every slot is full.
+        public int FindEmptyPotionSlot()
         {
             for (var slot = 1; slot <= PotionSlotCount; slot++)
-            {
-                if (GetPotion(slot).Length != 0) continue;
-                SetPotion(slot, potion);
-                return slot;
-            }
+                if (GetPotion(slot).Length == 0) return slot;
             return 0;
         }
-        public bool AddItem(string item)
-        {
-            var owned = HasItem(item);
-            SetItem(item, true);
-            return owned;
-        }
+        public void AddItem(string item) => SetItem(item, true);
 
         public List<string> LoadDeck()
         {
@@ -83,7 +74,7 @@ namespace AbyssTogether.Progress
             return ResetDeck();
         }
 
-        public List<CardData> DeckCards() => LoadDeck().Select(content.FindCard).ToList();
+        public List<CardData> LoadDeckCards() => LoadDeck().Select(content.FindCard).ToList();
         public void SaveDeck(List<string> cards)
             => save.SetString("Deck", JsonUtility.ToJson(new DeckJson { cards = cards }));
 
@@ -92,7 +83,7 @@ namespace AbyssTogether.Progress
             save.SetString("Deck", null);
 
             foreach (MemberKey member in Enum.GetValues(typeof(MemberKey)))
-                SetHealth(member, MaxHealth(member));
+                SetHealth(member, GetMaxHealth(member));
 
             foreach (var item in content.Equipments)
                 SetItem(item.name, false);
@@ -103,7 +94,7 @@ namespace AbyssTogether.Progress
 
         private List<string> ResetDeck()
         {
-            var deck = content.StartingDeck.Select(card => card.name).ToList();
+            var deck = content.StartingDeck.Select(c => c.name).ToList();
             SaveDeck(deck);
             return deck;
         }

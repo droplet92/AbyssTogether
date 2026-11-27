@@ -95,8 +95,8 @@ public class DeckTests
         var deck = new Deck<Card>(Cards("A"), NoShuffle);
         deck.SetFreeze(2);
 
-        Assert.IsTrue(deck.ConsumeFreeze());
-        Assert.IsTrue(deck.ConsumeFreeze());
-        Assert.IsFalse(deck.ConsumeFreeze());
+        Assert.IsTrue(deck.TryConsumeFreeze());
+        Assert.IsTrue(deck.TryConsumeFreeze());
+        Assert.IsFalse(deck.TryConsumeFreeze());
     }
 }

@@ -32,9 +32,9 @@ namespace AbyssTogether.Scenes
         {
             level = RunProgress.Instance.Level;
             session = new CampSession(Members.Select(m => Party.Instance.GetHealth(m)).ToList(),
-                                      Members.Select(m => Party.Instance.MaxHealth(m)).ToList(),
+                                      Members.Select(m => Party.Instance.GetMaxHealth(m)).ToList(),
                                       Party.Instance.LoadDeck());
-            cards = Party.Instance.DeckCards();
+            cards = Party.Instance.LoadDeckCards();
 
             ConnectCampScreen();
             ConnectPanels();

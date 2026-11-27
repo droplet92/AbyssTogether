@@ -53,8 +53,7 @@ namespace AbyssTogether.View
 
         public bool CanDrop(TargetKey targetKey, IDropTarget dropTarget)
         {
-            var view = dropTarget as CombatantView;
-            if (view == null || view.IsDead) return false;
+            if (dropTarget is not CombatantView view || view.IsDead) return false;
             var wantsEnemy = targetKey == TargetKey.Monster || targetKey == TargetKey.MonsterAll;
             return wantsEnemy == view.IsEnemy;
         }

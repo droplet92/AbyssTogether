@@ -36,8 +36,8 @@ public class SideTests
         var team = NewTeam(sword: true, necklace: true);
         team.RefreshBonus();
 
-        Assert.AreEqual(3 + 1, team.CardValue(MemberKey.Warrior));
-        Assert.AreEqual(4 + 1, team.CardValue(MemberKey.Swordsman));
+        Assert.AreEqual(3 + 1, team.GetCardValue(MemberKey.Warrior));
+        Assert.AreEqual(4 + 1, team.GetCardValue(MemberKey.Swordsman));
     }
 
     [Test]

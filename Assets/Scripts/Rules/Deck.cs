@@ -51,8 +51,8 @@ namespace AbyssTogether.Rules
         }
 
         public void SetFreeze(int count) => freeze = count;
-        // Decides whether the next drawn card is frozen, spending one freeze if so.
-        public bool ConsumeFreeze()
+        // Spends one freeze if any is left; the drawn card is frozen when it succeeds.
+        public bool TryConsumeFreeze()
         {
             if (freeze <= 0) return false;
 

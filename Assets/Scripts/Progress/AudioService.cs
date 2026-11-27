@@ -47,14 +47,12 @@ namespace AbyssTogether.Progress
         }
 
         protected override void OnRegistered()
-        {
-            music = new Dictionary<MusicKey, AudioSource>()
+            => music = new Dictionary<MusicKey, AudioSource>()
             {
                 { MusicKey.Opening,     openingBGM },
                 { MusicKey.Battle,      battleBGM },
                 { MusicKey.NonBattle,   nonBattleBGM },
             };
-        }
 
         private IEnumerator CrossFade(AudioSource fadeOutSource, AudioSource fadeInSource)
         {

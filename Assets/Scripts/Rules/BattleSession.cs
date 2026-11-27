@@ -73,7 +73,7 @@ namespace AbyssTogether.Rules
         public State Status { get; private set; } = State.Fighting;
         public Result Outcome { get; private set; }
         public IReadOnlyList<BattleCard> Hand => deck.Hand;
-        public bool HasEnemyToAct => Status == State.Fighting && nextEnemy >= 0 && nextEnemy < Enemies.Count;
+        public bool HasEnemyToAct => !IsOver && nextEnemy >= 0 && nextEnemy < Enemies.Count;
 
         public BattleSession(Setup setup)
         {
@@ -96,24 +96,24 @@ namespace AbyssTogether.Rules
         {
             events.Clear();
             var card = deck.Hand.FirstOrDefault(c => c.Id == cardId);
-            if (Status != State.Fighting || card == null || card.Frozen || card.Blocked || !CanTarget(card.Target, target))
+            if (IsOver || card == null || card.Frozen || card.Blocked || !CanTarget(card.Target, target))
                 return events.ToList();
 
             ApplyCard(card.Effect, target);
             deck.Play(card);
             events.Add(new CardPlayed(card));
-            CheckOutcome();
+            DecideOutcome();
             return events.ToList();
         }
 
         public IReadOnlyList<BattleEvent> UsePotion(EffectKey potion, TargetKey targetKey, CombatantId target)
         {
             events.Clear();
-            if (Status != State.Fighting || !CanTarget(targetKey, target))
+            if (IsOver || !CanTarget(targetKey, target))
                 return events.ToList();
 
             ApplyPotion(potion, target);
-            CheckOutcome();
+            DecideOutcome();
             return events.ToList();
         }
 
@@ -122,7 +122,7 @@ namespace AbyssTogether.Rules
         public IReadOnlyList<BattleEvent> EndTurn()
         {
             events.Clear();
-            if (Status != State.Fighting || nextEnemy >= 0) return events.ToList();
+            if (IsOver || nextEnemy >= 0) return events.ToList();
 
             deck.DiscardHand();
             events.Add(new HandDiscarded());
@@ -149,7 +149,7 @@ namespace AbyssTogether.Rules
         public IReadOnlyList<BattleEvent> StartTurn()
         {
             events.Clear();
-            if (Status != State.Fighting || nextEnemy < Enemies.Count) return events.ToList();
+            if (IsOver || nextEnemy < Enemies.Count) return events.ToList();
 
             nextEnemy = -1;
             AddTurnStart();
@@ -164,7 +164,7 @@ namespace AbyssTogether.Rules
             return !Get(target).IsDead;
         }
 
-        public int CardValue(MemberKey owner) => Team.CardValue(owner);
+        public int GetCardValue(MemberKey owner) => Team.GetCardValue(owner);
 
         private void AddTurnStart()
         {
@@ -178,7 +178,7 @@ namespace AbyssTogether.Rules
                 if (card == null) continue;
 
                 card.Blocked = Team.IsDown(card.Owner);
-                card.Frozen = deck.ConsumeFreeze();
+                card.Frozen = deck.TryConsumeFreeze();
                 events.Add(new CardDrawn(card));
             }
             drawCount = DrawsPerTurn;
@@ -192,25 +192,27 @@ namespace AbyssTogether.Rules
             {
                 ApplyEnemyAction(Enemies[enemy].TakeAction(), CombatantId.Enemy(enemy), CombatantId.Member(target.Value));
                 events.Add(new EnemyActed(enemy, Enemies[enemy].NextAction));
-                if (CheckOutcome()) return;
+                DecideOutcome();
+                if (IsOver) return;
             }
             events.Add(new EnemyTurnEnded(enemy));
         }
 
-        private bool CheckOutcome()
+        private bool IsOver => Status != State.Fighting;
+
+        private void DecideOutcome()
         {
-            if (Enemies.AllDown)
+            if (Enemies.AreAllDown)
             {
                 Status = State.Won;
                 Outcome = new Result(Members.ToDictionary(m => m, m => Team[m].CurrentHealth));
                 events.Add(new BattleWon());
             }
-            else if (Team.PlayerDown)
+            else if (Team.IsPlayerDown)
             {
                 Status = State.Lost;
                 events.Add(new BattleLost());
             }
-            return Status != State.Fighting;
         }
 
         private void RefreshBonus()
@@ -222,7 +224,10 @@ namespace AbyssTogether.Rules
                 events.Add(new BonusChanged(delta.Attack, delta.Defense, delta.HealerAttack));
         }
 
-        private Combatant Get(CombatantId id) => id.Side == Side.Team ? Team[id.AsMember] : Enemies[id.Index].Combatant;
+        private Combatant Get(CombatantId id)
+            => id.Side == Side.Team
+                ? Team[id.AsMember]
+                : Enemies[id.Index].Combatant;
 
         private void Animate(CombatantId who, Motion motion)
         {
@@ -257,7 +262,7 @@ namespace AbyssTogether.Rules
                 case EffectKey.Attack:
                     Animate(swordsman, Motion.Attack);
                     Animate(target, Motion.Hit);
-                    ChangeHealth(target, DamageRules.Damage(Get(swordsman).Attack + bonus.Attack, Get(target).Defense));
+                    ChangeHealth(target, DamageRules.CalculateDamage(Get(swordsman).Attack + bonus.Attack, Get(target).Defense));
                     break;
                 case EffectKey.AttackAll:
                 {
@@ -267,7 +272,7 @@ namespace AbyssTogether.Rules
                     {
                         var enemy = CombatantId.Enemy(i);
                         Animate(enemy, Motion.Hit);
-                        ChangeHealth(enemy, DamageRules.Damage(attack, Get(enemy).Defense));
+                        ChangeHealth(enemy, DamageRules.CalculateDamage(attack, Get(enemy).Defense));
                     }
                     break;
                 }
@@ -297,7 +302,7 @@ namespace AbyssTogether.Rules
                 case EffectKey.Skill:
                     Animate(magician, Motion.Spell);
                     Animate(target, Motion.Hit);
-                    ChangeHealth(target, DamageRules.Damage(Get(magician).Attack + bonus.Attack, Get(target).Defense));
+                    ChangeHealth(target, DamageRules.CalculateDamage(Get(magician).Attack + bonus.Attack, Get(target).Defense));
                     break;
                 case EffectKey.Heal:
                     Animate(target, Motion.Spell);
@@ -332,7 +337,7 @@ namespace AbyssTogether.Rules
                     var attack = Get(self).Attack * (action == EffectKey.ActionDoubleAttack ? 2 : 1);
                     Animate(self, Motion.Attack);
                     Animate(target, Motion.Hit);
-                    ChangeHealth(target, DamageRules.Damage(attack, defense));
+                    ChangeHealth(target, DamageRules.CalculateDamage(attack, defense));
                     break;
                 }
                 case EffectKey.ActionShieldAttack:
@@ -341,7 +346,7 @@ namespace AbyssTogether.Rules
                     Animate(self, Motion.Attack);
                     ChangeDefense(self, 6);
                     Animate(target, Motion.Hit);
-                    ChangeHealth(target, DamageRules.Damage(Get(self).Attack, defense));
+                    ChangeHealth(target, DamageRules.CalculateDamage(Get(self).Attack, defense));
                     break;
                 }
                 case EffectKey.ActionShield:

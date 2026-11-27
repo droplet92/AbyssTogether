@@ -30,13 +30,11 @@ namespace AbyssTogether.Editor
         }
 
         private static IReadOnlyList<(MonoBehaviour component, string fieldName)> FindUnassigned(Scene scene)
-        {
-            return scene.GetRootGameObjects()
-                .SelectMany(root => root.GetComponentsInChildren<MonoBehaviour>(true))
-                .Where(component => component != null && IsProjectScript(component.GetType()))
-                .SelectMany(component => UnassignedFields(component).Select(fieldName => (component, fieldName)))
+            => scene.GetRootGameObjects()
+                .SelectMany(r => r.GetComponentsInChildren<MonoBehaviour>(true))
+                .Where(c => c != null && IsProjectScript(c.GetType()))
+                .SelectMany(c => FindUnassignedFields(c).Select(f => (c, f)))
                 .ToList();
-        }
 
         private static string Describe(IEnumerable<(MonoBehaviour component, string fieldName)> unassigned)
         {
@@ -52,26 +50,22 @@ namespace AbyssTogether.Editor
         }
 
         // Field names, or "name[i]" for list elements, that are left empty.
-        private static IEnumerable<string> UnassignedFields(MonoBehaviour component)
-        {
-            return RequiredFields(component.GetType())
-                .SelectMany(field => UnassignedSlots(field, field.GetValue(component)));
-        }
+        private static IEnumerable<string> FindUnassignedFields(MonoBehaviour component)
+            => GetRequiredFields(component.GetType())
+                .SelectMany(f => FindUnassignedSlots(f, f.GetValue(component)));
 
-        private static IEnumerable<FieldInfo> RequiredFields(System.Type type)
-        {
-            return TypeHierarchy(type)
+        private static IEnumerable<FieldInfo> GetRequiredFields(System.Type type)
+            => GetTypeHierarchy(type)
                 .SelectMany(t => t.GetFields(DeclaredInstanceFields))
-                .Where(field => IsSerialized(field) && !field.IsDefined(typeof(OptionalAttribute)));
-        }
+                .Where(f => IsSerialized(f) && !f.IsDefined(typeof(OptionalAttribute)));
 
-        private static IEnumerable<System.Type> TypeHierarchy(System.Type type)
+        private static IEnumerable<System.Type> GetTypeHierarchy(System.Type type)
         {
             for (var t = type; t != typeof(MonoBehaviour); t = t.BaseType)
                 yield return t;
         }
 
-        private static IEnumerable<string> UnassignedSlots(FieldInfo field, object value)
+        private static IEnumerable<string> FindUnassignedSlots(FieldInfo field, object value)
         {
             if (typeof(Object).IsAssignableFrom(field.FieldType))
             {
@@ -97,11 +91,17 @@ namespace AbyssTogether.Editor
 
         private static bool IsObjectList(System.Type type)
         {
-            var element = type.IsArray ? type.GetElementType() : type.IsGenericType ? type.GetGenericArguments()[0] : null;
+            var element = type.IsArray
+                ? type.GetElementType()
+                : type.IsGenericType
+                    ? type.GetGenericArguments()[0]
+                    : null;
             return element != null && typeof(Object).IsAssignableFrom(element);
         }
 
         private static string GetPath(Transform transform)
-            => transform.parent == null ? transform.name : $"{GetPath(transform.parent)}/{transform.name}";
+            => transform.parent == null
+                ? transform.name
+                : $"{GetPath(transform.parent)}/{transform.name}";
     }
 }

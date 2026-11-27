@@ -20,7 +20,7 @@ namespace AbyssTogether.Editor
         private static void RebuildFontAsset(TMP_FontAsset fontAsset, IEnumerable<char> characters)
         {
             var remaining = characters.ToList();
-            foreach (var font in FallbackChain(fontAsset))
+            foreach (var font in BuildFallbackChain(fontAsset))
             {
                 if (!remaining.Any()) break;
 
@@ -35,7 +35,7 @@ namespace AbyssTogether.Editor
         }
 
         // The font asset, then its fallbacks in the order TMP searches them: each fallback's own fallbacks come right after it.
-        private static List<TMP_FontAsset> FallbackChain(TMP_FontAsset fontAsset)
+        private static List<TMP_FontAsset> BuildFallbackChain(TMP_FontAsset fontAsset)
         {
             var chain = new List<TMP_FontAsset>();
             AddToChain(fontAsset, chain);
@@ -53,11 +53,11 @@ namespace AbyssTogether.Editor
 
         private static bool HasGlyph(TMP_FontAsset fontAsset, char c)
         {
-            FontEngine.LoadFontFace(SourceFont(fontAsset));
+            FontEngine.LoadFontFace(LoadSourceFont(fontAsset));
             return FontEngine.TryGetGlyphIndex(c, out var index) && index != 0;
         }
 
-        private static Font SourceFont(TMP_FontAsset fontAsset)
+        private static Font LoadSourceFont(TMP_FontAsset fontAsset)
         {
             var sourceFont = AssetRepository.LoadByGuid<Font>(fontAsset.creationSettings.sourceFontFileGUID);
             if (sourceFont == null) throw new System.InvalidOperationException($"{fontAsset.name} has no source font file in its creation settings.");
@@ -75,7 +75,7 @@ namespace AbyssTogether.Editor
 
         private static TMP_FontAsset CreateFontAsset(TMP_FontAsset template, IEnumerable<char> characters)
         {
-            var sourceFont = SourceFont(template);
+            var sourceFont = LoadSourceFont(template);
             var text = string.Concat(characters);
             foreach (var size in new[] { 256, 512, 1024, 2048, 4096 })
             {
