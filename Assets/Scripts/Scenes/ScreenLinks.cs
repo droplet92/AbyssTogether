@@ -49,7 +49,8 @@ namespace AbyssTogether.Scenes
             {
                 var item = ContentService.Instance.FindEquipment(slot.ItemName);
                 var owner = item.owner;
-                Func<bool> isOwnerDown = isDown != null ? () => isDown(owner) : () => Party.Instance.GetHealth(owner) <= 0;
+                var wasOwnerDown = Party.Instance.GetHealth(owner) <= 0;
+                Func<bool> isOwnerDown = isDown != null ? () => isDown(owner) : () => wasOwnerDown;
 
                 slot.Initialize(slot.name == $"ItemSlot{playerCharacter}", isOwnerDown);
                 if (Party.Instance.HasItem(slot.ItemName))
