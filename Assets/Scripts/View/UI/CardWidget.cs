@@ -45,12 +45,18 @@ namespace AbyssTogether.View
         private bool isDragging = false;
 
         void Awake() => CacheComponents();
-        void OnDestroy() => localizedDescription.StringChanged -= OnDescriptionChanged;
+        void OnDestroy() => Unsubscribe();
         public void OnPointerEnter(PointerEventData eventData) => ZoomIn(eventData);
         public void OnPointerExit(PointerEventData eventData) => ZoomOut(eventData);
         public void OnBeginDrag(PointerEventData eventData) => PickUp(eventData);
         public void OnDrag(PointerEventData eventData) => FollowPointer(eventData);
         public void OnEndDrag(PointerEventData eventData) => Drop();
+
+        private void Unsubscribe()
+        {
+            if (localizedDescription != null)
+                localizedDescription.StringChanged -= OnDescriptionChanged;
+        }
 
         private void CacheComponents()
         {
