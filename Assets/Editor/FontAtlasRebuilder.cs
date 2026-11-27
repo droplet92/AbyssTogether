@@ -19,22 +19,36 @@ namespace AbyssTogether.Editor
 
         private static void RebuildFontAsset(TMP_FontAsset fontAsset, IEnumerable<char> characters)
         {
-            var drawables = characters.Where(c => HasGlyph(fontAsset, c)).ToList();
-            var undrawables = characters.Except(drawables).ToList();
-
-            RebuildAtlas(fontAsset, drawables);
-            AssetRepository.Save(fontAsset);
-
-            if (!undrawables.Any()) return;
-
-            var fallback = fontAsset.fallbackFontAssetTable.FirstOrDefault();
-            if (fallback == null)
+            var remaining = characters.ToList();
+            foreach (var font in FallbackChain(fontAsset))
             {
-                EditorUtility.DisplayDialog("Rebuild Font Atlases", $"No font has a glyph for: {string.Concat(undrawables)}", "OK");
-                return;
+                if (!remaining.Any()) break;
+
+                var drawables = remaining.Where(c => HasGlyph(font, c)).ToList();
+                RebuildAtlas(font, drawables);
+                AssetRepository.Save(font);
+                remaining = remaining.Except(drawables).ToList();
             }
 
-            RebuildFontAsset(fallback, undrawables);
+            if (remaining.Any())
+                EditorUtility.DisplayDialog("Rebuild Font Atlases", $"No font has a glyph for: {string.Concat(remaining)}", "OK");
+        }
+
+        // The font asset, then its fallbacks in the order TMP searches them: each fallback's own fallbacks come right after it.
+        private static List<TMP_FontAsset> FallbackChain(TMP_FontAsset fontAsset)
+        {
+            var chain = new List<TMP_FontAsset>();
+            AddToChain(fontAsset, chain);
+            return chain;
+        }
+
+        private static void AddToChain(TMP_FontAsset fontAsset, List<TMP_FontAsset> chain)
+        {
+            if (fontAsset == null || chain.Contains(fontAsset)) return;
+
+            chain.Add(fontAsset);
+            foreach (var fallback in fontAsset.fallbackFontAssetTable)
+                AddToChain(fallback, chain);
         }
 
         private static bool HasGlyph(TMP_FontAsset fontAsset, char c)
