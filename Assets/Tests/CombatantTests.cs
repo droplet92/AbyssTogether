@@ -3,6 +3,18 @@ using NUnit.Framework;
 
 public class CombatantTests
 {
+    [TestCase(5, 0, 0, -5)]
+    [TestCase(5, 3, 0, -2)]
+    [TestCase(5, 5, 0, 0)]
+    [TestCase(5, 9, 0, 0)]
+    [TestCase(5, 3, 1, -1)]
+    public void Damage_IsAttackMinusDefense_AndNeverHeals(int attack, int defense, int defenseBonus, int expected)
+    {
+        var target = new Combatant(10, 10, 0, defense);
+
+        Assert.AreEqual(expected, target.CalculateDamageFrom(attack, defenseBonus));
+    }
+
     [Test]
     public void Healing_StopsAtMaxHealth()
     {

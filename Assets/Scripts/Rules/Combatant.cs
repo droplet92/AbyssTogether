@@ -18,6 +18,9 @@ namespace AbyssTogether.Rules
         public int Defense { get; private set; }
         public bool IsDead => CurrentHealth <= 0;
 
+        // Negative or zero: an attack never heals.
+        public int CalculateDamageFrom(int attack, int defenseBonus = 0) => Math.Min(Defense + defenseBonus - attack, 0);
+
         // Each change returns the amount actually applied, or null when the unit is dead.
         public int? ChangeHealth(int delta)
         {

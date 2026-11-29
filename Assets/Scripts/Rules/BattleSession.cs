@@ -275,7 +275,7 @@ namespace AbyssTogether.Rules
                 case CardEffectKey.Attack:
                     Animate(swordsman, Motion.Attack);
                     Animate(target, Motion.Hit);
-                    ChangeHealth(target, DamageRules.CalculateDamage(Get(swordsman).Attack + bonus.Attack, Get(target).Defense));
+                    ChangeHealth(target, Get(target).CalculateDamageFrom(Get(swordsman).Attack + bonus.Attack));
                     break;
                 case CardEffectKey.AttackAll:
                 {
@@ -285,7 +285,7 @@ namespace AbyssTogether.Rules
                     {
                         var enemy = CombatantId.Enemy(i);
                         Animate(enemy, Motion.Hit);
-                        ChangeHealth(enemy, DamageRules.CalculateDamage(attack, Get(enemy).Defense));
+                        ChangeHealth(enemy, Get(enemy).CalculateDamageFrom(attack));
                     }
                     break;
                 }
@@ -315,7 +315,7 @@ namespace AbyssTogether.Rules
                 case CardEffectKey.Skill:
                     Animate(magician, Motion.Spell);
                     Animate(target, Motion.Hit);
-                    ChangeHealth(target, DamageRules.CalculateDamage(Get(magician).Attack + bonus.Attack, Get(target).Defense));
+                    ChangeHealth(target, Get(target).CalculateDamageFrom(Get(magician).Attack + bonus.Attack));
                     break;
                 case CardEffectKey.Heal:
                     Animate(target, Motion.Spell);
@@ -346,20 +346,18 @@ namespace AbyssTogether.Rules
                 case EnemyActionKey.ActionAttack:
                 case EnemyActionKey.ActionDoubleAttack:
                 {
-                    var defense = Get(target).Defense + bonus.Defense;
                     var attack = Get(self).Attack * (action == EnemyActionKey.ActionDoubleAttack ? 2 : 1);
                     Animate(self, Motion.Attack);
                     Animate(target, Motion.Hit);
-                    ChangeHealth(target, DamageRules.CalculateDamage(attack, defense));
+                    ChangeHealth(target, Get(target).CalculateDamageFrom(attack, bonus.Defense));
                     break;
                 }
                 case EnemyActionKey.ActionShieldAttack:
                 {
-                    var defense = Get(target).Defense + bonus.Defense;
                     Animate(self, Motion.Attack);
                     ChangeDefense(self, 6);
                     Animate(target, Motion.Hit);
-                    ChangeHealth(target, DamageRules.CalculateDamage(Get(self).Attack, defense));
+                    ChangeHealth(target, Get(target).CalculateDamageFrom(Get(self).Attack, bonus.Defense));
                     break;
                 }
                 case EnemyActionKey.ActionShield:
