@@ -78,10 +78,14 @@ namespace AbyssTogether.Rules
         public BattleSession(Setup setup)
         {
             randomRange = setup.RandomRange;
-            Team = new Team(setup.Members.Select(m => new Combatant(m.MaxHealth, m.Health, m.Attack, m.Defense)).ToList(),
-                            setup.Player, setup.Necklace, setup.Sword, setup.Ring, setup.MagicBook);
-            Enemies = new EnemyTeam(setup.Monsters.Select(m => new Enemy(new Combatant(m.Health, m.Health, m.Attack, m.Defense), m.Actions)));
-            deck = new Deck<BattleCard>(setup.Cards.Select((c, i) => new BattleCard(i, c.Effect, c.Target, c.Owner)), randomRange);
+            var combatants = setup.Members
+                .Select(member => new Combatant(member.MaxHealth, member.Health, member.Attack, member.Defense))
+                .ToList();
+            Team = new Team(combatants, setup.Player, setup.Necklace, setup.Sword, setup.Ring, setup.MagicBook);
+            var enemies = setup.Monsters.Select(monster => new Enemy(new Combatant(monster.Health, monster.Health, monster.Attack, monster.Defense), monster.Actions));
+            Enemies = new EnemyTeam(enemies);
+            var cards = setup.Cards.Select((card, index) => new BattleCard(index, card.Effect, card.Target, card.Owner));
+            deck = new Deck<BattleCard>(cards, randomRange);
         }
 
         public IReadOnlyList<BattleEvent> Begin()
@@ -95,7 +99,7 @@ namespace AbyssTogether.Rules
         public IReadOnlyList<BattleEvent> PlayCard(int cardId, CombatantId target)
         {
             events.Clear();
-            var card = deck.Hand.FirstOrDefault(c => c.Id == cardId);
+            var card = deck.Hand.FirstOrDefault(handCard => handCard.Id == cardId);
             if (IsOver || card == null || card.Frozen || card.Blocked || !CanTarget(card.Target, target))
                 return events.ToList();
 
@@ -138,7 +142,8 @@ namespace AbyssTogether.Rules
                 var enemy = nextEnemy++;
                 var self = CombatantId.Enemy(enemy);
                 ChangeDefense(self, -Get(self).Defense);
-                if (Get(self).IsDead) continue;
+                if (Get(self).IsDead)
+                    continue;
 
                 ActEnemy(enemy);
                 break;
@@ -175,7 +180,8 @@ namespace AbyssTogether.Rules
             for (var i = 0; i < drawCount; i++)
             {
                 var card = deck.Draw();
-                if (card == null) continue;
+                if (card == null)
+                    continue;
 
                 card.Blocked = Team.IsDown(card.Owner);
                 card.Frozen = deck.TryConsumeFreeze();
@@ -205,7 +211,7 @@ namespace AbyssTogether.Rules
             if (Enemies.AreAllDown)
             {
                 Status = State.Won;
-                Outcome = new Result(Members.ToDictionary(m => m, m => Team[m].CurrentHealth));
+                Outcome = new Result(Members.ToDictionary(member => member, member => Team[member].CurrentHealth));
                 events.Add(new BattleWon());
             }
             else if (Team.IsPlayerDown)
@@ -231,22 +237,26 @@ namespace AbyssTogether.Rules
 
         private void Animate(CombatantId who, Motion motion)
         {
-            if (!Get(who).IsDead) events.Add(new Animated(who, motion));
+            if (!Get(who).IsDead)
+                events.Add(new Animated(who, motion));
         }
         private void ChangeHealth(CombatantId who, int delta)
         {
             var applied = Get(who).ChangeHealth(delta);
-            if (applied != null) events.Add(new HealthChanged(who, applied.Value, Get(who).CurrentHealth, Get(who).MaxHealth));
+            if (applied != null)
+                events.Add(new HealthChanged(who, applied.Value, Get(who).CurrentHealth, Get(who).MaxHealth));
         }
         private void ChangeAttack(CombatantId who, int delta)
         {
             var applied = Get(who).ChangeAttack(delta);
-            if (applied != null) events.Add(new AttackChanged(who, applied.Value, Get(who).Attack));
+            if (applied != null)
+                events.Add(new AttackChanged(who, applied.Value, Get(who).Attack));
         }
         private void ChangeDefense(CombatantId who, int delta)
         {
             var applied = Get(who).ChangeDefense(delta);
-            if (applied != null) events.Add(new DefenseChanged(who, applied.Value, Get(who).Defense));
+            if (applied != null)
+                events.Add(new DefenseChanged(who, applied.Value, Get(who).Defense));
         }
 
         private void ApplyCard(EffectKey effect, CombatantId target)

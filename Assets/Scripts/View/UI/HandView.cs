@@ -41,7 +41,7 @@ namespace AbyssTogether.View
 
         public void Discard(int cardId)
         {
-            var card = GetComponentsInChildren<CardWidget>().First(c => c.CardId == cardId);
+            var card = GetComponentsInChildren<CardWidget>().First(widget => widget.CardId == cardId);
             card.SetDisplayOnly();
             var cardRect = card.GetComponent<RectTransform>();
 
@@ -56,7 +56,7 @@ namespace AbyssTogether.View
         }
 
         public void Return(int cardId)
-            => GetComponentsInChildren<CardWidget>().First(c => c.CardId == cardId).ReturnToHand();
+            => GetComponentsInChildren<CardWidget>().First(widget => widget.CardId == cardId).ReturnToHand();
 
         public IEnumerator DiscardAll()
         {
@@ -87,6 +87,7 @@ namespace AbyssTogether.View
             card.EnableDrop(cardId, canDrop, highlight, target => CardDropped?.Invoke(cardId, target));
             if (blocked)
                 card.Disable();
+
             return card;
         }
 

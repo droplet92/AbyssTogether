@@ -14,7 +14,10 @@ public class DeckTests
     // Always picks the lower bound, so shuffling keeps the original order.
     private static int NoShuffle(int min, int max) => min;
 
-    private static List<Card> Cards(params string[] names) => names.Select(n => new Card(n)).ToList();
+    private static List<Card> Cards(params string[] names)
+        => names
+            .Select(name => new Card(name))
+            .ToList();
 
     [Test]
     public void Draw_TakesCardsFromTheTopIntoHand()
@@ -35,7 +38,7 @@ public class DeckTests
         // Always pick the last index: A<->C, then B<->A(at 2) -> C, A, B
         var deck = new Deck<Card>(cards, (min, max) => max - 1);
 
-        CollectionAssert.AreEqual(new[] { "C", "A", "B" }, deck.DrawPile.Select(c => c.Name));
+        CollectionAssert.AreEqual(new[] { "C", "A", "B" }, deck.DrawPile.Select(card => card.Name));
     }
 
     [Test]

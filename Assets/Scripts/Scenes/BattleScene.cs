@@ -192,6 +192,7 @@ namespace AbyssTogether.Scenes
                         GetView(attack.Who).ShowAttack(attack.Delta, attack.Attack);
                         if (attack.Who.Side == Side.Team)
                             battleScreen.Hand.ShowValues(session.GetCardValue);
+
                         break;
                     case DefenseChanged defense:
                         GetView(defense.Who).ShowDefense(defense.Delta, defense.Defense);

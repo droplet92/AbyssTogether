@@ -8,7 +8,9 @@ namespace AbyssTogether.Progress
 
         public static void Open()
         {
-            if (Instance != null) throw new System.InvalidOperationException("SaveService is already open.");
+            if (Instance != null)
+                throw new System.InvalidOperationException("SaveService is already open.");
+
             Instance = new SaveService();
         }
 

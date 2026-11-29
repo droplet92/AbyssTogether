@@ -71,11 +71,14 @@ namespace AbyssTogether.View
         {
             if (selected != null)
                 selected.SetMarkVisible(isCopyMark: !isRemoveCardPhase, visible: false);
+
             selected = card;
             selected.SetMarkVisible(isCopyMark: !isRemoveCardPhase, visible: true);
 
-            if (isRemoveCardPhase) removeIndex = index;
-            else copyIndex = index;
+            if (isRemoveCardPhase)
+                removeIndex = index;
+            else
+                copyIndex = index;
         }
         private void Confirm()
         {

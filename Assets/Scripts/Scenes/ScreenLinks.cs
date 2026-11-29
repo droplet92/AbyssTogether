@@ -44,7 +44,7 @@ namespace AbyssTogether.Scenes
             if (slot == 0) return;
 
             Party.Instance.SetPotion(slot, potion.name);
-            bar.Potions.First(p => p.Slot == slot).Show(potion);
+            bar.Potions.First(potionSlot => potionSlot.Slot == slot).Show(potion);
         }
 
         public static void GiveItem(RewardPanelView reward, StatusBarView bar)
@@ -54,7 +54,7 @@ namespace AbyssTogether.Scenes
             Party.Instance.AddItem(item.name);
 
             reward.ShowItem(item, alreadyOwned);
-            bar.Items.First(s => s.ItemName == item.name).Show(item);
+            bar.Items.First(itemSlot => itemSlot.ItemName == item.name).Show(item);
         }
 
         private static void ShowItemSlots(StatusBarView bar, Func<MemberKey, bool> isDown)

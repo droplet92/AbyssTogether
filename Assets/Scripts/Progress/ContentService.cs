@@ -26,6 +26,7 @@ namespace AbyssTogether.Progress
         {
             if (level < 1 || level > LastLevel)
                 throw new System.ArgumentOutOfRangeException(nameof(level), level, $"Levels run from 1 to {LastLevel}.");
+
             return levelTable.Items[level - 1];
         }
         public int LastLevel => levelTable.Items.Count;

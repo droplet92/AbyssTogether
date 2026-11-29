@@ -16,7 +16,9 @@ namespace AbyssTogether.Progress
 
         public static void Open(SaveService save, ContentService content)
         {
-            if (Instance != null) throw new InvalidOperationException("Party is already open.");
+            if (Instance != null)
+                throw new InvalidOperationException("Party is already open.");
+
             Instance = new Party(save, content);
         }
 
@@ -94,7 +96,9 @@ namespace AbyssTogether.Progress
 
         private List<string> ResetDeck()
         {
-            var deck = content.StartingDeck.Select(c => c.name).ToList();
+            var deck = content.StartingDeck
+                .Select(card => card.name)
+                .ToList();
             SaveDeck(deck);
             return deck;
         }

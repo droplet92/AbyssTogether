@@ -27,6 +27,9 @@ public class BattleSessionTests
 
     static BattleSession.Setup NewSetup(Func<int, int, int> random = null, params BattleSession.Setup.Monster[] monsters)
     {
+        var cards = StartingDeck
+            .Select(card => new BattleSession.Setup.Card { Effect = card.Item1, Target = card.Item2, Owner = card.Item3 })
+            .ToList();
         return new BattleSession.Setup
         {
             Members = new[]
@@ -37,7 +40,7 @@ public class BattleSessionTests
                 new BattleSession.Setup.Member { MaxHealth = 30, Health = 30, Attack = 2 },
             },
             Player = MemberKey.Swordsman,
-            Cards = StartingDeck.Select(c => new BattleSession.Setup.Card { Effect = c.Item1, Target = c.Item2, Owner = c.Item3 }).ToList(),
+            Cards = cards,
             Monsters = monsters.Length > 0 ? monsters : new[] { Monster(12, 3, EffectKey.ActionAttack) },
             RandomRange = random ?? First,
         };
@@ -46,7 +49,12 @@ public class BattleSessionTests
     static BattleSession.Setup.Monster Monster(int health, int attack, params EffectKey[] actions) =>
         new BattleSession.Setup.Monster { Health = health, Attack = attack, Actions = actions };
 
-    static BattleCard InHand(BattleSession session, EffectKey effect) => session.Hand.First(c => c.Effect == effect);
+    static BattleCard InHand(BattleSession session, EffectKey effect) => session.Hand.First(card => card.Effect == effect);
+
+    static CombatantId FindTargetableEnemy(BattleSession session, BattleCard card)
+        => Enumerable.Range(0, session.Enemies.Count)
+            .Select(CombatantId.Enemy)
+            .FirstOrDefault(enemy => session.CanTarget(card.Target, enemy));
 
     static List<BattleEvent> FinishTurn(BattleSession session)
     {
@@ -112,8 +120,15 @@ public class BattleSessionTests
         Assert.AreEqual(MemberKey.Healer, hit.Who.AsMember);
         Assert.AreEqual(-5, hit.Delta);
         Assert.AreEqual(EffectKey.ActionShield, events.OfType<EnemyActed>().Single().NextAction);
-        Assert.IsInstanceOf<EnemyTurnEnded>(events.SkipWhile(e => !(e is EnemyActed)).ElementAt(1));
-        Assert.AreEqual(4, events.SkipWhile(e => !(e is TurnStarted)).OfType<CardDrawn>().Count());
+        var afterEnemyActed = events
+            .SkipWhile(battleEvent => !(battleEvent is EnemyActed))
+            .ElementAt(1);
+        Assert.IsInstanceOf<EnemyTurnEnded>(afterEnemyActed);
+        var drawnAfterTurnStart = events
+            .SkipWhile(battleEvent => !(battleEvent is TurnStarted))
+            .OfType<CardDrawn>()
+            .Count();
+        Assert.AreEqual(4, drawnAfterTurnStart);
     }
 
     [Test]
@@ -136,9 +151,15 @@ public class BattleSessionTests
         var session = new BattleSession(NewSetup(First, Monster(50, 1, EffectKey.ActionFreezeHand2)));
         session.Begin();
 
-        var drawn = FinishTurn(session).OfType<CardDrawn>().Select(d => d.Card).ToList();
+        var drawn = FinishTurn(session)
+            .OfType<CardDrawn>()
+            .Select(cardDrawn => cardDrawn.Card)
+            .ToList();
 
-        Assert.AreEqual(new[] { true, true, false, false }, drawn.Select(c => c.Frozen).ToArray());
+        var frozenFlags = drawn
+            .Select(card => card.Frozen)
+            .ToArray();
+        Assert.AreEqual(new[] { true, true, false, false }, frozenFlags);
         var frozen = drawn[0];
         Assert.AreEqual(EffectKey.Shield, frozen.Effect);
         Assert.IsEmpty(session.PlayCard(frozen.Id, CombatantId.Member(MemberKey.Healer)));
@@ -155,10 +176,19 @@ public class BattleSessionTests
         setup.Player = MemberKey.Healer;
         var session = new BattleSession(setup);
 
-        var drawn = session.Begin().OfType<CardDrawn>().Select(d => d.Card).ToList();
+        var drawn = session.Begin()
+            .OfType<CardDrawn>()
+            .Select(cardDrawn => cardDrawn.Card)
+            .ToList();
 
-        Assert.IsTrue(drawn.Where(c => c.Owner == MemberKey.Swordsman).All(c => c.Blocked));
-        Assert.IsTrue(drawn.Where(c => c.Owner != MemberKey.Swordsman).All(c => !c.Blocked));
+        var fallenOwnersBlocked = drawn
+            .Where(card => card.Owner == MemberKey.Swordsman)
+            .All(card => card.Blocked);
+        var othersUnblocked = drawn
+            .Where(card => card.Owner != MemberKey.Swordsman)
+            .All(card => !card.Blocked);
+        Assert.IsTrue(fallenOwnersBlocked);
+        Assert.IsTrue(othersUnblocked);
     }
 
     [Test]
@@ -206,10 +236,11 @@ public class BattleSessionTests
             foreach (var card in session.Hand.ToList())
             {
                 var target = card.Target == TargetKey.Monster || card.Target == TargetKey.MonsterAll
-                    ? Enumerable.Range(0, session.Enemies.Count).Select(CombatantId.Enemy).FirstOrDefault(e => session.CanTarget(card.Target, e))
+                    ? FindTargetableEnemy(session, card)
                     : CombatantId.Member(MemberKey.Swordsman);
                 session.PlayCard(card.Id, target);
-                if (session.Status != BattleSession.State.Fighting) break;
+                if (session.Status != BattleSession.State.Fighting)
+                    break;
             }
             FinishTurn(session);
         }

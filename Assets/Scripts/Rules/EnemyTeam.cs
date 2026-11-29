@@ -16,7 +16,8 @@ namespace AbyssTogether.Rules
         {
             Combatant = combatant;
             this.actions = actions.ToList();
-            if (this.actions.Count == 0) throw new ArgumentException("An enemy needs at least one action.", nameof(actions));
+            if (this.actions.Count == 0)
+                throw new ArgumentException("An enemy needs at least one action.", nameof(actions));
         }
 
         public EffectKey TakeAction()
@@ -38,11 +39,13 @@ namespace AbyssTogether.Rules
 
         public int Count => enemies.Count;
         public Enemy this[int index] => enemies[index];
-        public bool AreAllDown => enemies.All(e => e.Combatant.IsDead);
+        public bool AreAllDown => enemies.All(enemy => enemy.Combatant.IsDead);
 
         public MemberKey? PickTarget(Func<MemberKey, bool> isDown, Func<int, int, int> randomRange)
         {
-            var alive = TargetOrder.Where(m => !isDown(m)).ToList();
+            var alive = TargetOrder
+                .Where(member => !isDown(member))
+                .ToList();
             if (alive.Count == 0) return null;
             return alive[randomRange(0, alive.Count)];
         }

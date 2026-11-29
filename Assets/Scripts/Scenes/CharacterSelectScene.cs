@@ -15,7 +15,8 @@ namespace AbyssTogether.Scenes
 
         private void ConnectButtons()
         {
-            if (buttons.Count != 4) throw new InvalidOperationException($"Character select needs 4 buttons, one per character, but has {buttons.Count}.");
+            if (buttons.Count != 4)
+                throw new InvalidOperationException($"Character select needs 4 buttons, one per character, but has {buttons.Count}.");
 
             for (var i = 0; i < buttons.Count; ++i)
             {

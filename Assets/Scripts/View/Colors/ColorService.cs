@@ -31,7 +31,9 @@ namespace AbyssTogether.View
 
         private void Register()
         {
-            if (Instance != null) throw new System.InvalidOperationException("ColorService is already registered.");
+            if (Instance != null)
+                throw new System.InvalidOperationException("ColorService is already registered.");
+
             Instance = this;
             DontDestroyOnLoad(gameObject);
             foreach (var row in table.Items) colors[row.key] = row.value;
@@ -43,7 +45,9 @@ namespace AbyssTogether.View
         private static ColorTable LoadEditorTable()
         {
             var guids = UnityEditor.AssetDatabase.FindAssets("t:ColorTable");
-            if (guids.Length == 0) throw new System.InvalidOperationException("The project has no ColorTable asset.");
+            if (guids.Length == 0)
+                throw new System.InvalidOperationException("The project has no ColorTable asset.");
+
             return UnityEditor.AssetDatabase.LoadAssetAtPath<ColorTable>(UnityEditor.AssetDatabase.GUIDToAssetPath(guids[0]));
         }
 #endif
@@ -55,9 +59,12 @@ namespace AbyssTogether.View
             // Inspector previews and editor tools run without the bootstrap scene.
             if (editorTable == null)
                 editorTable = LoadEditorTable();
+
             foreach (var row in editorTable.Items)
             {
-                if (row.key != color) continue;
+                if (row.key != color)
+                    continue;
+
                 value = row.value;
                 return true;
             }

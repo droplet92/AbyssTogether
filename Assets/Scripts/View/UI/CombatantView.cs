@@ -31,8 +31,10 @@ namespace AbyssTogether.View
             Attack = attack;
             Defense = defense;
 
-            if (IsDead) gameObject.SetActive(false);
-            else healthBar.SetHealth(health, maxHealth);
+            if (IsDead)
+                gameObject.SetActive(false);
+            else
+                healthBar.SetHealth(health, maxHealth);
         }
         public void ShowEnemy(Sprite bodySprite, Sprite highlightSprite, Sprite nextActionIcon, int health, int attack, int defense)
         {

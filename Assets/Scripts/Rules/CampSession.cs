@@ -26,7 +26,9 @@ namespace AbyssTogether.Rules
         {
             for (var i = 0; i < health.Length; i++)
             {
-                if (health[i] <= 0) continue;
+                if (health[i] <= 0)
+                    continue;
+
                 health[i] = Math.Min(health[i] + RestHeal, maxHealth[i]);
             }
         }

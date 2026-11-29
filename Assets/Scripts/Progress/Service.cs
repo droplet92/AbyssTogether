@@ -10,7 +10,9 @@ namespace AbyssTogether.Progress
 
         public void Register()
         {
-            if (Instance != null) throw new InvalidOperationException($"{typeof(T).Name} is already registered.");
+            if (Instance != null)
+                throw new InvalidOperationException($"{typeof(T).Name} is already registered.");
+
             Instance = (T)this;
             DontDestroyOnLoad(gameObject);
             OnRegistered();

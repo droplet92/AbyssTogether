@@ -8,7 +8,9 @@ namespace AbyssTogether.Progress
 
         public static void Open(SaveService save, SettingsService service)
         {
-            if (Instance != null) throw new System.InvalidOperationException("Settings is already open.");
+            if (Instance != null)
+                throw new System.InvalidOperationException("Settings is already open.");
+
             Instance = new Settings(save, service);
         }
 

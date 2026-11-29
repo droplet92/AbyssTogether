@@ -49,8 +49,7 @@ namespace AbyssTogether.View
             TooltipDisplay.Hide(this, tooltipPrefab);
             DisableColor();
 
-            // A fallen member does not come back within a scene, so the slot stops checking.
-            enabled = false;
+            enabled = false;  // A fallen member does not come back within a scene, so the slot stops checking.
         }
 
         private void ShowTooltip()

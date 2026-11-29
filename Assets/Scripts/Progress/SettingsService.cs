@@ -81,7 +81,7 @@ namespace AbyssTogether.Progress
         private static void LoadLocale(string localeCode)
         {
             var identifier = new LocaleIdentifier(localeCode);
-            var locale = LocalizationSettings.AvailableLocales.Locales.FirstOrDefault(l => l.Identifier == identifier);
+            var locale = LocalizationSettings.AvailableLocales.Locales.FirstOrDefault(candidate => candidate.Identifier == identifier);
             if (locale != null)
                 LocalizationSettings.SelectedLocale = locale;
             else

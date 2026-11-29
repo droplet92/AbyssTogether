@@ -6,7 +6,9 @@ namespace AbyssTogether.Progress
 
         public static void Open(SaveService save)
         {
-            if (Instance != null) throw new System.InvalidOperationException("RunProgress is already open.");
+            if (Instance != null)
+                throw new System.InvalidOperationException("RunProgress is already open.");
+
             Instance = new RunProgress(save);
         }
 
