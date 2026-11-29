@@ -2,16 +2,16 @@ using UnityEngine;
 
 namespace AbyssTogether.Progress
 {
-    public class SaveService
+    public class SaveStore
     {
-        public static SaveService Instance { get; private set; }
+        public static SaveStore Instance { get; private set; }
 
         public static void Open()
         {
             if (Instance != null)
-                throw new System.InvalidOperationException("SaveService is already open.");
+                throw new System.InvalidOperationException("SaveStore is already open.");
 
-            Instance = new SaveService();
+            Instance = new SaveStore();
         }
 
         public int GetInt(string key, int defaultValue = 0) => PlayerPrefs.GetInt(key, defaultValue);

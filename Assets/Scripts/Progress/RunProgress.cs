@@ -2,11 +2,11 @@ namespace AbyssTogether.Progress
 {
     public class RunProgress
     {
-        private RunProgress(SaveService save) => this.save = save;
+        private RunProgress(SaveStore save) => this.save = save;
 
         public static RunProgress Instance { get; private set; }
 
-        public static void Open(SaveService save)
+        public static void Open(SaveStore save)
         {
             if (Instance != null)
                 throw new System.InvalidOperationException("RunProgress is already open.");
@@ -32,6 +32,6 @@ namespace AbyssTogether.Progress
             StartTime = null;
         }
 
-        private readonly SaveService save;
+        private readonly SaveStore save;
     }
 }

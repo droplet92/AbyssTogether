@@ -4,7 +4,7 @@ namespace AbyssTogether.Progress
 {
     public class Settings
     {
-        private Settings(SaveService save, SettingsService service)
+        private Settings(SaveStore save, SettingsService service)
         {
             this.save = save;
             this.service = service;
@@ -12,7 +12,7 @@ namespace AbyssTogether.Progress
 
         public static Settings Instance { get; private set; }
 
-        public static void Open(SaveService save, SettingsService service)
+        public static void Open(SaveStore save, SettingsService service)
         {
             if (Instance != null)
                 throw new System.InvalidOperationException("Settings is already open.");
@@ -73,7 +73,7 @@ namespace AbyssTogether.Progress
             service.ApplySfxVolume(SfxVolume);
         }
 
-        private readonly SaveService save;
+        private readonly SaveStore save;
         private readonly SettingsService service;
     }
 }

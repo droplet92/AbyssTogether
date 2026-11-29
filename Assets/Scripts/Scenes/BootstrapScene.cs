@@ -47,10 +47,10 @@ namespace AbyssTogether.Scenes
 
         private static void OpenSave()
         {
-            SaveService.Open();
-            Party.Open(SaveService.Instance, ContentService.Instance);
-            RunProgress.Open(SaveService.Instance);
-            Settings.Open(SaveService.Instance, SettingsService.Instance);
+            SaveStore.Open();
+            Party.Open(SaveStore.Instance, ContentService.Instance);
+            RunProgress.Open(SaveStore.Instance);
+            Settings.Open(SaveStore.Instance, SettingsService.Instance);
         }
 
         private IEnumerator OpenFirstScene()

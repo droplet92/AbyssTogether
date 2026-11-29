@@ -9,7 +9,7 @@ namespace AbyssTogether.Progress
 {
     public class Party
     {
-        private Party(SaveService save, ContentService content)
+        private Party(SaveStore save, ContentService content)
         {
             this.save = save;
             this.content = content;
@@ -17,7 +17,7 @@ namespace AbyssTogether.Progress
 
         public static Party Instance { get; private set; }
 
-        public static void Open(SaveService save, ContentService content)
+        public static void Open(SaveStore save, ContentService content)
         {
             if (Instance != null)
                 throw new InvalidOperationException("Party is already open.");
@@ -93,7 +93,7 @@ namespace AbyssTogether.Progress
             public List<string> cards;
         }
 
-        private readonly SaveService save;
+        private readonly SaveStore save;
         private readonly ContentService content;
 
         private void SetItem(string item, bool owned) => save.SetInt($"Item{item}", owned ? 1 : 0);
