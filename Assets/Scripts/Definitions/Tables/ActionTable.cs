@@ -1,7 +1,6 @@
-using AbyssTogether.Definitions;
 using UnityEngine;
 
-namespace AbyssTogether.Progress
+namespace AbyssTogether.Definitions
 {
     [CreateAssetMenu(fileName = "ActionTable", menuName = "Abyss Together/Action Table")]
     public class ActionTable : Table<ActionData>

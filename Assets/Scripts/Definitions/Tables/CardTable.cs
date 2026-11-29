@@ -1,8 +1,7 @@
 using System.Collections.Generic;
-using AbyssTogether.Definitions;
 using UnityEngine;
 
-namespace AbyssTogether.Progress
+namespace AbyssTogether.Definitions
 {
     [CreateAssetMenu(fileName = "CardTable", menuName = "Abyss Together/Card Table")]
     public class CardTable : Table<CardData>

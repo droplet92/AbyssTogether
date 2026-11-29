@@ -1,7 +1,6 @@
-using AbyssTogether.Definitions;
 using UnityEngine;
 
-namespace AbyssTogether.Progress
+namespace AbyssTogether.Definitions
 {
     [CreateAssetMenu(fileName = "PotionTable", menuName = "Abyss Together/Potion Table")]
     public class PotionTable : Table<PotionData>

@@ -1,9 +1,8 @@
 using System;
-using AbyssTogether.Definitions;
 using AbyssTogether.Keys;
 using UnityEngine;
 
-namespace AbyssTogether.View
+namespace AbyssTogether.Definitions
 {
     [CreateAssetMenu(fileName = "ColorTable", menuName = "Abyss Together/Color Table")]
     public class ColorTable : Table<ColorData>
