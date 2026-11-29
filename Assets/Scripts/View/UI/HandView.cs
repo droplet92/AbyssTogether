@@ -17,10 +17,6 @@ namespace AbyssTogether.View
 
         public event Action<int, IDropTarget> CardDropped;
 
-        private readonly List<RectTransform> handCards = new List<RectTransform>();
-        private Func<TargetKey, IDropTarget, bool> canDrop;
-        private Action<TargetKey, IDropTarget, bool> highlight;
-
         public void Initialize(Func<TargetKey, IDropTarget, bool> canDrop, Action<TargetKey, IDropTarget, bool> highlight)
         {
             this.canDrop = canDrop;
@@ -76,6 +72,10 @@ namespace AbyssTogether.View
             }
             handCards.Clear();
         }
+
+        private readonly List<RectTransform> handCards = new List<RectTransform>();
+        private Func<TargetKey, IDropTarget, bool> canDrop;
+        private Action<TargetKey, IDropTarget, bool> highlight;
 
         private CardWidget CreateCard(int cardId, CardData data, int value, bool blocked)
         {

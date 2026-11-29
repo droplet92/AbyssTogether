@@ -18,23 +18,25 @@ namespace AbyssTogether.View
         [SerializeField] private LocalizedString copyString;
         [SerializeField] private Button okButton;
 
+        void Awake() => ConnectControls();
+
+        void OnEnable() => ShowCards();
+        void Update() => ScrollWithMouseWheel();
+        void OnDestroy() => copyString.StringChanged -= OnLabelChanged;
+
         public event Action<int, int> ReplacementChosen;
+
+        public void Show(IReadOnlyList<CardData> cards)
+        {
+            this.cards = cards;
+            gameObject.SetActive(true);
+        }
 
         private IReadOnlyList<CardData> cards;
         private CardWidget selected;
         private bool isRemoveCardPhase = true;
         private int removeIndex = -1;
         private int copyIndex = -1;
-
-        void Awake() => ConnectControls();
-        public void Show(IReadOnlyList<CardData> cards)
-        {
-            this.cards = cards;
-            gameObject.SetActive(true);
-        }
-        void OnEnable() => ShowCards();
-        void Update() => ScrollWithMouseWheel();
-        void OnDestroy() => copyString.StringChanged -= OnLabelChanged;
 
         private void ConnectControls()
         {
@@ -67,6 +69,7 @@ namespace AbyssTogether.View
         private void ScrollWithMouseWheel() => scrollRect.verticalNormalizedPosition += Input.mouseScrollDelta.y * 0.1f;
 
         private void OnLabelChanged(string value) => label.text = value;
+
         private void SelectCard(CardWidget card, int index)
         {
             if (selected != null)
@@ -80,6 +83,7 @@ namespace AbyssTogether.View
             else
                 copyIndex = index;
         }
+
         private void Confirm()
         {
             if (isRemoveCardPhase && removeIndex >= 0)
@@ -92,6 +96,7 @@ namespace AbyssTogether.View
                 ReplacementChosen?.Invoke(removeIndex, copyIndex);
             }
         }
+
         private void StartCopyPhase()
         {
             selected = null;

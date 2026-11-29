@@ -12,6 +12,7 @@ namespace AbyssTogether.View
         public event Action<LanguageKey> Changed;
 
         public void Show(LanguageKey value) => dropdown.SetValueWithoutNotify((int)value);
+
         public void SetLanguage(int value)
         {
             dropdown.SetValueWithoutNotify(value);

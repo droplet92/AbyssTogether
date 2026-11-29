@@ -18,12 +18,10 @@ namespace AbyssTogether.View
         [SerializeField, Optional] private Button itemButton;
         [SerializeField] private Button okButton;
 
-        private LocalizedString localizedDescription;
-        private LocalizedString localizedNotice;
-
         void OnDestroy() => Unsubscribe();
 
         public void AddConfirmListener(Action action) => okButton.onClick.AddListener(() => action());
+
         public void ShowPotion(PotionData potion, bool discarded)
         {
             if (potionButton != null)
@@ -36,6 +34,7 @@ namespace AbyssTogether.View
             if (discarded)
                 ShowNotice(potionDiscardedNotice);
         }
+
         public void ShowItem(EquipmentData item, bool alreadyOwned)
         {
             if (itemButton != null)
@@ -48,6 +47,9 @@ namespace AbyssTogether.View
             if (alreadyOwned)
                 ShowNotice(itemOwnedNotice);
         }
+
+        private LocalizedString localizedDescription;
+        private LocalizedString localizedNotice;
 
         private void Unsubscribe()
         {
@@ -66,6 +68,7 @@ namespace AbyssTogether.View
             localizedDescription.StringChanged += OnDescriptionChanged;
             localizedDescription.RefreshString();
         }
+
         private void OnDescriptionChanged(string value) => description.text = value;
 
         private void ShowNotice(LocalizedString text)
@@ -75,6 +78,7 @@ namespace AbyssTogether.View
             localizedNotice.RefreshString();
             notice.gameObject.SetActive(true);
         }
+
         private void HideNotice()
         {
             if (localizedNotice != null)
@@ -83,6 +87,7 @@ namespace AbyssTogether.View
             localizedNotice = null;
             notice.gameObject.SetActive(false);
         }
+
         private void OnNoticeChanged(string value) => notice.text = value;
     }
 }

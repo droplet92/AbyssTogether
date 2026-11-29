@@ -8,6 +8,7 @@ namespace AbyssTogether.View
     {
         [Header("Sliders")]
         [SerializeField] private Slider masterSlider;
+
         [SerializeField] private Slider bgmSlider;
         [SerializeField] private Slider sfxSlider;
 

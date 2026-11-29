@@ -7,9 +7,9 @@ namespace AbyssTogether.Definitions
     [Serializable]
     public class ColorData : ITableEntry<ColorKey>
     {
+        public ColorKey Id => key;
+
         public ColorKey key;
         public Color value;
-
-        public ColorKey Id => key;
     }
 }

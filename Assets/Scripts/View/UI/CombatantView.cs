@@ -16,13 +16,13 @@ namespace AbyssTogether.View
         [SerializeField, Optional] private Image nextAction;
         [SerializeField] private bool isEnemy;
 
+        void Awake() => healthBar.SetDeathCheck(() => IsDead);
+
         public bool IsEnemy => isEnemy;
         public int CurrentHealth { get; private set; }
         public int Attack { get; private set; }
         public int Defense { get; private set; }
         public bool IsDead => CurrentHealth <= 0;
-
-        void Awake() => healthBar.SetDeathCheck(() => IsDead);
 
         public void ShowMember(int health, int maxHealth, int attack, int defense)
         {
@@ -36,6 +36,7 @@ namespace AbyssTogether.View
             else
                 healthBar.SetHealth(health, maxHealth);
         }
+
         public void ShowEnemy(Sprite bodySprite, Sprite highlightSprite, Sprite nextActionIcon, int health, int attack, int defense)
         {
             buffs.Initialize(Vector3.zero);
@@ -65,16 +66,19 @@ namespace AbyssTogether.View
 
             PopUpHealthDelta(delta);
         }
+
         public void ShowAttack(int delta, int attack)
         {
             Attack = attack;
             buffs.ApplyChange(delta, 0);
         }
+
         public void ShowDefense(int delta, int defense)
         {
             Defense = defense;
             buffs.ApplyChange(0, delta);
         }
+
         public void ShowBonus(int attack, int defense) => buffs.ApplyChange(attack, defense);
         public void ShowNextAction(Sprite icon) => nextAction.sprite = icon;
 
@@ -85,12 +89,14 @@ namespace AbyssTogether.View
                 .DOPunchAnchorPos(new Vector2(isEnemy ? -100f : 100f, 0), 0.5f, 6)
                 .SetEase(Ease.InExpo);
         }
+
         public void AnimateSpell()
         {
             if (IsDead) return;
             transform.DOJump(transform.position, 10f, 3, 0.5f)
                 .SetEase(Ease.InQuad);
         }
+
         public void AnimateHit()
         {
             if (IsDead) return;

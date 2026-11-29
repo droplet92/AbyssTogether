@@ -12,14 +12,16 @@ namespace AbyssTogether.View
         [SerializeField] private GameObject cardPrefab;
         [SerializeField] private Button okButton;
 
-        private IReadOnlyList<CardData> cards;
-
         void Awake() => okButton.onClick.AddListener(Close);
         void OnEnable() => ScrollToTop();
         void Start() => ShowCards();
         void Update() => ScrollWithMouseWheel();
 
         public void Initialize(IReadOnlyList<CardData> cards) => this.cards = cards;
+
+        public void Close() => gameObject.SetActive(false);
+
+        private IReadOnlyList<CardData> cards;
 
         private void ShowCards()
         {
@@ -44,7 +46,5 @@ namespace AbyssTogether.View
             LayoutRebuilder.ForceRebuildLayoutImmediate(scrollRect.content);
             scrollRect.verticalNormalizedPosition = 1f;
         }
-
-        public void Close() => gameObject.SetActive(false);
     }
 }

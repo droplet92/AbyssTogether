@@ -13,23 +13,26 @@ namespace AbyssTogether.View
         [SerializeField] private List<LocalizedString> optionStrings;
         [SerializeField] private TMP_Dropdown dropdown;
 
-        public event Action<ScreenModeKey> Changed;
-
         void Awake() => LockOnWebGL();
         void OnEnable() => StartTrackingLocale();
         void OnDisable() => StopTrackingLocale();
 
+        public event Action<ScreenModeKey> Changed;
+
         public void Show(ScreenModeKey value) => dropdown.SetValueWithoutNotify((int)value);
+
         public void SetScreenMode(int value)
         {
             dropdown.SetValueWithoutNotify(value);
             Changed?.Invoke((ScreenModeKey)value);
         }
+
         private void StartTrackingLocale()
         {
             LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
             UpdateDropdownOptions();
         }
+
         private void StopTrackingLocale() => LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
         private void OnLocaleChanged(Locale locale) => UpdateDropdownOptions();
 

@@ -6,10 +6,6 @@ namespace AbyssTogether.View
 {
     public class DropTargetTracker
     {
-        private readonly Func<TargetKey, IDropTarget, bool> canDrop;
-        private readonly Action<TargetKey, IDropTarget, bool> highlight;
-        private IDropTarget hovered;
-
         public DropTargetTracker(Func<TargetKey, IDropTarget, bool> canDrop, Action<TargetKey, IDropTarget, bool> highlight)
         {
             this.canDrop = canDrop;
@@ -42,5 +38,9 @@ namespace AbyssTogether.View
             hovered = null;
             return target;
         }
+
+        private readonly Func<TargetKey, IDropTarget, bool> canDrop;
+        private readonly Action<TargetKey, IDropTarget, bool> highlight;
+        private IDropTarget hovered;
     }
 }

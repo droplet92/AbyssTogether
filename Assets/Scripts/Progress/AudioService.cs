@@ -7,15 +7,21 @@ namespace AbyssTogether.Progress
 {
     public class AudioService : Service<AudioService>
     {
-        public const float FadeSeconds = 1f;
-
         [SerializeField] private AudioSource openingBGM;
         [SerializeField] private AudioSource battleBGM;
         [SerializeField] private AudioSource nonBattleBGM;
         [SerializeField] private AudioSource clickSound;
         [SerializeField] private AudioSource focusSound;
 
-        private Dictionary<MusicKey, AudioSource> music;
+        protected override void OnRegistered()
+            => music = new Dictionary<MusicKey, AudioSource>()
+            {
+                { MusicKey.Opening,     openingBGM },
+                { MusicKey.Battle,      battleBGM },
+                { MusicKey.NonBattle,   nonBattleBGM },
+            };
+
+        public const float FadeSeconds = 1f;
 
         public void StartLoops()
         {
@@ -28,7 +34,9 @@ namespace AbyssTogether.Progress
             music[key].volume = 1f;
             music[key].Play();
         }
+
         public void CrossFade(MusicKey from, MusicKey to) => StartCoroutine(CrossFade(music[from], music[to]));
+
         public void StopAll()
         {
             openingBGM.Stop();
@@ -46,13 +54,7 @@ namespace AbyssTogether.Progress
             }
         }
 
-        protected override void OnRegistered()
-            => music = new Dictionary<MusicKey, AudioSource>()
-            {
-                { MusicKey.Opening,     openingBGM },
-                { MusicKey.Battle,      battleBGM },
-                { MusicKey.NonBattle,   nonBattleBGM },
-            };
+        private Dictionary<MusicKey, AudioSource> music;
 
         private IEnumerator CrossFade(AudioSource fadeOutSource, AudioSource fadeInSource)
         {

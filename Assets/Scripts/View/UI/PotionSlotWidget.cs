@@ -16,18 +16,16 @@ namespace AbyssTogether.View
         [SerializeField] private int slotCount;
         [SerializeField] private bool isDraggable;
 
+        public void OnPointerEnter(PointerEventData eventData) => ShowTooltip(eventData);
+        public void OnPointerExit(PointerEventData eventData) => HideTooltip(eventData);
+        public void OnBeginDrag(PointerEventData eventData) => PickUp(eventData);
+        public void OnDrag(PointerEventData eventData) => FollowPointer(eventData);
+        public void OnEndDrag(PointerEventData eventData) => Drop();
+
         public int Slot => slotCount;
         public PotionData Potion => potion;
         public event Action<int> Used;
         public event Action<PotionSlotWidget, IDropTarget> Dropped;
-
-        private PotionData potion;
-        private Canvas canvas;
-        private DropTargetTracker dropTargets;
-        private RectTransform rectTransform;
-        private Vector3 originPosition;
-        private Quaternion originLocalRotation;
-        private bool isActive = false;
 
         public void Initialize()
         {
@@ -37,13 +35,9 @@ namespace AbyssTogether.View
             originPosition = transform.position;
             originLocalRotation = transform.localRotation;
         }
+
         public void EnableDrop(Func<TargetKey, IDropTarget, bool> canDrop, Action<TargetKey, IDropTarget, bool> highlight)
             => dropTargets = new DropTargetTracker(canDrop, highlight);
-        public void OnPointerEnter(PointerEventData eventData) => ShowTooltip(eventData);
-        public void OnPointerExit(PointerEventData eventData) => HideTooltip(eventData);
-        public void OnBeginDrag(PointerEventData eventData) => PickUp(eventData);
-        public void OnDrag(PointerEventData eventData) => FollowPointer(eventData);
-        public void OnEndDrag(PointerEventData eventData) => Drop();
 
         public void Show(PotionData potion)
         {
@@ -56,6 +50,14 @@ namespace AbyssTogether.View
             image.sprite = potion.potionImage;
         }
 
+        private PotionData potion;
+        private Canvas canvas;
+        private DropTargetTracker dropTargets;
+        private RectTransform rectTransform;
+        private Vector3 originPosition;
+        private Quaternion originLocalRotation;
+        private bool isActive = false;
+
         private void ShowTooltip(PointerEventData eventData)
         {
             if (!isActive || eventData.dragging) return;
@@ -64,6 +66,7 @@ namespace AbyssTogether.View
             if (isDraggable)
                 transform.DOScale(1.15f, 0.1f);
         }
+
         private void HideTooltip(PointerEventData eventData)
         {
             if (!isActive || eventData.dragging) return;
@@ -72,6 +75,7 @@ namespace AbyssTogether.View
             if (isDraggable)
                 transform.DOScale(1f, 0.1f);
         }
+
         private void PickUp(PointerEventData eventData)
         {
             if (!isActive || !isDraggable) return;
@@ -82,6 +86,7 @@ namespace AbyssTogether.View
                 .Join(transform.DOMove(eventData.position, 0))
                 .Join(transform.DOLocalRotate(new Vector3(0, 0, 30f), 0.2f));
         }
+
         private void FollowPointer(PointerEventData eventData)
         {
             if (!isActive || !isDraggable) return;
@@ -89,6 +94,7 @@ namespace AbyssTogether.View
             rectTransform.anchoredPosition += eventData.delta / canvas.scaleFactor;
             dropTargets.Follow(canvas, eventData.position, potion.Target);
         }
+
         private void Drop()
         {
             if (!isActive || !isDraggable) return;

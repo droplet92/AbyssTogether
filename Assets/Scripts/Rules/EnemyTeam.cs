@@ -7,11 +7,6 @@ namespace AbyssTogether.Rules
 {
     public class Enemy
     {
-        private readonly List<EnemyActionKey> actions;
-
-        public Combatant Combatant { get; }
-        public EnemyActionKey NextAction => actions[0];
-
         public Enemy(Combatant combatant, IEnumerable<EnemyActionKey> actions)
         {
             Combatant = combatant;
@@ -20,6 +15,9 @@ namespace AbyssTogether.Rules
                 throw new ArgumentException("An enemy needs at least one action.", nameof(actions));
         }
 
+        public Combatant Combatant { get; }
+        public EnemyActionKey NextAction => actions[0];
+
         public EnemyActionKey TakeAction()
         {
             var current = actions[0];
@@ -27,14 +25,12 @@ namespace AbyssTogether.Rules
             actions.Add(current);
             return current;
         }
+
+        private readonly List<EnemyActionKey> actions;
     }
 
     public class EnemyTeam
     {
-        private static readonly MemberKey[] TargetOrder = { MemberKey.Healer, MemberKey.Magician, MemberKey.Swordsman, MemberKey.Warrior };
-
-        private readonly List<Enemy> enemies;
-
         public EnemyTeam(IEnumerable<Enemy> enemies) => this.enemies = enemies.ToList();
 
         public int Count => enemies.Count;
@@ -49,5 +45,9 @@ namespace AbyssTogether.Rules
             if (alive.Count == 0) return null;
             return alive[randomRange(0, alive.Count)];
         }
+
+        private static readonly MemberKey[] TargetOrder = { MemberKey.Healer, MemberKey.Magician, MemberKey.Swordsman, MemberKey.Warrior };
+
+        private readonly List<Enemy> enemies;
     }
 }

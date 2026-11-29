@@ -10,18 +10,12 @@ namespace AbyssTogether.View
 {
     public class LevelView : MonoBehaviour
     {
-        // The camera cart stops this far below the current node, but never below the bottom of the map.
-        private const float CartOffsetBelowNode = 800f;
-        private const float CartLowestY = -2180f;
-
         [SerializeField] private List<GameObject> levels;
+
+        void Update() => TrackPointer();
 
         public event Action NodeHovered;
         public event Action NodeClicked;
-
-        private Transform currentNode;
-        private Vector3 currentNodeScale;
-        private bool isNodeHovered = false;
 
         public void Show(int level)
         {
@@ -31,7 +25,14 @@ namespace AbyssTogether.View
             MoveCartDestination(level);
         }
 
-        void Update() => TrackPointer();
+        // The camera cart stops this far below the current node, but never below the bottom of the map.
+        private const float CartOffsetBelowNode = 800f;
+
+        private const float CartLowestY = -2180f;
+
+        private Transform currentNode;
+        private Vector3 currentNodeScale;
+        private bool isNodeHovered = false;
 
         private void TrackPointer()
         {

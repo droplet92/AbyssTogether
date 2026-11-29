@@ -7,8 +7,6 @@ namespace AbyssTogether.View
 {
     public static class DropTargetFinder
     {
-        private static readonly List<RaycastResult> Results = new List<RaycastResult>();
-
         public static IDropTarget Find(Canvas canvas, Vector2 screenPosition)
         {
             var pointerData = new PointerEventData(EventSystem.current)
@@ -26,5 +24,7 @@ namespace AbyssTogether.View
             }
             return null;
         }
+
+        private static readonly List<RaycastResult> Results = new List<RaycastResult>();
     }
 }

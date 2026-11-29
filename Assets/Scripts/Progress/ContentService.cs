@@ -22,6 +22,7 @@ namespace AbyssTogether.Progress
 
         public IReadOnlyList<CardData> StartingDeck => cardTable.StartingDeck;
         public IReadOnlyList<EquipmentData> Equipments => equipmentTable.Items;
+
         public LevelData FindLevel(int level)
         {
             if (level < 1 || level > LastLevel)
@@ -29,6 +30,7 @@ namespace AbyssTogether.Progress
 
             return levelTable.Items[level - 1];
         }
+
         public int LastLevel => levelTable.Items.Count;
 
         public EquipmentData PickEquipment() => PickRandom(equipmentTable.Items);
@@ -40,6 +42,7 @@ namespace AbyssTogether.Progress
                 if (EqualityComparer<TId>.Default.Equals(item.Id, id)) return item;
             throw new KeyNotFoundException($"{table.name} has no {id}.");
         }
+
         private static T PickRandom<T>(IReadOnlyList<T> list) => list[Random.Range(0, list.Count)];
     }
 }

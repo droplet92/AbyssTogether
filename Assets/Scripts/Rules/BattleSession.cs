@@ -7,6 +7,19 @@ namespace AbyssTogether.Rules
 {
     public class BattleSession
     {
+        public BattleSession(Setup setup)
+        {
+            randomRange = setup.RandomRange;
+            var combatants = setup.Members
+                .Select(member => new Combatant(member.MaxHealth, member.Health, member.Attack, member.Defense))
+                .ToList();
+            Team = new Team(combatants, setup.Player, setup.Necklace, setup.Sword, setup.Ring, setup.MagicBook);
+            var enemies = setup.Monsters.Select(monster => new Enemy(new Combatant(monster.Health, monster.Health, monster.Attack, monster.Defense), monster.Actions));
+            Enemies = new EnemyTeam(enemies);
+            var cards = setup.Cards.Select((card, index) => new BattleCard(index, card.Effect, card.Target, card.Owner));
+            deck = new Deck<BattleCard>(cards, randomRange);
+        }
+
         public class Setup
         {
             public struct Member
@@ -57,36 +70,12 @@ namespace AbyssTogether.Rules
             Lost,
         }
 
-        private const int DrawsPerTurn = 4;
-        private const int BlockAllDefense = 99;
-        private static readonly MemberKey[] Members = { MemberKey.Warrior, MemberKey.Swordsman, MemberKey.Magician, MemberKey.Healer };
-        private static readonly MemberKey[] TurnOrder = { MemberKey.Healer, MemberKey.Magician, MemberKey.Swordsman, MemberKey.Warrior };
-
-        private readonly Func<int, int, int> randomRange;
-        private readonly Deck<BattleCard> deck;
-        private readonly List<BattleEvent> events = new List<BattleEvent>();
-        private int drawCount = DrawsPerTurn;
-        private int nextEnemy = -1;
-
         public Team Team { get; }
         public EnemyTeam Enemies { get; }
         public State Status { get; private set; } = State.Fighting;
         public Result Outcome { get; private set; }
         public IReadOnlyList<BattleCard> Hand => deck.Hand;
         public bool HasEnemyToAct => !IsOver && nextEnemy >= 0 && nextEnemy < Enemies.Count;
-
-        public BattleSession(Setup setup)
-        {
-            randomRange = setup.RandomRange;
-            var combatants = setup.Members
-                .Select(member => new Combatant(member.MaxHealth, member.Health, member.Attack, member.Defense))
-                .ToList();
-            Team = new Team(combatants, setup.Player, setup.Necklace, setup.Sword, setup.Ring, setup.MagicBook);
-            var enemies = setup.Monsters.Select(monster => new Enemy(new Combatant(monster.Health, monster.Health, monster.Attack, monster.Defense), monster.Actions));
-            Enemies = new EnemyTeam(enemies);
-            var cards = setup.Cards.Select((card, index) => new BattleCard(index, card.Effect, card.Target, card.Owner));
-            deck = new Deck<BattleCard>(cards, randomRange);
-        }
 
         public IReadOnlyList<BattleEvent> Begin()
         {
@@ -171,6 +160,17 @@ namespace AbyssTogether.Rules
 
         public int GetCardValue(MemberKey owner) => Team.GetCardValue(owner);
 
+        private const int DrawsPerTurn = 4;
+        private const int BlockAllDefense = 99;
+        private static readonly MemberKey[] Members = { MemberKey.Warrior, MemberKey.Swordsman, MemberKey.Magician, MemberKey.Healer };
+        private static readonly MemberKey[] TurnOrder = { MemberKey.Healer, MemberKey.Magician, MemberKey.Swordsman, MemberKey.Warrior };
+
+        private readonly Func<int, int, int> randomRange;
+        private readonly Deck<BattleCard> deck;
+        private readonly List<BattleEvent> events = new List<BattleEvent>();
+        private int drawCount = DrawsPerTurn;
+        private int nextEnemy = -1;
+
         private void AddTurnStart()
         {
             events.Add(new TurnStarted());
@@ -240,18 +240,21 @@ namespace AbyssTogether.Rules
             if (!Get(who).IsDead)
                 events.Add(new Animated(who, motion));
         }
+
         private void ChangeHealth(CombatantId who, int delta)
         {
             var applied = Get(who).ChangeHealth(delta);
             if (applied != null)
                 events.Add(new HealthChanged(who, applied.Value, Get(who).CurrentHealth, Get(who).MaxHealth));
         }
+
         private void ChangeAttack(CombatantId who, int delta)
         {
             var applied = Get(who).ChangeAttack(delta);
             if (applied != null)
                 events.Add(new AttackChanged(who, applied.Value, Get(who).Attack));
         }
+
         private void ChangeDefense(CombatantId who, int delta)
         {
             var applied = Get(who).ChangeDefense(delta);

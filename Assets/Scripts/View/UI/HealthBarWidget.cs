@@ -12,11 +12,10 @@ namespace AbyssTogether.View
         [SerializeField] private Slider slider;
         [SerializeField] private TMP_Text value;
 
-        private Func<bool> isDead;
-
         public void SetDeathCheck(Func<bool> isDead) => this.isDead = isDead;
 
         public void Initialize(int maxHealth) => UpdateText(maxHealth, maxHealth);
+
         public void SetHealth(float currentHealth, float maxHealth)
         {
             currentHealth = Mathf.Max(currentHealth, 0);
@@ -25,6 +24,8 @@ namespace AbyssTogether.View
             slider.DOValue(currentHealth / maxHealth, .5f)
                 .OnComplete(OnSliderMoved);
         }
+
+        private Func<bool> isDead;
 
         private void OnSliderMoved()
         {

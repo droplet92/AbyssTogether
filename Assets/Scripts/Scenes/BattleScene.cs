@@ -21,14 +21,14 @@ namespace AbyssTogether.Scenes
         [SerializeField] private ResultPanelView resultPanel;
         [SerializeField] private RewardPanelView rewardPanel;
 
+        void Awake() => StartBattle();
+        void Start() => ShowStatusBar();
+
         private static readonly WaitForSeconds CardDrawDelay = new WaitForSeconds(0.5f);
         private static readonly WaitForSeconds EnemyTurnDelay = new WaitForSeconds(1f);
 
         private BattleSession session;
         private IReadOnlyList<CardData> cards;
-
-        void Awake() => StartBattle();
-        void Start() => ShowStatusBar();
 
         private void StartBattle()
         {
@@ -146,8 +146,10 @@ namespace AbyssTogether.Scenes
             else
                 StartCoroutine(Play(events));
         }
+
         private void UsePotion(PotionSlotWidget slot, IDropTarget target)
             => StartCoroutine(Play(session.UsePotion(slot.Potion.Effect, slot.Potion.Target, GetId((CombatantView)target))));
+
         private void EndTurn()
         {
             battleScreen.SetEndTurnActive(false);
@@ -163,6 +165,7 @@ namespace AbyssTogether.Scenes
             if (session.Status == BattleSession.State.Fighting)
                 yield return PlayTurnStart(session.StartTurn());
         }
+
         private IEnumerator PlayTurnStart(IReadOnlyList<BattleEvent> events)
         {
             yield return Play(events);
@@ -270,15 +273,18 @@ namespace AbyssTogether.Scenes
             RunProgress.Instance.Level = wonLevel + 1;
             LeaveBattle(SceneKey.Level, MusicKey.NonBattle);
         }
+
         private void ReturnToOpening() => LeaveBattle(SceneKey.Opening, MusicKey.Opening);
 
         private void OpenPotionReward() => OpenReward(ScreenLinks.GivePotion);
         private void OpenItemReward() => OpenReward(ScreenLinks.GiveItem);
+
         private void OpenReward(Action<RewardPanelView, StatusBarView> give)
         {
             rewardPanel.gameObject.SetActive(true);
             give(rewardPanel, statusBar);
         }
+
         private void CloseReward() => rewardPanel.gameObject.SetActive(false);
 
         private void LeaveBattle(SceneKey next, MusicKey music)

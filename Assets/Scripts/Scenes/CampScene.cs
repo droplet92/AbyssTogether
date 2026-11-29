@@ -19,14 +19,14 @@ namespace AbyssTogether.Scenes
         [SerializeField] private SettingsScreen settingsPanel;
         [SerializeField] private DeckPanelView deckPanel;
 
+        void Awake() => OpenCamp();
+        void Start() => ScreenLinks.ShowStatusBar(statusBar, null);
+
         private int level = 0;
         private bool isLeaving = false;
         private IReadOnlyList<CardData> cards;
         private CampSession session;
         private static readonly MemberKey[] Members = (MemberKey[])Enum.GetValues(typeof(MemberKey));
-
-        void Awake() => OpenCamp();
-        void Start() => ScreenLinks.ShowStatusBar(statusBar, null);
 
         private void OpenCamp()
         {
@@ -79,11 +79,13 @@ namespace AbyssTogether.Scenes
                 Party.Instance.SetHealth(member, session.Health[(int)member]);
             ExitCamp();
         }
+
         private void OpenRewardPanel()
         {
             rewardPanel.gameObject.SetActive(true);
             ScreenLinks.GiveItem(rewardPanel, statusBar);
         }
+
         private void ReplaceCard(int removeIndex, int copyIndex)
         {
             if (isLeaving) return;
@@ -92,6 +94,7 @@ namespace AbyssTogether.Scenes
             Party.Instance.SaveDeck(session.Deck.ToList());
             ExitCamp();
         }
+
         private void OpenTeamTalkPanel() => teamTalkPanel.Show(cards);
     }
 }

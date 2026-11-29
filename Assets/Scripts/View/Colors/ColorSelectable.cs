@@ -8,6 +8,16 @@ namespace AbyssTogether.View
     [RequireComponent(typeof(Selectable))]
     public class ColorSelectable : MonoBehaviour
     {
+        [SerializeField] private State normal;
+        [SerializeField] private State highlighted;
+        [SerializeField] private State pressed;
+        [SerializeField] private State selected;
+        [SerializeField] private State disabled;
+
+        void Awake() => Apply();
+
+        void OnValidate() => Apply();
+
         [Serializable]
         public struct State
         {
@@ -26,12 +36,6 @@ namespace AbyssTogether.View
                     : ColorService.Get(color, alpha);
         }
 
-        [SerializeField] private State normal;
-        [SerializeField] private State highlighted;
-        [SerializeField] private State pressed;
-        [SerializeField] private State selected;
-        [SerializeField] private State disabled;
-
         public void Configure(State normal, State highlighted, State pressed, State selected, State disabled)
         {
             this.normal = normal;
@@ -41,10 +45,6 @@ namespace AbyssTogether.View
             this.disabled = disabled;
             Apply();
         }
-
-        void Awake() => Apply();
-
-        void OnValidate() => Apply();
 
         private void Apply()
         {

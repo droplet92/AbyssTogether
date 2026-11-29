@@ -2,6 +2,8 @@ namespace AbyssTogether.Progress
 {
     public class RunProgress
     {
+        private RunProgress(SaveService save) => this.save = save;
+
         public static RunProgress Instance { get; private set; }
 
         public static void Open(SaveService save)
@@ -11,10 +13,6 @@ namespace AbyssTogether.Progress
 
             Instance = new RunProgress(save);
         }
-
-        private readonly SaveService save;
-
-        private RunProgress(SaveService save) => this.save = save;
 
         public int Level
         {
@@ -33,5 +31,7 @@ namespace AbyssTogether.Progress
             Level = 1;
             StartTime = null;
         }
+
+        private readonly SaveService save;
     }
 }

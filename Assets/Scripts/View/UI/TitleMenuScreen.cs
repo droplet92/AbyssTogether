@@ -10,6 +10,8 @@ namespace AbyssTogether.View
         [SerializeField] private Button settingsButton;
         [SerializeField] private Button exitButton;
 
+        void Update() => RequestBackOnEscape();
+
         public event Action StartRequested;
         public event Action SettingsRequested;
         public event Action QuitRequested;
@@ -21,8 +23,6 @@ namespace AbyssTogether.View
             settingsButton.onClick.AddListener(() => SettingsRequested?.Invoke());
             exitButton.onClick.AddListener(() => QuitRequested?.Invoke());
         }
-
-        void Update() => RequestBackOnEscape();
 
         private void RequestBackOnEscape()
         {

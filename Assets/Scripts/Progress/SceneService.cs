@@ -8,6 +8,15 @@ namespace AbyssTogether.Progress
 {
     public class SceneService : Service<SceneService>
     {
+        public void Load(SceneKey scene) => SceneManager.LoadScene(FileNames[scene]);
+
+        public bool TryLoadAfter(SceneKey scene, float seconds)
+        {
+            if (isLoading) return false;
+            StartCoroutine(LoadAfterRoutine(scene, seconds));
+            return true;
+        }
+
         private static readonly Dictionary<SceneKey, string> FileNames = new Dictionary<SceneKey, string>()
         {
             { SceneKey.Opening,            "1_OpeningScene" },
@@ -19,15 +28,6 @@ namespace AbyssTogether.Progress
         };
 
         private bool isLoading = false;
-
-        public void Load(SceneKey scene) => SceneManager.LoadScene(FileNames[scene]);
-
-        public bool TryLoadAfter(SceneKey scene, float seconds)
-        {
-            if (isLoading) return false;
-            StartCoroutine(LoadAfterRoutine(scene, seconds));
-            return true;
-        }
 
         private IEnumerator LoadAfterRoutine(SceneKey scene, float seconds)
         {

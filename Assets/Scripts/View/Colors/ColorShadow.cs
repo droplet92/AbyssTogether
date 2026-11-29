@@ -10,6 +10,10 @@ namespace AbyssTogether.View
         [SerializeField] private ColorKey color;
         [SerializeField, Range(0f, 1f)] private float alpha = 1f;
 
+        void Awake() => Apply();
+
+        void OnValidate() => Apply();
+
         public void Configure(Shadow effect, ColorKey color, float alpha)
         {
             this.effect = effect;
@@ -17,10 +21,6 @@ namespace AbyssTogether.View
             this.alpha = alpha;
             Apply();
         }
-
-        void Awake() => Apply();
-
-        void OnValidate() => Apply();
 
         private void Apply()
         {

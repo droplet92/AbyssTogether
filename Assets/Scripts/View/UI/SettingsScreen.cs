@@ -7,6 +7,16 @@ namespace AbyssTogether.View
 {
     public class SettingsScreen : MonoBehaviour
     {
+        [SerializeField] private LanguageWidget languageSetting;
+        [SerializeField] private ScreenModeWidget screenModeSetting;
+        [SerializeField] private ResolutionWidget screenResolutionSetting;
+        [SerializeField] private VolumeWidget volumeSettings;
+        [SerializeField] private Button okButton;
+        [SerializeField] private Button cancelButton;
+
+        void Awake() => ConnectControls();
+        void OnEnable() => Opened?.Invoke();
+
         public struct Values
         {
             public LanguageKey Language;
@@ -17,13 +27,6 @@ namespace AbyssTogether.View
             public float SfxVolume;
         }
 
-        [SerializeField] private LanguageWidget languageSetting;
-        [SerializeField] private ScreenModeWidget screenModeSetting;
-        [SerializeField] private ResolutionWidget screenResolutionSetting;
-        [SerializeField] private VolumeWidget volumeSettings;
-        [SerializeField] private Button okButton;
-        [SerializeField] private Button cancelButton;
-
         public event Action Opened;
         public event Action<LanguageKey> LanguageChanged;
         public event Action<ScreenModeKey> ScreenModeChanged;
@@ -31,11 +34,6 @@ namespace AbyssTogether.View
         public event Action<float> MasterVolumeChanged;
         public event Action<float> BgmVolumeChanged;
         public event Action<float> SfxVolumeChanged;
-
-        private Values shown;
-
-        void Awake() => ConnectControls();
-        void OnEnable() => Opened?.Invoke();
 
         public void Show(Values values)
         {
@@ -45,6 +43,15 @@ namespace AbyssTogether.View
             screenResolutionSetting.Show(values.Resolution);
             volumeSettings.Show(values.MasterVolume, values.BgmVolume, values.SfxVolume);
         }
+
+        public void Cancel()
+        {
+            Show(shown);
+            RequestChange(shown);
+            gameObject.SetActive(false);
+        }
+
+        private Values shown;
 
         private void ConnectControls()
         {
@@ -60,12 +67,6 @@ namespace AbyssTogether.View
         }
 
         private void Confirm() => gameObject.SetActive(false);
-        public void Cancel()
-        {
-            Show(shown);
-            RequestChange(shown);
-            gameObject.SetActive(false);
-        }
 
         private void RequestChange(Values values)
         {

@@ -9,8 +9,6 @@ namespace AbyssTogether.View
 {
     public class ItemSlotWidget : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
-        private static readonly Vector3 TooltipOffset = new Vector3(150f, 0f);
-
         [SerializeField] private Transform statusBar;
         [SerializeField] private Image portrait;
         [SerializeField] private Image marker;
@@ -18,11 +16,12 @@ namespace AbyssTogether.View
         [SerializeField] private GameObject tooltipPrefab;
         [SerializeField] private string itemName;
 
-        public string ItemName => itemName;
+        void Update() => DisableWhenOwnerDown();
 
-        private EquipmentData item;
-        private Func<bool> isOwnerDown = () => false;
-        private bool isActive = false;
+        public void OnPointerEnter(PointerEventData eventData) => ShowTooltip();
+        public void OnPointerExit(PointerEventData eventData) => HideTooltip();
+
+        public string ItemName => itemName;
 
         public void Initialize(bool isPlayerOwner, Func<bool> isOwnerDown)
         {
@@ -30,9 +29,6 @@ namespace AbyssTogether.View
             if (isPlayerOwner)
                 marker.gameObject.SetActive(true);
         }
-        void Update() => DisableWhenOwnerDown();
-        public void OnPointerEnter(PointerEventData eventData) => ShowTooltip();
-        public void OnPointerExit(PointerEventData eventData) => HideTooltip();
 
         public void Show(EquipmentData item)
         {
@@ -40,6 +36,12 @@ namespace AbyssTogether.View
             isActive = true;
             image.gameObject.SetActive(true);
         }
+
+        private static readonly Vector3 TooltipOffset = new Vector3(150f, 0f);
+
+        private EquipmentData item;
+        private Func<bool> isOwnerDown = () => false;
+        private bool isActive = false;
 
         private void DisableWhenOwnerDown()
         {

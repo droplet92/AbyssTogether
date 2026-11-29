@@ -11,26 +11,12 @@ namespace AbyssTogether.View
 {
     public class IntroVideoScreen : MonoBehaviour
     {
-        private const string IntroFileName = "intro.mp4";
-
         [SerializeField] private VideoPlayer introPlayer;
         [SerializeField] private TMP_Text startPrompt;
 
+        void Update() => SkipOnInput();
+
         public event Action Finished;
-
-        private bool isStarted = false;
-        private bool isFinished = false;
-        private int startFrame;
-
-#if UNITY_WEBGL && !UNITY_EDITOR
-        private static IntroVideoScreen instance;
-
-        [DllImport("__Internal")]
-        private static extern void RegisterFirstInput(Action callback);
-
-        [MonoPInvokeCallback(typeof(Action))]
-        private static void OnFirstInput() => instance.StartIntro();
-#endif
 
         public void Initialize()
         {
@@ -38,6 +24,7 @@ namespace AbyssTogether.View
             introPlayer.loopPointReached += _ => Finish();
             introPlayer.errorReceived += (_, message) => SkipBroken(message);
         }
+
         public void Play()
         {
             introPlayer.url = Path.Combine(Application.streamingAssetsPath, IntroFileName);
@@ -52,7 +39,22 @@ namespace AbyssTogether.View
             StartIntro();
     #endif
         }
-        void Update() => SkipOnInput();
+
+        private const string IntroFileName = "intro.mp4";
+
+        private bool isStarted = false;
+        private bool isFinished = false;
+        private int startFrame;
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+        private static IntroVideoScreen instance;
+
+        [DllImport("__Internal")]
+        private static extern void RegisterFirstInput(Action callback);
+
+        [MonoPInvokeCallback(typeof(Action))]
+        private static void OnFirstInput() => instance.StartIntro();
+#endif
 
         private void SkipOnInput()
         {
@@ -69,16 +71,19 @@ namespace AbyssTogether.View
             HideStartPrompt();
             TryPlay();
         }
+
         private void TryPlay()
         {
             if (isStarted && introPlayer.isPrepared)
                 introPlayer.Play();
         }
+
         private void HideStartPrompt()
         {
             startPrompt.DOKill();
             startPrompt.gameObject.SetActive(false);
         }
+
         private void SkipBroken(string message)
         {
             Debug.LogWarning($"Intro video failed, skipping it: {message}");

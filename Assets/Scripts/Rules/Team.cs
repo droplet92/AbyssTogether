@@ -6,15 +6,6 @@ namespace AbyssTogether.Rules
 {
     public class Team
     {
-        private readonly Combatant[] members;
-        private readonly bool necklace;
-        private readonly bool sword;
-        private readonly bool ring;
-        private readonly bool magicBook;
-
-        public MemberKey Player { get; }
-        public ItemBonus Bonus { get; private set; }
-
         public Team(IReadOnlyList<Combatant> members, MemberKey player, bool necklace, bool sword, bool ring, bool magicBook)
         {
             this.members = members.ToArray();
@@ -24,6 +15,9 @@ namespace AbyssTogether.Rules
             this.ring = ring;
             this.magicBook = magicBook;
         }
+
+        public MemberKey Player { get; }
+        public ItemBonus Bonus { get; private set; }
 
         public Combatant this[MemberKey member] => members[(int)member];
         public bool IsDown(MemberKey member) => this[member].IsDead;
@@ -43,5 +37,11 @@ namespace AbyssTogether.Rules
             };
             return this[owner].Attack + bonus;
         }
+
+        private readonly Combatant[] members;
+        private readonly bool necklace;
+        private readonly bool sword;
+        private readonly bool ring;
+        private readonly bool magicBook;
     }
 }

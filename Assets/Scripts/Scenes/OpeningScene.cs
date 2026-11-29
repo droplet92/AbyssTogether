@@ -13,10 +13,10 @@ namespace AbyssTogether.Scenes
         [SerializeField] private CanvasRenderer settingsPanel;
         [SerializeField, FormerlySerializedAs("videoPlayerManager")] private IntroVideoScreen introVideo;
 
-        private SettingsScreen settings;
-
         void Awake() => ConnectScreens();
         void Start() => PlayIntro();
+
+        private SettingsScreen settings;
 
         private void ConnectScreens()
         {
@@ -45,12 +45,15 @@ namespace AbyssTogether.Scenes
             if (SceneService.Instance.TryLoadAfter(SceneKey.CharacterSelect, AudioService.FadeSeconds))
                 AudioService.Instance.CrossFade(MusicKey.Battle, MusicKey.NonBattle);
         }
+
         private void ToggleSettings() => settingsPanel.gameObject.SetActive(!settingsPanel.gameObject.activeSelf);
+
         private void CancelSettings()
         {
             if (settingsPanel.gameObject.activeSelf)
                 settings.Cancel();
         }
+
         private static void Quit()
         {
     #if UNITY_EDITOR
@@ -60,6 +63,7 @@ namespace AbyssTogether.Scenes
             Application.Quit();
     #endif
         }
+
         private void ShowTitle()
         {
             canvas.gameObject.SetActive(true);

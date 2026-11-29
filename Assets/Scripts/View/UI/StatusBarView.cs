@@ -12,6 +12,8 @@ namespace AbyssTogether.View
         [SerializeField] private List<ItemSlotWidget> items;
         [SerializeField] private List<PotionSlotWidget> potions;
 
+        void Update() => RequestBackOnEscape();
+
         public IReadOnlyList<ItemSlotWidget> Items => items;
         public IReadOnlyList<PotionSlotWidget> Potions => potions;
 
@@ -24,8 +26,6 @@ namespace AbyssTogether.View
             settingsButton.onClick.AddListener(() => SettingsRequested?.Invoke());
             deckButton.onClick.AddListener(() => DeckRequested?.Invoke());
         }
-
-        void Update() => RequestBackOnEscape();
 
         private void RequestBackOnEscape()
         {

@@ -9,8 +9,6 @@ namespace AbyssTogether.View
 {
     public class ResultPanelView : MonoBehaviour
     {
-        private static readonly int[] BossLevels = { 4, 8, 12 };
-
         [SerializeField] private TMP_Text labelWin;
         [SerializeField] private TMP_Text labelLose;
         [SerializeField] private CanvasGroup canvasGroup;
@@ -45,6 +43,8 @@ namespace AbyssTogether.View
             okButton.onClick.AddListener(ConfirmDefeat);
             canvasGroup.DOFade(1f, 0.5f);
         }
+
+        private static readonly int[] BossLevels = { 4, 8, 12 };
 
         private static bool IsBossLevel(int level) => BossLevels.Contains(level);
         private void ChooseNextLevel(int level) => NextLevelChosen?.Invoke(level);

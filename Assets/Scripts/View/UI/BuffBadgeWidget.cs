@@ -12,18 +12,14 @@ namespace AbyssTogether.View
         [SerializeField] private Image defenseImage;
         [SerializeField] private GameObject tooltipPrefab;
 
-        private Vector3 tooltipPosition;
-        private bool isActive = false;
-        private int attack = 0;
-        private int defense = 0;
+        public void OnPointerEnter(PointerEventData eventData) => ShowTooltip();
+        public void OnPointerExit(PointerEventData eventData) => HideTooltip();
 
         public void Initialize(Vector3 tooltipOffset)
         {
             tooltipPosition = transform.parent.localPosition + tooltipOffset;
             ApplyChange(0, 0);
         }
-        public void OnPointerEnter(PointerEventData eventData) => ShowTooltip();
-        public void OnPointerExit(PointerEventData eventData) => HideTooltip();
 
         public void ApplyChange(int attackDelta, int defenseDelta)
         {
@@ -38,6 +34,11 @@ namespace AbyssTogether.View
             attackImage.gameObject.SetActive(attack != 0);
             defenseImage.gameObject.SetActive(defense != 0);
         }
+
+        private Vector3 tooltipPosition;
+        private bool isActive = false;
+        private int attack = 0;
+        private int defense = 0;
 
         private void ShowTooltip()
         {

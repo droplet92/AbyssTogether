@@ -4,6 +4,12 @@ namespace AbyssTogether.Progress
 {
     public class Settings
     {
+        private Settings(SaveService save, SettingsService service)
+        {
+            this.save = save;
+            this.service = service;
+        }
+
         public static Settings Instance { get; private set; }
 
         public static void Open(SaveService save, SettingsService service)
@@ -14,15 +20,6 @@ namespace AbyssTogether.Progress
             Instance = new Settings(save, service);
         }
 
-        private readonly SaveService save;
-        private readonly SettingsService service;
-
-        private Settings(SaveService save, SettingsService service)
-        {
-            this.save = save;
-            this.service = service;
-        }
-
         public LanguageKey Language => (LanguageKey)save.GetInt("Language", (int)LanguageKey.English);
         public ScreenModeKey ScreenMode => (ScreenModeKey)save.GetInt("ScreenMode", (int)ScreenModeKey.FullScreenWindow);
         public ResolutionKey Resolution => (ResolutionKey)save.GetInt("ScreenResolution", (int)ResolutionKey.FullHD);
@@ -30,7 +27,6 @@ namespace AbyssTogether.Progress
         public float BgmVolume => save.GetFloat("BGMVolume", 1f);
         public float SfxVolume => save.GetFloat("SFXVolume", 1f);
 
-        // Each change saves the value and applies it to the game right away.
         public void ChangeLanguage(LanguageKey value)
         {
             save.SetInt("Language", (int)value);
@@ -76,5 +72,8 @@ namespace AbyssTogether.Progress
             service.ApplyBgmVolume(BgmVolume);
             service.ApplySfxVolume(SfxVolume);
         }
+
+        private readonly SaveService save;
+        private readonly SettingsService service;
     }
 }

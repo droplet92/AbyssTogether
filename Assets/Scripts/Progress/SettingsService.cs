@@ -10,32 +10,6 @@ namespace AbyssTogether.Progress
 {
     public class SettingsService : Service<SettingsService>
     {
-        private static readonly Dictionary<LanguageKey, string> LocaleCodes = new Dictionary<LanguageKey, string>
-        {
-            { LanguageKey.Korean,   "ko-KR" },
-            { LanguageKey.English,  "en-US" },
-            { LanguageKey.Japanese, "ja-JP" },
-        };
-
-        private static readonly Dictionary<ScreenModeKey, FullScreenMode> FullScreenModes = new Dictionary<ScreenModeKey, FullScreenMode>
-        {
-            { ScreenModeKey.FullScreenWindow, FullScreenMode.FullScreenWindow },
-            { ScreenModeKey.Window,           FullScreenMode.Windowed },
-        };
-
-        private static readonly Dictionary<ResolutionKey, Vector2Int> ResolutionSizes = new Dictionary<ResolutionKey, Vector2Int>
-        {
-            { ResolutionKey.nHD,     new Vector2Int(640, 360) },
-            { ResolutionKey.SD,      new Vector2Int(854, 480) },
-            { ResolutionKey.qHD,     new Vector2Int(960, 540) },
-            { ResolutionKey.HD,      new Vector2Int(1280, 720) },
-            { ResolutionKey.FWXGA,   new Vector2Int(1366, 768) },
-            { ResolutionKey.HDPlus,  new Vector2Int(1600, 900) },
-            { ResolutionKey.FullHD,  new Vector2Int(1920, 1080) },
-            { ResolutionKey.WideQHD, new Vector2Int(2560, 1440) },
-            { ResolutionKey.UltraHD, new Vector2Int(3840, 2160) },
-        };
-
         [SerializeField] private AudioMixer audioMixer;
 
         public void ApplyLanguage(LanguageKey language)
@@ -69,6 +43,32 @@ namespace AbyssTogether.Progress
         public void ApplyMasterVolume(float value) => SetVolume("MasterVolume", value);
         public void ApplyBgmVolume(float value) => SetVolume("BGMVolume", value);
         public void ApplySfxVolume(float value) => SetVolume("SFXVolume", value);
+
+        private static readonly Dictionary<LanguageKey, string> LocaleCodes = new Dictionary<LanguageKey, string>
+        {
+            { LanguageKey.Korean,   "ko-KR" },
+            { LanguageKey.English,  "en-US" },
+            { LanguageKey.Japanese, "ja-JP" },
+        };
+
+        private static readonly Dictionary<ScreenModeKey, FullScreenMode> FullScreenModes = new Dictionary<ScreenModeKey, FullScreenMode>
+        {
+            { ScreenModeKey.FullScreenWindow, FullScreenMode.FullScreenWindow },
+            { ScreenModeKey.Window,           FullScreenMode.Windowed },
+        };
+
+        private static readonly Dictionary<ResolutionKey, Vector2Int> ResolutionSizes = new Dictionary<ResolutionKey, Vector2Int>
+        {
+            { ResolutionKey.nHD,     new Vector2Int(640, 360) },
+            { ResolutionKey.SD,      new Vector2Int(854, 480) },
+            { ResolutionKey.qHD,     new Vector2Int(960, 540) },
+            { ResolutionKey.HD,      new Vector2Int(1280, 720) },
+            { ResolutionKey.FWXGA,   new Vector2Int(1366, 768) },
+            { ResolutionKey.HDPlus,  new Vector2Int(1600, 900) },
+            { ResolutionKey.FullHD,  new Vector2Int(1920, 1080) },
+            { ResolutionKey.WideQHD, new Vector2Int(2560, 1440) },
+            { ResolutionKey.UltraHD, new Vector2Int(3840, 2160) },
+        };
 
         // The mixer works in decibels; a tiny floor keeps a muted slider away from log(0).
         private void SetVolume(string parameter, float value)

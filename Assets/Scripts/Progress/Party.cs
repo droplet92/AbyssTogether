@@ -9,8 +9,11 @@ namespace AbyssTogether.Progress
 {
     public class Party
     {
-        private const int PotionSlotCount = 3;
-        private static readonly int MemberCount = Enum.GetValues(typeof(MemberKey)).Length;
+        private Party(SaveService save, ContentService content)
+        {
+            this.save = save;
+            this.content = content;
+        }
 
         public static Party Instance { get; private set; }
 
@@ -22,27 +25,13 @@ namespace AbyssTogether.Progress
             Instance = new Party(save, content);
         }
 
-        [Serializable]
-        private class DeckJson
-        {
-            public List<string> cards;
-        }
-
-        private readonly SaveService save;
-        private readonly ContentService content;
-
-        private Party(SaveService save, ContentService content)
-        {
-            this.save = save;
-            this.content = content;
-        }
-
         // 1 Healer, 2 Magician, 3 Swordsman, 4 Warrior: the reverse of MemberKey.
         public int PlayerCharacter
         {
             get => save.GetInt("PlayerCharacter");
             set => save.SetInt("PlayerCharacter", value);
         }
+
         public MemberKey PlayerMember => (MemberKey)(MemberCount - PlayerCharacter);
 
         public int GetHealth(MemberKey member) => save.GetInt($"Hp{member}");
@@ -51,7 +40,6 @@ namespace AbyssTogether.Progress
         public int GetMaxHealth(MemberKey member) => content.FindMember(member).maxHealth;
 
         public bool HasItem(string item) => save.GetInt($"Item{item}") != 0;
-        private void SetItem(string item, bool owned) => save.SetInt($"Item{item}", owned ? 1 : 0);
 
         public string GetPotion(int slot) => save.GetString($"Potion{slot}");
         public void SetPotion(int slot, string potion) => save.SetString($"Potion{slot}", potion);
@@ -63,6 +51,7 @@ namespace AbyssTogether.Progress
                 if (GetPotion(slot).Length == 0) return slot;
             return 0;
         }
+
         public void AddItem(string item) => SetItem(item, true);
 
         public List<string> LoadDeck()
@@ -77,6 +66,7 @@ namespace AbyssTogether.Progress
         }
 
         public List<CardData> LoadDeckCards() => LoadDeck().Select(content.FindCard).ToList();
+
         public void SaveDeck(List<string> cards)
             => save.SetString("Deck", JsonUtility.ToJson(new DeckJson { cards = cards }));
 
@@ -93,6 +83,20 @@ namespace AbyssTogether.Progress
             for (var slot = 1; slot <= PotionSlotCount; slot++)
                 SetPotion(slot, null);
         }
+
+        private const int PotionSlotCount = 3;
+        private static readonly int MemberCount = Enum.GetValues(typeof(MemberKey)).Length;
+
+        [Serializable]
+        private class DeckJson
+        {
+            public List<string> cards;
+        }
+
+        private readonly SaveService save;
+        private readonly ContentService content;
+
+        private void SetItem(string item, bool owned) => save.SetInt($"Item{item}", owned ? 1 : 0);
 
         private List<string> ResetDeck()
         {

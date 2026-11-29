@@ -8,13 +8,11 @@ namespace AbyssTogether.View
     [DefaultExecutionOrder(-1000)]
     public class ColorService : MonoBehaviour
     {
-        public static ColorService Instance { get; private set; }
-
         [SerializeField] private ColorTable table;
 
-        private readonly Dictionary<ColorKey, Color> colors = new Dictionary<ColorKey, Color>();
-
         void Awake() => Register();
+
+        public static ColorService Instance { get; private set; }
 
         public static Color Get(ColorKey color)
         {
@@ -29,6 +27,8 @@ namespace AbyssTogether.View
             value.a = alpha;
             return value;
         }
+
+        private readonly Dictionary<ColorKey, Color> colors = new Dictionary<ColorKey, Color>();
 
         private void Register()
         {

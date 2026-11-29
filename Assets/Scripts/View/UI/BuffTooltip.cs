@@ -8,19 +8,16 @@ namespace AbyssTogether.View
 {
     public class BuffTooltip : MonoBehaviour
     {
-        public static readonly Vector3 Offset = new Vector3(225f, 135f, 0);
-
         [SerializeField] private Image frameImage;
         [SerializeField] private TMP_Text attackText;
         [SerializeField] private TMP_Text defenseText;
         [SerializeField] private LocalizedString localizedAttack;
         [SerializeField] private LocalizedString localizedDefense;
 
-        private int attack = 0;
-        private int defense = 0;
-
         void Awake() => Subscribe();
         void OnDestroy() => Unsubscribe();
+
+        public static readonly Vector3 Offset = new Vector3(225f, 135f, 0);
 
         public void Show(int attack, int defense)
         {
@@ -29,6 +26,9 @@ namespace AbyssTogether.View
             localizedAttack.RefreshString();
             localizedDefense.RefreshString();
         }
+
+        private int attack = 0;
+        private int defense = 0;
 
         private void Subscribe()
         {

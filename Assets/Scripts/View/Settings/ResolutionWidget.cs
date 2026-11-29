@@ -9,10 +9,12 @@ namespace AbyssTogether.View
     {
         [SerializeField] private TMP_Dropdown dropdown;
 
+        void Awake() => LockOnWebGL();
+
         public event Action<ResolutionKey> Changed;
 
-        void Awake() => LockOnWebGL();
         public void Show(ResolutionKey value) => dropdown.SetValueWithoutNotify((int)value);
+
         public void SetScreenResolution(int value)
         {
             dropdown.SetValueWithoutNotify(value);

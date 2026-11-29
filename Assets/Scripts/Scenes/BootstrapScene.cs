@@ -18,6 +18,7 @@ namespace AbyssTogether.Scenes
         [SerializeField] private SettingsService settingsService;
 
         void Awake() => StartGame();
+
         // An audio mixer can ignore values set during Awake, so saved settings are applied here.
         void Start() => Settings.Instance.ApplyAll();
 
@@ -60,6 +61,7 @@ namespace AbyssTogether.Scenes
             yield return ShowLogo();
             sceneService.TryLoadAfter(SceneKey.Opening, 0f);
         }
+
         private IEnumerator ShowLogo()
         {
             logo.DOFade(0f, 2f).SetEase(Ease.InOutQuart);

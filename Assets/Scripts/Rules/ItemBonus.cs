@@ -2,11 +2,6 @@ namespace AbyssTogether.Rules
 {
     public readonly struct ItemBonus
     {
-        public int Attack { get; }
-        public int Defense { get; }
-        public int ResistDebuff { get; }
-        public int HealerAttack { get; }
-
         public ItemBonus(int attack, int defense, int resistDebuff, int healerAttack)
         {
             Attack = attack;
@@ -14,6 +9,11 @@ namespace AbyssTogether.Rules
             ResistDebuff = resistDebuff;
             HealerAttack = healerAttack;
         }
+
+        public int Attack { get; }
+        public int Defense { get; }
+        public int ResistDebuff { get; }
+        public int HealerAttack { get; }
 
         // Each item works only while the party member who carries it is alive.
         public static ItemBonus From(bool necklace, bool sword, bool ring, bool magicBook,
