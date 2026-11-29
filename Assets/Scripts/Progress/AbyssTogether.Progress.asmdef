@@ -4,6 +4,7 @@
     "references": [
         "AbyssTogether.Keys",
         "AbyssTogether.Definitions",
+        "AbyssTogether.Services",
         "Unity.Localization"
     ],
     "includePlatforms": [],

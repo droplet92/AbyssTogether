@@ -1,0 +1,14 @@
+{
+    "name": "AbyssTogether.Services",
+    "rootNamespace": "AbyssTogether.Services",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

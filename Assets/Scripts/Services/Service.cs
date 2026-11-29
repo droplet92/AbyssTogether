@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace AbyssTogether.Progress
+namespace AbyssTogether.Services
 {
     // A service lives once for the whole game: the bootstrap scene registers it, and it survives scene loads.
     public abstract class Service<T> : MonoBehaviour where T : Service<T>

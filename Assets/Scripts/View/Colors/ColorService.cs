@@ -1,18 +1,22 @@
 using System.Collections.Generic;
 using AbyssTogether.Definitions;
 using AbyssTogether.Keys;
+using AbyssTogether.Services;
 using UnityEngine;
 
 namespace AbyssTogether.View
 {
     [DefaultExecutionOrder(-1000)]
-    public class ColorService : MonoBehaviour
+    public class ColorService : Service<ColorService>
     {
         [SerializeField] private ColorTable table;
 
         void Awake() => Register();
 
-        public static ColorService Instance { get; private set; }
+        protected override void OnRegistered()
+        {
+            foreach (var row in table.Items) colors[row.key] = row.value;
+        }
 
         public static Color Get(ColorKey color)
         {
@@ -29,16 +33,6 @@ namespace AbyssTogether.View
         }
 
         private readonly Dictionary<ColorKey, Color> colors = new Dictionary<ColorKey, Color>();
-
-        private void Register()
-        {
-            if (Instance != null)
-                throw new System.InvalidOperationException("ColorService is already registered.");
-
-            Instance = this;
-            DontDestroyOnLoad(gameObject);
-            foreach (var row in table.Items) colors[row.key] = row.value;
-        }
 
 #if UNITY_EDITOR
         private static ColorTable editorTable;
