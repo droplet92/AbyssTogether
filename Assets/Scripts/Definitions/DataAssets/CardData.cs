@@ -5,7 +5,7 @@ using UnityEngine.Localization;
 namespace AbyssTogether.Definitions
 {
     [CreateAssetMenu(fileName = "NewCard", menuName = "Card System/Card")]
-    public class CardData : ScriptableObject, IKeyed<string>
+    public class CardData : ScriptableObject, ITableEntry<string>
     {
         public Sprite cardFrame;
         public Sprite cardImage;
@@ -17,7 +17,7 @@ namespace AbyssTogether.Definitions
         [Tooltip("Value shown when the card is not held by a party member, such as in the deck view.")]
         public int baseValue;
 
-        public string Key => name;
+        public string Id => name;
         public CardEffectKey Effect => KeyParser.Parse<CardEffectKey>(cardName);
         public TargetKey Target => KeyParser.Parse<TargetKey>(targetType);
     }

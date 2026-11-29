@@ -5,11 +5,11 @@ using UnityEngine;
 namespace AbyssTogether.Definitions
 {
     [Serializable]
-    public class ColorData : IKeyed<ColorKey>
+    public class ColorData : ITableEntry<ColorKey>
     {
         public ColorKey key;
         public Color value;
 
-        public ColorKey Key => key;
+        public ColorKey Id => key;
     }
 }

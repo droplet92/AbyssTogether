@@ -34,11 +34,11 @@ namespace AbyssTogether.Progress
         public EquipmentData PickEquipment() => PickRandom(equipmentTable.Items);
         public PotionData PickPotion() => PickRandom(potionTable.Items);
 
-        private static T Find<T, TKey>(Table<T> table, TKey key) where T : IKeyed<TKey>
+        private static T Find<T, TId>(Table<T> table, TId id) where T : ITableEntry<TId>
         {
             foreach (var item in table.Items)
-                if (EqualityComparer<TKey>.Default.Equals(item.Key, key)) return item;
-            throw new KeyNotFoundException($"{table.name} has no {key}.");
+                if (EqualityComparer<TId>.Default.Equals(item.Id, id)) return item;
+            throw new KeyNotFoundException($"{table.name} has no {id}.");
         }
         private static T PickRandom<T>(IReadOnlyList<T> list) => list[Random.Range(0, list.Count)];
     }

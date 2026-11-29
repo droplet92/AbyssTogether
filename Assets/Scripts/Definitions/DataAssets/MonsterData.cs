@@ -6,7 +6,7 @@ using UnityEngine;
 namespace AbyssTogether.Definitions
 {
     [CreateAssetMenu(fileName = "NewMonster", menuName = "Monster System/Monster")]
-    public class MonsterData : ScriptableObject, IKeyed<string>
+    public class MonsterData : ScriptableObject, ITableEntry<string>
     {
         public Sprite body;
         public Sprite bodyHightlight;
@@ -15,7 +15,7 @@ namespace AbyssTogether.Definitions
         public int defense;
         public List<string> actions;
 
-        public string Key => name;
+        public string Id => name;
         public IEnumerable<EnemyActionKey> ActionKeys => actions.Select(KeyParser.Parse<EnemyActionKey>);
     }
 }

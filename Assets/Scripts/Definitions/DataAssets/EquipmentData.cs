@@ -5,13 +5,13 @@ using UnityEngine.Localization;
 namespace AbyssTogether.Definitions
 {
     [CreateAssetMenu(fileName = "NewEquipment", menuName = "Equipment System/Equipment")]
-    public class EquipmentData : ScriptableObject, IKeyed<string>
+    public class EquipmentData : ScriptableObject, ITableEntry<string>
     {
         public LocalizedString equipmentName;
         public Sprite equipmentImage;
         public LocalizedString description;
         public MemberKey owner;
 
-        public string Key => name;
+        public string Id => name;
     }
 }

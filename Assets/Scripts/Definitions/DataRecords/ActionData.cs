@@ -4,11 +4,11 @@ using UnityEngine;
 namespace AbyssTogether.Definitions
 {
     [Serializable]
-    public class ActionData : IKeyed<string>
+    public class ActionData : ITableEntry<string>
     {
         public string key;
         public Sprite icon;
 
-        public string Key => key;
+        public string Id => key;
     }
 }
