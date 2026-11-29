@@ -9,42 +9,79 @@ namespace AbyssTogether.Editor
 {
     public static class TextCharacterCollector
     {
-        private static readonly Regex RichTextTag = new Regex("<[^>]*>", RegexOptions.Compiled);
+        public static string Collect()
+        {
+            var candidates = FindAll<TextCharacterSettings>();
+            if (candidates.Count != 1)
+                throw new System.InvalidOperationException($"The project needs exactly one {nameof(TextCharacterSettings)} asset, but has {candidates.Count}.");
 
-        public static string Collect() => GetDistinctCharacters(CollectStringTableTexts().Concat(CollectGameDatabaseTexts()).Concat(CollectPrefabTexts()));
+            var settings = candidates[0];
+            var texts = CollectStringTableTexts()
+                .Concat(CollectDataTexts(settings.DataFolders))
+                .Concat(CollectPrefabTexts(settings.PrefabFolders));
 
-        private static IEnumerable<string> CollectStringTableTexts()
-            => AssetRepository.FindAll<StringTable>()
-                .SelectMany(t => t.Values)
-                .Select(e => e.Value);
+            return GetDistinctCharacters(texts);
+        }
 
-        private static IEnumerable<string> CollectGameDatabaseTexts()
-            => AssetRepository.FindAll<ScriptableObject>("Assets/GameDatabase")
-                .SelectMany(ReadSerializedStrings);
+        private static List<T> FindAll<T>() where T : Object
+            => LoadAll<T>(AssetDatabase.FindAssets($"t:{typeof(T).Name}"));
+
+        private static List<T> FindAllIn<T>(IReadOnlyList<string> folders) where T : Object
+            => LoadAll<T>(AssetDatabase.FindAssets($"t:{typeof(T).Name}", folders.ToArray()));
+
+        private static List<T> LoadAll<T>(IEnumerable<string> guids) where T : Object
+            => guids
+                .Select(guid => AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(guid)))
+                .ToList();
+
+        private static List<string> CollectStringTableTexts()
+            => FindAll<StringTable>()
+                .SelectMany(table => table.Values)
+                .Select(entry => entry.Value)
+                .Where(value => value != null)
+                .ToList();
+
+        private static List<string> CollectDataTexts(IReadOnlyList<string> folders)
+            => FindAllIn<ScriptableObject>(folders)
+                .SelectMany(ReadSerializedStrings)
+                .ToList();
+
+        private static List<string> ReadSerializedStrings(Object asset)
+        {
+            var strings = new List<string>();
+            var property = new SerializedObject(asset).GetIterator();
+
+            while (property.Next(true))
+            {
+                if (property.propertyType == SerializedPropertyType.String)
+                    strings.Add(property.stringValue);
+            }
+
+            return strings;
+        }
 
         // TODO: Move the language names in SettingsPanel.prefab to a table, then stop reading prefabs; the rest of their text is layout placeholders.
-        private static IEnumerable<string> CollectPrefabTexts()
-            => AssetRepository.FindAll<GameObject>("Assets")
-                .SelectMany(p => p.GetComponentsInChildren<MonoBehaviour>(true))
-                .Where(c => c != null)
-                .SelectMany(ReadSerializedStrings);
-
-        private static IEnumerable<string> ReadSerializedStrings(Object asset)
-        {
-            var property = new SerializedObject(asset).GetIterator();
-            while (property.Next(true))
-                if (property.propertyType == SerializedPropertyType.String)
-                    yield return property.stringValue;
-        }
+        private static List<string> CollectPrefabTexts(IReadOnlyList<string> folders)
+            => FindAllIn<GameObject>(folders)
+                .SelectMany(prefab => prefab.GetComponentsInChildren<MonoBehaviour>(true))
+                .Where(component => component != null)
+                .SelectMany(ReadSerializedStrings)
+                .ToList();
 
         private static string GetDistinctCharacters(IEnumerable<string> texts)
         {
-            var characters = new HashSet<char>(GetPrintableAscii());
-            foreach (var text in texts.Where(t => t != null))
-                characters.UnionWith(RichTextTag.Replace(text, "").Where(c => !char.IsControl(c)));
-            return new string(characters.OrderBy(c => c).ToArray());
+            const string richTextTag = "<[^>]*>";
+            var characters = new SortedSet<char>(GetPrintableAscii());
+
+            foreach (var text in texts)
+            {
+                var visibleCharacters = Regex.Replace(text, richTextTag, "").Where(character => !char.IsControl(character));
+                characters.UnionWith(visibleCharacters);
+            }
+
+            return new string(characters.ToArray());
         }
 
-        private static IEnumerable<char> GetPrintableAscii() => Enumerable.Range(' ', '~' - ' ' + 1).Select(i => (char)i);
+        private static IEnumerable<char> GetPrintableAscii() => Enumerable.Range(' ', '~' - ' ' + 1).Select(code => (char)code);
     }
 }
