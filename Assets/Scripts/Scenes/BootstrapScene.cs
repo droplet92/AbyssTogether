@@ -11,8 +11,6 @@ namespace AbyssTogether.Scenes
 {
     public class BootstrapScene : MonoBehaviour
     {
-        public const string EditorReturnSceneKey = "AbyssTogether.EditorReturnScene";
-
         [SerializeField] private Image logo;
         [SerializeField] private ContentService contentService;
         [SerializeField] private AudioService audioService;
@@ -60,15 +58,6 @@ namespace AbyssTogether.Scenes
             Party.Instance.StartNew();
             audioService.StartLoops();
             yield return ShowLogo();
-#if UNITY_EDITOR
-            var returnScene = UnityEditor.SessionState.GetString(EditorReturnSceneKey, "");
-            if (returnScene != "")
-            {
-                UnityEditor.SessionState.EraseString(EditorReturnSceneKey);
-                UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(returnScene, new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
-                yield break;
-            }
-#endif
             sceneService.TryLoadAfter(SceneKey.Opening, 0f);
         }
         private IEnumerator ShowLogo()
