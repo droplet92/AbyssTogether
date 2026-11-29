@@ -19,7 +19,7 @@ namespace AbyssTogether.Rules
 
             public struct Card
             {
-                public EffectKey Effect;
+                public CardEffectKey Effect;
                 public TargetKey Target;
                 public MemberKey Owner;
             }
@@ -29,7 +29,7 @@ namespace AbyssTogether.Rules
                 public int Health;
                 public int Attack;
                 public int Defense;
-                public IReadOnlyList<EffectKey> Actions;
+                public IReadOnlyList<EnemyActionKey> Actions;
             }
 
             public IReadOnlyList<Member> Members;
@@ -110,13 +110,13 @@ namespace AbyssTogether.Rules
             return events.ToList();
         }
 
-        public IReadOnlyList<BattleEvent> UsePotion(EffectKey potion, TargetKey targetKey, CombatantId target)
+        public IReadOnlyList<BattleEvent> UsePotion(PotionEffectKey effect, TargetKey targetKey, CombatantId target)
         {
             events.Clear();
             if (IsOver || !CanTarget(targetKey, target))
                 return events.ToList();
 
-            ApplyPotion(potion, target);
+            ApplyPotion(effect, target);
             DecideOutcome();
             return events.ToList();
         }
@@ -259,7 +259,7 @@ namespace AbyssTogether.Rules
                 events.Add(new DefenseChanged(who, applied.Value, Get(who).Defense));
         }
 
-        private void ApplyCard(EffectKey effect, CombatantId target)
+        private void ApplyCard(CardEffectKey effect, CombatantId target)
         {
             var bonus = Team.Bonus;
             var warrior = CombatantId.Member(MemberKey.Warrior);
@@ -269,12 +269,12 @@ namespace AbyssTogether.Rules
 
             switch (effect)
             {
-                case EffectKey.Attack:
+                case CardEffectKey.Attack:
                     Animate(swordsman, Motion.Attack);
                     Animate(target, Motion.Hit);
                     ChangeHealth(target, DamageRules.CalculateDamage(Get(swordsman).Attack + bonus.Attack, Get(target).Defense));
                     break;
-                case EffectKey.AttackAll:
+                case CardEffectKey.AttackAll:
                 {
                     var attack = Get(swordsman).Attack + bonus.Attack;
                     Animate(swordsman, Motion.Attack);
@@ -286,11 +286,11 @@ namespace AbyssTogether.Rules
                     }
                     break;
                 }
-                case EffectKey.Shield:
+                case CardEffectKey.Shield:
                     Animate(target, Motion.Spell);
                     ChangeDefense(target, Get(warrior).Attack + bonus.Defense);
                     break;
-                case EffectKey.ShieldAll:
+                case CardEffectKey.ShieldAll:
                 {
                     var defense = Get(warrior).Attack + bonus.Defense;
                     foreach (var member in Members)
@@ -300,25 +300,25 @@ namespace AbyssTogether.Rules
                     }
                     break;
                 }
-                case EffectKey.Buff:
+                case CardEffectKey.Buff:
                     Animate(target, Motion.Spell);
                     ChangeAttack(target, 3);
                     break;
-                case EffectKey.Debuff:
+                case CardEffectKey.Debuff:
                     Animate(magician, Motion.Spell);
                     Animate(target, Motion.Hit);
                     ChangeAttack(target, -1);
                     break;
-                case EffectKey.Skill:
+                case CardEffectKey.Skill:
                     Animate(magician, Motion.Spell);
                     Animate(target, Motion.Hit);
                     ChangeHealth(target, DamageRules.CalculateDamage(Get(magician).Attack + bonus.Attack, Get(target).Defense));
                     break;
-                case EffectKey.Heal:
+                case CardEffectKey.Heal:
                     Animate(target, Motion.Spell);
                     ChangeHealth(target, Get(healer).Attack + bonus.Attack + bonus.HealerAttack);
                     break;
-                case EffectKey.HealAll:
+                case CardEffectKey.HealAll:
                 {
                     var heal = Get(healer).Attack + bonus.Attack + bonus.HealerAttack;
                     foreach (var member in Members)
@@ -329,28 +329,28 @@ namespace AbyssTogether.Rules
                     break;
                 }
                 default:
-                    throw new ArgumentOutOfRangeException(nameof(effect), effect, "Not a card effect.");
+                    throw new ArgumentOutOfRangeException(nameof(effect), effect, "Unknown card effect.");
             }
             RefreshBonus();
         }
 
-        private void ApplyEnemyAction(EffectKey action, CombatantId self, CombatantId target)
+        private void ApplyEnemyAction(EnemyActionKey action, CombatantId self, CombatantId target)
         {
             var bonus = Team.Bonus;
 
             switch (action)
             {
-                case EffectKey.ActionAttack:
-                case EffectKey.ActionDoubleAttack:
+                case EnemyActionKey.ActionAttack:
+                case EnemyActionKey.ActionDoubleAttack:
                 {
                     var defense = Get(target).Defense + bonus.Defense;
-                    var attack = Get(self).Attack * (action == EffectKey.ActionDoubleAttack ? 2 : 1);
+                    var attack = Get(self).Attack * (action == EnemyActionKey.ActionDoubleAttack ? 2 : 1);
                     Animate(self, Motion.Attack);
                     Animate(target, Motion.Hit);
                     ChangeHealth(target, DamageRules.CalculateDamage(attack, defense));
                     break;
                 }
-                case EffectKey.ActionShieldAttack:
+                case EnemyActionKey.ActionShieldAttack:
                 {
                     var defense = Get(target).Defense + bonus.Defense;
                     Animate(self, Motion.Attack);
@@ -359,71 +359,71 @@ namespace AbyssTogether.Rules
                     ChangeHealth(target, DamageRules.CalculateDamage(Get(self).Attack, defense));
                     break;
                 }
-                case EffectKey.ActionShield:
+                case EnemyActionKey.ActionShield:
                     Animate(self, Motion.Spell);
                     ChangeDefense(self, 6);
                     break;
-                case EffectKey.ActionBuffAttack:
+                case EnemyActionKey.ActionBuffAttack:
                     Animate(self, Motion.Spell);
                     ChangeAttack(self, 3);
                     break;
-                case EffectKey.ActionDodgeAttack:
+                case EnemyActionKey.ActionDodgeAttack:
                     Animate(self, Motion.Spell);
                     ChangeDefense(self, BlockAllDefense);
                     break;
-                case EffectKey.ActionDebuffAttack:
+                case EnemyActionKey.ActionDebuffAttack:
                     Animate(self, Motion.Spell);
                     Animate(target, Motion.Hit);
                     ChangeAttack(target, -3 + bonus.ResistDebuff);
                     break;
-                case EffectKey.ActionDebuffDraw1:
-                case EffectKey.ActionDebuffDraw2:
+                case EnemyActionKey.ActionDebuffDraw1:
+                case EnemyActionKey.ActionDebuffDraw2:
                     Animate(self, Motion.Spell);
-                    drawCount -= (action == EffectKey.ActionDebuffDraw1 ? 1 : 2) - bonus.ResistDebuff;
+                    drawCount -= (action == EnemyActionKey.ActionDebuffDraw1 ? 1 : 2) - bonus.ResistDebuff;
                     foreach (var member in Members)
                         Animate(CombatantId.Member(member), Motion.Hit);
                     break;
-                case EffectKey.ActionFreezeHand1:
-                case EffectKey.ActionFreezeHand2:
+                case EnemyActionKey.ActionFreezeHand1:
+                case EnemyActionKey.ActionFreezeHand2:
                     Animate(self, Motion.Spell);
-                    deck.SetFreeze((action == EffectKey.ActionFreezeHand1 ? 1 : 2) - bonus.ResistDebuff);
+                    deck.SetFreeze((action == EnemyActionKey.ActionFreezeHand1 ? 1 : 2) - bonus.ResistDebuff);
                     foreach (var member in Members)
                         Animate(CombatantId.Member(member), Motion.Hit);
                     break;
                 default:
-                    throw new ArgumentOutOfRangeException(nameof(action), action, "Not an enemy action.");
+                    throw new ArgumentOutOfRangeException(nameof(action), action, "Unknown enemy action.");
             }
             RefreshBonus();
         }
 
-        private void ApplyPotion(EffectKey potion, CombatantId target)
+        private void ApplyPotion(PotionEffectKey effect, CombatantId target)
         {
             var healer = CombatantId.Member(MemberKey.Healer);
 
-            switch (potion)
+            switch (effect)
             {
-                case EffectKey.BluePotion:
+                case PotionEffectKey.BluePotion:
                     Animate(healer, Motion.Spell);
                     ChangeAttack(healer, 1);
                     break;
-                case EffectKey.GreenPotion:
+                case PotionEffectKey.GreenPotion:
                     Animate(target, Motion.Spell);
                     ChangeDefense(target, 2);
                     break;
-                case EffectKey.Gem:
+                case PotionEffectKey.Gem:
                     Animate(target, Motion.Spell);
                     ChangeDefense(target, BlockAllDefense);
                     break;
-                case EffectKey.Mushroom:
+                case PotionEffectKey.Mushroom:
                     Animate(target, Motion.Spell);
                     ChangeAttack(target, 2);
                     break;
-                case EffectKey.Twig:
+                case PotionEffectKey.Twig:
                     Animate(target, Motion.Hit);
                     ChangeAttack(target, -2);
                     break;
                 default:
-                    throw new ArgumentOutOfRangeException(nameof(potion), potion, "Not a potion effect.");
+                    throw new ArgumentOutOfRangeException(nameof(effect), effect, "Unknown potion effect.");
             }
             RefreshBonus();
         }

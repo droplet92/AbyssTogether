@@ -263,7 +263,7 @@ namespace AbyssTogether.Scenes
             return CombatantId.Member((MemberKey)battleScreen.Members.ToList().IndexOf(view));
         }
 
-        private static Sprite FindActionIcon(EffectKey action) => ContentService.Instance.FindAction(action.ToString()).icon;
+        private static Sprite FindActionIcon(EnemyActionKey action) => ContentService.Instance.FindAction(action.ToString()).icon;
 
         private void GoToNextLevel(int wonLevel)
         {

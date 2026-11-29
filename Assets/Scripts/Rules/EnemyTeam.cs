@@ -7,12 +7,12 @@ namespace AbyssTogether.Rules
 {
     public class Enemy
     {
-        private readonly List<EffectKey> actions;
+        private readonly List<EnemyActionKey> actions;
 
         public Combatant Combatant { get; }
-        public EffectKey NextAction => actions[0];
+        public EnemyActionKey NextAction => actions[0];
 
-        public Enemy(Combatant combatant, IEnumerable<EffectKey> actions)
+        public Enemy(Combatant combatant, IEnumerable<EnemyActionKey> actions)
         {
             Combatant = combatant;
             this.actions = actions.ToList();
@@ -20,7 +20,7 @@ namespace AbyssTogether.Rules
                 throw new ArgumentException("An enemy needs at least one action.", nameof(actions));
         }
 
-        public EffectKey TakeAction()
+        public EnemyActionKey TakeAction()
         {
             var current = actions[0];
             actions.RemoveAt(0);

@@ -36,13 +36,13 @@ namespace AbyssTogether.Rules
     public class BattleCard
     {
         public int Id { get; }
-        public EffectKey Effect { get; }
+        public CardEffectKey Effect { get; }
         public TargetKey Target { get; }
         public MemberKey Owner { get; }
         public bool Frozen { get; internal set; }
         public bool Blocked { get; internal set; }
 
-        public BattleCard(int id, EffectKey effect, TargetKey target, MemberKey owner)
+        public BattleCard(int id, CardEffectKey effect, TargetKey target, MemberKey owner)
         {
             Id = id;
             Effect = effect;
@@ -137,8 +137,8 @@ namespace AbyssTogether.Rules
     public sealed class EnemyActed : BattleEvent
     {
         public int Enemy { get; }
-        public EffectKey NextAction { get; }
-        public EnemyActed(int enemy, EffectKey nextAction)
+        public EnemyActionKey NextAction { get; }
+        public EnemyActed(int enemy, EnemyActionKey nextAction)
         {
             Enemy = enemy;
             NextAction = nextAction;

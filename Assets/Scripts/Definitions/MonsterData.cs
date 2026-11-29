@@ -16,6 +16,6 @@ namespace AbyssTogether.Definitions
         public List<string> actions;
 
         public string Key => name;
-        public IEnumerable<EffectKey> ActionKeys => actions.Select(KeyParser.Parse<EffectKey>);
+        public IEnumerable<EnemyActionKey> ActionKeys => actions.Select(KeyParser.Parse<EnemyActionKey>);
     }
 }

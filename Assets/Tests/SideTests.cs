@@ -43,12 +43,12 @@ public class SideTests
     [Test]
     public void Enemy_RotatesItsActions()
     {
-        var enemy = new Enemy(new Combatant(10, 10, 1, 0), new[] { EffectKey.ActionAttack, EffectKey.ActionShield });
+        var enemy = new Enemy(new Combatant(10, 10, 1, 0), new[] { EnemyActionKey.ActionAttack, EnemyActionKey.ActionShield });
 
-        Assert.AreEqual(EffectKey.ActionAttack, enemy.TakeAction());
-        Assert.AreEqual(EffectKey.ActionShield, enemy.NextAction);
-        Assert.AreEqual(EffectKey.ActionShield, enemy.TakeAction());
-        Assert.AreEqual(EffectKey.ActionAttack, enemy.NextAction);
+        Assert.AreEqual(EnemyActionKey.ActionAttack, enemy.TakeAction());
+        Assert.AreEqual(EnemyActionKey.ActionShield, enemy.NextAction);
+        Assert.AreEqual(EnemyActionKey.ActionShield, enemy.TakeAction());
+        Assert.AreEqual(EnemyActionKey.ActionAttack, enemy.NextAction);
     }
 
     [Test]
@@ -76,7 +76,7 @@ public class SideTests
     [Test]
     public void Enemy_WithoutActions_IsRejected()
     {
-        Assert.Throws<System.ArgumentException>(() => new Enemy(new Combatant(10, 10, 1, 0), new EffectKey[0]));
+        Assert.Throws<System.ArgumentException>(() => new Enemy(new Combatant(10, 10, 1, 0), new EnemyActionKey[0]));
     }
 
     [Test]

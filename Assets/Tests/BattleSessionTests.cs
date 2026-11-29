@@ -7,20 +7,20 @@ using NUnit.Framework;
 
 public class BattleSessionTests
 {
-    static readonly (EffectKey, TargetKey, MemberKey)[] StartingDeck =
+    static readonly (CardEffectKey, TargetKey, MemberKey)[] StartingDeck =
     {
-        (EffectKey.Attack, TargetKey.Monster, MemberKey.Swordsman),
-        (EffectKey.Attack, TargetKey.Monster, MemberKey.Swordsman),
-        (EffectKey.AttackAll, TargetKey.MonsterAll, MemberKey.Swordsman),
-        (EffectKey.Shield, TargetKey.Character, MemberKey.Warrior),
-        (EffectKey.Shield, TargetKey.Character, MemberKey.Warrior),
-        (EffectKey.ShieldAll, TargetKey.CharacterAll, MemberKey.Warrior),
-        (EffectKey.Heal, TargetKey.Character, MemberKey.Healer),
-        (EffectKey.Heal, TargetKey.Character, MemberKey.Healer),
-        (EffectKey.HealAll, TargetKey.CharacterAll, MemberKey.Healer),
-        (EffectKey.Buff, TargetKey.Character, MemberKey.Magician),
-        (EffectKey.Debuff, TargetKey.Monster, MemberKey.Magician),
-        (EffectKey.Skill, TargetKey.Monster, MemberKey.Magician),
+        (CardEffectKey.Attack, TargetKey.Monster, MemberKey.Swordsman),
+        (CardEffectKey.Attack, TargetKey.Monster, MemberKey.Swordsman),
+        (CardEffectKey.AttackAll, TargetKey.MonsterAll, MemberKey.Swordsman),
+        (CardEffectKey.Shield, TargetKey.Character, MemberKey.Warrior),
+        (CardEffectKey.Shield, TargetKey.Character, MemberKey.Warrior),
+        (CardEffectKey.ShieldAll, TargetKey.CharacterAll, MemberKey.Warrior),
+        (CardEffectKey.Heal, TargetKey.Character, MemberKey.Healer),
+        (CardEffectKey.Heal, TargetKey.Character, MemberKey.Healer),
+        (CardEffectKey.HealAll, TargetKey.CharacterAll, MemberKey.Healer),
+        (CardEffectKey.Buff, TargetKey.Character, MemberKey.Magician),
+        (CardEffectKey.Debuff, TargetKey.Monster, MemberKey.Magician),
+        (CardEffectKey.Skill, TargetKey.Monster, MemberKey.Magician),
     };
 
     static Func<int, int, int> First => (min, max) => min;
@@ -41,15 +41,15 @@ public class BattleSessionTests
             },
             Player = MemberKey.Swordsman,
             Cards = cards,
-            Monsters = monsters.Length > 0 ? monsters : new[] { Monster(12, 3, EffectKey.ActionAttack) },
+            Monsters = monsters.Length > 0 ? monsters : new[] { Monster(12, 3, EnemyActionKey.ActionAttack) },
             RandomRange = random ?? First,
         };
     }
 
-    static BattleSession.Setup.Monster Monster(int health, int attack, params EffectKey[] actions) =>
+    static BattleSession.Setup.Monster Monster(int health, int attack, params EnemyActionKey[] actions) =>
         new BattleSession.Setup.Monster { Health = health, Attack = attack, Actions = actions };
 
-    static BattleCard InHand(BattleSession session, EffectKey effect) => session.Hand.First(card => card.Effect == effect);
+    static BattleCard InHand(BattleSession session, CardEffectKey effect) => session.Hand.First(card => card.Effect == effect);
 
     static CombatantId FindTargetableEnemy(BattleSession session, BattleCard card)
         => Enumerable.Range(0, session.Enemies.Count)
@@ -87,7 +87,7 @@ public class BattleSessionTests
         var session = new BattleSession(setup);
         session.Begin();
 
-        var shield = InHand(session, EffectKey.Shield);
+        var shield = InHand(session, CardEffectKey.Shield);
         var events = session.PlayCard(shield.Id, CombatantId.Member(MemberKey.Healer));
 
         Assert.AreEqual(3 + 1, events.OfType<DefenseChanged>().Single().Defense);
@@ -97,10 +97,10 @@ public class BattleSessionTests
     [Test]
     public void Attack_OnTheLastMonster_WinsWithTheHealthAtThatMoment()
     {
-        var session = new BattleSession(NewSetup(First, Monster(4, 3, EffectKey.ActionAttack)));
+        var session = new BattleSession(NewSetup(First, Monster(4, 3, EnemyActionKey.ActionAttack)));
         session.Begin();
 
-        var events = session.PlayCard(InHand(session, EffectKey.Attack).Id, CombatantId.Enemy(0));
+        var events = session.PlayCard(InHand(session, CardEffectKey.Attack).Id, CombatantId.Enemy(0));
 
         Assert.AreEqual(-4, events.OfType<HealthChanged>().Single().Delta);
         Assert.IsInstanceOf<BattleWon>(events.Last());
@@ -111,7 +111,7 @@ public class BattleSessionTests
     [Test]
     public void EnemyTurn_RotatesActions_AndHitsThePickedMember()
     {
-        var session = new BattleSession(NewSetup(First, Monster(50, 5, EffectKey.ActionAttack, EffectKey.ActionShield)));
+        var session = new BattleSession(NewSetup(First, Monster(50, 5, EnemyActionKey.ActionAttack, EnemyActionKey.ActionShield)));
         session.Begin();
 
         var events = FinishTurn(session);
@@ -119,7 +119,7 @@ public class BattleSessionTests
         var hit = events.OfType<HealthChanged>().Single();
         Assert.AreEqual(MemberKey.Healer, hit.Who.AsMember);
         Assert.AreEqual(-5, hit.Delta);
-        Assert.AreEqual(EffectKey.ActionShield, events.OfType<EnemyActed>().Single().NextAction);
+        Assert.AreEqual(EnemyActionKey.ActionShield, events.OfType<EnemyActed>().Single().NextAction);
         var afterEnemyActed = events
             .SkipWhile(battleEvent => !(battleEvent is EnemyActed))
             .ElementAt(1);
@@ -134,11 +134,11 @@ public class BattleSessionTests
     [Test]
     public void DebuffDraw_ShrinksTheNextDraw_AndTheRingResistsIt()
     {
-        var plain = new BattleSession(NewSetup(First, Monster(50, 1, EffectKey.ActionDebuffDraw2)));
+        var plain = new BattleSession(NewSetup(First, Monster(50, 1, EnemyActionKey.ActionDebuffDraw2)));
         plain.Begin();
         Assert.AreEqual(2, FinishTurn(plain).OfType<CardDrawn>().Count());
 
-        var setup = NewSetup(First, Monster(50, 1, EffectKey.ActionDebuffDraw2));
+        var setup = NewSetup(First, Monster(50, 1, EnemyActionKey.ActionDebuffDraw2));
         setup.Ring = true;
         var resisted = new BattleSession(setup);
         resisted.Begin();
@@ -148,7 +148,7 @@ public class BattleSessionTests
     [Test]
     public void FreezeHand_FreezesTheNextDrawnCards_WhichCannotBePlayed()
     {
-        var session = new BattleSession(NewSetup(First, Monster(50, 1, EffectKey.ActionFreezeHand2)));
+        var session = new BattleSession(NewSetup(First, Monster(50, 1, EnemyActionKey.ActionFreezeHand2)));
         session.Begin();
 
         var drawn = FinishTurn(session)
@@ -161,7 +161,7 @@ public class BattleSessionTests
             .ToArray();
         Assert.AreEqual(new[] { true, true, false, false }, frozenFlags);
         var frozen = drawn[0];
-        Assert.AreEqual(EffectKey.Shield, frozen.Effect);
+        Assert.AreEqual(CardEffectKey.Shield, frozen.Effect);
         Assert.IsEmpty(session.PlayCard(frozen.Id, CombatantId.Member(MemberKey.Healer)));
         Assert.IsNotEmpty(session.PlayCard(drawn[2].Id, CombatantId.Member(MemberKey.Healer)));
     }
@@ -194,7 +194,7 @@ public class BattleSessionTests
     [Test]
     public void ChosenMemberFalling_LosesAndStopsTheRemainingEnemies()
     {
-        var setup = NewSetup(First, Monster(50, 40, EffectKey.ActionAttack), Monster(50, 40, EffectKey.ActionAttack));
+        var setup = NewSetup(First, Monster(50, 40, EnemyActionKey.ActionAttack), Monster(50, 40, EnemyActionKey.ActionAttack));
         setup.Player = MemberKey.Healer;
         var session = new BattleSession(setup);
         session.Begin();
@@ -210,9 +210,9 @@ public class BattleSessionTests
     [Test]
     public void EnemyTurn_ActsOneEnemyPerStep_AndSkipsTheFallen()
     {
-        var session = new BattleSession(NewSetup(First, Monster(4, 3, EffectKey.ActionAttack), Monster(50, 3, EffectKey.ActionAttack)));
+        var session = new BattleSession(NewSetup(First, Monster(4, 3, EnemyActionKey.ActionAttack), Monster(50, 3, EnemyActionKey.ActionAttack)));
         session.Begin();
-        session.PlayCard(InHand(session, EffectKey.Attack).Id, CombatantId.Enemy(0));
+        session.PlayCard(InHand(session, CardEffectKey.Attack).Id, CombatantId.Enemy(0));
 
         session.EndTurn();
         var step = session.ActNextEnemy();
@@ -227,8 +227,8 @@ public class BattleSessionTests
     {
         var random = new Random(1234);
         var session = new BattleSession(NewSetup((min, max) => random.Next(min, max),
-            Monster(20, 4, EffectKey.ActionAttack, EffectKey.ActionShieldAttack),
-            Monster(16, 3, EffectKey.ActionDebuffAttack, EffectKey.ActionAttack)));
+            Monster(20, 4, EnemyActionKey.ActionAttack, EnemyActionKey.ActionShieldAttack),
+            Monster(16, 3, EnemyActionKey.ActionDebuffAttack, EnemyActionKey.ActionAttack)));
         session.Begin();
 
         for (int turn = 0; turn < 50 && session.Status == BattleSession.State.Fighting; turn++)
@@ -249,19 +249,9 @@ public class BattleSessionTests
     }
 
     [Test]
-    public void UsePotion_WithACardEffect_IsRejected()
-    {
-        var session = new BattleSession(NewSetup(First, Monster(50, 1, EffectKey.ActionAttack)));
-        session.Begin();
-
-        Assert.Throws<ArgumentOutOfRangeException>(() =>
-            session.UsePotion(EffectKey.Attack, TargetKey.Monster, CombatantId.Enemy(0)));
-    }
-
-    [Test]
     public void CarrierFalling_ReportsTheLostBonus()
     {
-        var setup = NewSetup(First, Monster(50, 40, EffectKey.ActionAttack));
+        var setup = NewSetup(First, Monster(50, 40, EnemyActionKey.ActionAttack));
         setup.MagicBook = true;
         var session = new BattleSession(setup);
         session.Begin();
@@ -277,7 +267,7 @@ public class BattleSessionTests
     {
         var session = new BattleSession(NewSetup());
         session.Begin();
-        var attack = InHand(session, EffectKey.Attack);
+        var attack = InHand(session, CardEffectKey.Attack);
 
         Assert.IsEmpty(session.PlayCard(attack.Id, CombatantId.Member(MemberKey.Warrior)));
         Assert.Contains(attack, session.Hand.ToList());
@@ -290,9 +280,9 @@ public class BattleSessionTests
         session.Begin();
         var warrior = CombatantId.Member(MemberKey.Warrior);
 
-        session.UsePotion(EffectKey.Gem, TargetKey.Character, warrior);
-        session.UsePotion(EffectKey.Mushroom, TargetKey.Character, warrior);
-        session.UsePotion(EffectKey.Twig, TargetKey.Monster, CombatantId.Enemy(0));
+        session.UsePotion(PotionEffectKey.Gem, TargetKey.Character, warrior);
+        session.UsePotion(PotionEffectKey.Mushroom, TargetKey.Character, warrior);
+        session.UsePotion(PotionEffectKey.Twig, TargetKey.Monster, CombatantId.Enemy(0));
 
         Assert.AreEqual(99, session.Team[MemberKey.Warrior].Defense);
         Assert.AreEqual(3 + 2, session.Team[MemberKey.Warrior].Attack);

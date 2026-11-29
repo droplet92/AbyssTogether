@@ -13,7 +13,7 @@ namespace AbyssTogether.Definitions
         public string targetType;
 
         public string Key => name;
-        public EffectKey Effect => KeyParser.Parse<EffectKey>(name);
+        public PotionEffectKey Effect => KeyParser.Parse<PotionEffectKey>(name);
         public TargetKey Target => KeyParser.Parse<TargetKey>(targetType);
     }
 }
